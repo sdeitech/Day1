@@ -1,0 +1,18 @@
+[project]
+name = "adk-assistant"
+version = "0.1.0"
+description = "An ADK agent, powered by Gemini, that tells the time, checks the weather and books 5-star movies."
+requires-python = ">=3.10"
+# Only the plain google-adk package, which includes the Gemini client. Its [extensions] extra pulls
+# in dozens of other AI frameworks that this agent doesn't use.
+dependencies = [
+    "google-adk>=2.16",
+    "httpx",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["agents"]
+testpaths = ["tests"]
