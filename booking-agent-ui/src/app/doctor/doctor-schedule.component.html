@@ -1,0 +1,194 @@
+<div class="page">
+  <header class="app-bar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      </span>
+      <div>
+        <h1>My schedule</h1>
+        <p class="sub" *ngIf="profile">{{ profile.name }} · {{ profile.specialty }} · {{ profile.clinic }}</p>
+      </div>
+    </div>
+    <div class="bar-actions">
+      <a class="btn sm" routerLink="/chat">Back to chat</a>
+      <span class="avatar" aria-hidden="true" *ngIf="profile">{{ profile.name.charAt(profile.name.indexOf(' ') + 1) || '?' }}</span>
+      <button type="button" class="btn sm ghost" (click)="logout()">Sign out</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <p class="state" *ngIf="state === 'loading'" role="status">Loading your schedule…</p>
+
+    <div class="alert error" *ngIf="state === 'error'" role="alert">
+      <span>{{ loadError }}</span>
+      <span class="spacer"></span>
+      <a class="btn sm" routerLink="/chat" *ngIf="loadErrorForbidden">Back to chat</a>
+      <button type="button" class="btn sm" (click)="load()" *ngIf="!loadErrorForbidden">Try again</button>
+    </div>
+
+    <ng-container *ngIf="state === 'ready' && schedule">
+      <div class="alert success" *ngIf="notice" role="status">{{ notice }}</div>
+
+      <!-- ===================================================== weekly hours -->
+      <section class="card section" aria-labelledby="hours-title">
+        <div class="section-head">
+          <h2 id="hours-title">Weekly hours</h2>
+          <p class="muted">Patients can book appointment times inside these hours. Times are clinic-local.</p>
+        </div>
+
+        <div class="alert info" *ngIf="usingDefault" role="status">
+          <span>You are using the clinic's default times ({{ defaultTimesLabel }} on {{ defaultDaysLabel }}). The hours below are a suggestion: nothing changes until you save.</span>
+        </div>
+        <div class="alert warn" *ngIf="stale" role="alert">
+          <span>{{ saveError }}</span>
+          <span class="spacer"></span>
+          <button type="button" class="btn sm" (click)="reload()">Reload latest</button>
+        </div>
+        <div class="alert error" *ngIf="saveError && !stale" role="alert">{{ saveError }}</div>
+        <div class="alert error conflict" *ngIf="conflict" role="alert">
+          <div>
+            <p>{{ conflict.message }}</p>
+            <ul class="affected" *ngIf="conflict.affected.length">
+              <li *ngFor="let a of conflict.affected"><strong>{{ a.reference }}</strong> · {{ a.start | date: 'EEE d MMM y, HH:mm' }}</li>
+            </ul>
+          </div>
+        </div>
+
+        <form [formGroup]="form" (submit)="$event.preventDefault(); save()" novalidate>
+          <div class="field slot-field">
+            <label for="slot">Appointment length</label>
+            <select id="slot" formControlName="slotMinutes">
+              <option *ngFor="let m of slotOptions" [ngValue]="m">{{ m }} minutes</option>
+            </select>
+          </div>
+
+          <div class="days" formArrayName="days">
+            <div class="day" *ngFor="let day of weekdays; let i = index" [class.has-error]="dayErrors[i].length > 0">
+              <div class="day-head">
+                <h3>{{ day }}</h3>
+                <span class="muted count">{{ previews[i].length }} {{ previews[i].length === 1 ? 'slot' : 'slots' }}</span>
+              </div>
+
+              <ng-container [formArrayName]="i">
+                <div class="range" *ngFor="let r of rangesAt(i).controls; let ri = index" [formGroupName]="ri">
+                  <label class="sr-only" [attr.for]="'start-' + i + '-' + ri">{{ day }} range {{ ri + 1 }} start</label>
+                  <input type="time" step="300" [id]="'start-' + i + '-' + ri" formControlName="start" />
+                  <span class="to" aria-hidden="true">to</span>
+                  <label class="sr-only" [attr.for]="'end-' + i + '-' + ri">{{ day }} range {{ ri + 1 }} end</label>
+                  <input type="time" step="300" [id]="'end-' + i + '-' + ri" formControlName="end" />
+                  <button type="button" class="btn sm ghost danger-text" (click)="removeRange(i, ri)" [attr.aria-label]="'Remove ' + day + ' range ' + (ri + 1)">Remove</button>
+                </div>
+              </ng-container>
+
+              <p class="muted closed" *ngIf="rangesAt(i).length === 0">Not working</p>
+              <ul class="errors" *ngIf="dayErrors[i].length > 0">
+                <li class="field-error" *ngFor="let e of dayErrors[i]">{{ e }}</li>
+              </ul>
+
+              <div class="preview" *ngIf="previews[i].length > 0" [attr.aria-label]="day + ' appointment times'">
+                <span class="time" *ngFor="let t of previews[i] | slice: 0:previewLimit">{{ t }}</span>
+                <span class="more" *ngIf="previews[i].length > previewLimit">+{{ previews[i].length - previewLimit }} more</span>
+              </div>
+
+              <div class="day-actions">
+                <button type="button" class="btn sm" (click)="addRange(i)" [disabled]="rangesAt(i).length >= maxRanges">Add hours</button>
+                <button type="button" class="btn sm ghost" (click)="copyToWeekdays(i)" *ngIf="rangesAt(i).length > 0">Copy to Mon–Fri</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert warn" *ngIf="hasNoHours" role="status">
+            No hours set: patients will not be able to book any appointment with you.
+          </div>
+
+          <div class="form-foot">
+            <p class="muted summary" role="status">
+              <span *ngIf="dirty" class="unsaved">Unsaved changes · </span>{{ totalSlots }} appointment {{ totalSlots === 1 ? 'slot' : 'slots' }} a week
+            </p>
+            <button type="button" class="btn" (click)="clearAll()" [disabled]="saving || hasNoHours">Clear all hours</button>
+            <button type="submit" class="btn primary save" [disabled]="!canSave">{{ saving ? 'Saving…' : 'Save schedule' }}</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ===================================================== days off -->
+      <section class="card section" aria-labelledby="timeoff-title">
+        <div class="section-head">
+          <h2 id="timeoff-title">Days off</h2>
+          <p class="muted">No appointments are offered on these days.</p>
+        </div>
+
+        <form class="timeoff-form" [formGroup]="timeOffForm" (submit)="$event.preventDefault(); addTimeOff()" novalidate>
+          <div class="field">
+            <label for="to-start">First day off</label>
+            <input id="to-start" type="date" formControlName="startDate" [attr.min]="minDate" />
+          </div>
+          <div class="field">
+            <label for="to-end">Last day off</label>
+            <input id="to-end" type="date" formControlName="endDate" [attr.min]="timeOffForm.controls.startDate.value || minDate" />
+          </div>
+          <div class="field note-field">
+            <label for="to-note">Note (optional)</label>
+            <input id="to-note" type="text" formControlName="note" [attr.maxlength]="maxNote" placeholder="e.g. Conference" />
+          </div>
+          <button type="submit" class="btn primary" [disabled]="addingTimeOff">{{ addingTimeOff ? 'Adding…' : 'Add days off' }}</button>
+        </form>
+
+        <ul class="errors" *ngIf="timeOffErrors.length > 0" role="alert">
+          <li class="field-error" *ngFor="let e of timeOffErrors">{{ e }}</li>
+        </ul>
+        <div class="alert error" *ngIf="timeOffError" role="alert">{{ timeOffError }}</div>
+        <div class="alert error conflict" *ngIf="timeOffConflict" role="alert">
+          <div>
+            <p>{{ timeOffConflict.message }}</p>
+            <ul class="affected" *ngIf="timeOffConflict.affected.length">
+              <li *ngFor="let a of timeOffConflict.affected"><strong>{{ a.reference }}</strong> · {{ a.start | date: 'EEE d MMM y, HH:mm' }}</li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="muted empty-note" *ngIf="schedule.timeOff.length === 0">No upcoming days off.</p>
+        <ul class="timeoff-list" *ngIf="schedule.timeOff.length > 0">
+          <li *ngFor="let t of schedule.timeOff">
+            <div class="timeoff-main">
+              <strong>{{ t.startDate | date: 'EEE d MMM y' }}<ng-container *ngIf="t.endDate !== t.startDate"> – {{ t.endDate | date: 'EEE d MMM y' }}</ng-container></strong>
+              <span class="muted" *ngIf="t.note">{{ t.note }}</span>
+            </div>
+            <div class="timeoff-actions">
+              <button type="button" class="btn sm danger" *ngIf="confirmRemoveId !== t.id" (click)="askRemove(t.id)" [disabled]="removingId !== null"
+                      [attr.aria-label]="'Remove days off starting ' + t.startDate">Remove</button>
+              <ng-container *ngIf="confirmRemoveId === t.id">
+                <span class="muted">Remove these days off?</span>
+                <button type="button" class="btn sm danger" (click)="confirmRemove(t)" [disabled]="removingId !== null">{{ removingId === t.id ? 'Removing…' : 'Yes, remove' }}</button>
+                <button type="button" class="btn sm" (click)="cancelRemove()" [disabled]="removingId !== null">Keep</button>
+              </ng-container>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ===================================================== appointments -->
+      <section class="card section" aria-labelledby="appts-title">
+        <div class="section-head">
+          <h2 id="appts-title">Upcoming appointments</h2>
+          <p class="muted">Booked by patients. Shown with the booking reference only.</p>
+        </div>
+
+        <p class="state" *ngIf="appointmentsState === 'loading'" role="status">Loading appointments…</p>
+        <div class="alert error" *ngIf="appointmentsState === 'error'" role="alert">
+          <span>{{ appointmentsError }}</span>
+          <span class="spacer"></span>
+          <button type="button" class="btn sm" (click)="loadAppointments()">Try again</button>
+        </div>
+        <p class="muted empty-note" *ngIf="appointmentsState === 'ready' && appointments.length === 0">No upcoming appointments yet.</p>
+        <ul class="appts" *ngIf="appointmentsState === 'ready' && appointments.length > 0">
+          <li *ngFor="let a of appointments">
+            <span class="when">{{ a.start | date: 'EEE d MMM y, HH:mm' }}</span>
+            <span class="ref">{{ a.reference }}</span>
+            <span class="reason muted">{{ a.reason }}</span>
+          </li>
+        </ul>
+      </section>
+    </ng-container>
+  </main>
+</div>

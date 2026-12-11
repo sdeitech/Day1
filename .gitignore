@@ -1,0 +1,50 @@
+# ---- Secrets and credentials: never commit these --------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+secrets.json
+**/secrets.json
+appsettings.*.local.json
+appsettings.Local.json
+appsettings.Production.json
+
+# ---- Local databases and logs (contain chats, addresses, bookings) ---------------------------
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.log
+logs/
+
+# ---- Build output and dependencies ------------------------------------------------------------
+bin/
+obj/
+.vs/
+node_modules/
+dist/
+/booking-agent-ui/.angular/
+coverage/
+TestResults/
+
+# ---- Python prototype -------------------------------------------------------------------------
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ---- Editors / OS -----------------------------------------------------------------------------
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# ---- Kept on this machine only, not pushed ----------------------------------------------------
+/docs/
+/scripts/

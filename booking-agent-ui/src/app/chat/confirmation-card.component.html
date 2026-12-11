@@ -1,0 +1,28 @@
+<section class="card" role="group" [attr.aria-label]="action.title">
+  <header class="head">
+    <span class="head-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    </span>
+    <div>
+      <h2 class="title">{{ action.title }}</h2>
+      <p class="kicker">Please review the details</p>
+    </div>
+  </header>
+
+  <dl class="lines">
+    <ng-container *ngFor="let line of action.lines">
+      <dt [class.total]="isTotal(line.label)">{{ line.label }}</dt>
+      <dd [class.total]="isTotal(line.label)">{{ line.value }}</dd>
+    </ng-container>
+  </dl>
+
+  <p class="hint" *ngIf="!expired">Nothing is booked or charged until you approve. Expires at {{ expiresAt | date: 'shortTime' }}.</p>
+  <p class="hint expired" *ngIf="expired" role="alert">This confirmation has expired. Ask the assistant to start again.</p>
+
+  <div class="actions">
+    <button type="button" class="btn primary" (click)="decide(true)" [disabled]="busy || expired">
+      {{ busy ? 'Working…' : 'Approve' }}
+    </button>
+    <button type="button" class="btn" (click)="decide(false)" [disabled]="busy">Decline</button>
+  </div>
+</section>
