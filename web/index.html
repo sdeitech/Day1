@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Booking Agent</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f5f6f8;color:#1d2330}
+  .app{display:grid;grid-template-columns:1fr 340px;height:100vh}
+  .chat{display:flex;flex-direction:column;padding:20px;gap:12px;min-width:0}
+  h1{margin:0;font-size:20px}.sub{color:#667;font-size:13px}
+  .msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:8px}
+  .m{max-width:75%;padding:10px 14px;border-radius:12px;white-space:pre-wrap;line-height:1.45}
+  .u{align-self:flex-end;background:#2b59c3;color:#fff}.a{align-self:flex-start;background:#fff;border:1px solid #e1e4ea}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid #cdd3dd;background:#fff;border-radius:16px;padding:6px 12px;cursor:pointer;font-size:13px}
+  form{display:flex;gap:8px}input{flex:1;padding:12px;border:1px solid #cdd3dd;border-radius:10px;font-size:15px}
+  button{padding:0 18px;border:0;border-radius:10px;background:#2b59c3;color:#fff;font-size:15px;cursor:pointer}button:disabled{opacity:.5}
+  aside{background:#fff;border-left:1px solid #e1e4ea;padding:20px;overflow:auto}
+  .card{border:1px solid #e1e4ea;border-radius:10px;padding:10px;margin-bottom:10px;font-size:13px}
+  .tag{font-size:11px;padding:2px 8px;border-radius:8px;background:#eaf0ff;color:#2b59c3;margin-right:6px}
+  .doctor .tag{background:#e8f7ee;color:#1d7a46}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const SID = crypto.randomUUID();
+const EXAMPLES = ["Book a bouquet of 20 red roses for tomorrow","Book an appointment with a cardiologist next Monday","Reschedule my doctor's appointment","Change delivery address of my order"];
+
+function App() {
+  const [msgs, setMsgs] = React.useState([{r:"a",t:"Hi! I can order flowers or book doctor appointments. What do you need?"}]);
+  const [text, setText] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [bookings, setBookings] = React.useState([]);
+  const end = React.useRef();
+
+  const loadBookings = () => fetch("/api/bookings").then(r => r.json()).then(setBookings);
+  React.useEffect(() => { loadBookings(); }, []);
+  React.useEffect(() => { end.current?.scrollIntoView({behavior:"smooth"}); }, [msgs, busy]);
+
+  async function send(t) {
+    if (!t.trim() || busy) return;
+    setMsgs(m => [...m, {r:"u", t}]); setText(""); setBusy(true);
+    try {
+      const res = await fetch("/api/chat", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({session_id: SID, message: t})});
+      const d = await res.json();
+      setMsgs(m => [...m, {r:"a", t: d.reply || "(no reply)"}]);
+    } catch (e) { setMsgs(m => [...m, {r:"a", t:"Error: " + e.message}]); }
+    setBusy(false); loadBookings();
+  }
+
+  return <div className="app">
+    <div className="chat">
+      <div><h1>Booking Agent</h1><div className="sub">Florist · Doctor appointments</div></div>
+      <div className="chips">{EXAMPLES.map(e => <span key={e} className="chip" onClick={() => send(e)}>{e}</span>)}</div>
+      <div className="msgs">
+        {msgs.map((m,i) => <div key={i} className={"m " + m.r}>{m.t}</div>)}
+        {busy && <div className="m a">Working…</div>}
+        <div ref={end}/>
+      </div>
+      <form onSubmit={e => { e.preventDefault(); send(text); }}>
+        <input value={text} onChange={e => setText(e.target.value)} placeholder="Type your booking request…" autoFocus/>
+        <button disabled={busy}>Send</button>
+      </form>
+    </div>
+    <aside>
+      <h1>Bookings</h1><p className="sub">Verified records from the database</p>
+      {bookings.length === 0 && <p className="sub">None yet.</p>}
+      {bookings.map(b => <div key={b.id} className={"card " + b.domain}>
+        <div><span className="tag">{b.domain}</span><b>{b.id}</b> · {b.status}</div>
+        {Object.entries(b).filter(([k]) => !["id","domain","status"].includes(k)).map(([k,v]) => <div key={k}>{k}: {String(v)}</div>)}
+      </div>)}
+    </aside>
+  </div>;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
