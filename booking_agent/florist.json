@@ -1,0 +1,10 @@
+{
+  "name": "Bloom Florist",
+  "item": "flower delivery",
+  "open": "10:00",
+  "close": "18:00",
+  "slot_minutes": 120,
+  "services": {"Red rose bouquet": 1200, "Mixed seasonal bouquet": 900},
+  "collect": ["your name", "phone number", "delivery address", "card message"],
+  "rules": "Deliveries only within the city."
+}

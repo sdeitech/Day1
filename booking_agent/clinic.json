@@ -1,0 +1,10 @@
+{
+  "name": "City Care Clinic",
+  "item": "appointment",
+  "open": "09:00",
+  "close": "17:00",
+  "slot_minutes": 30,
+  "services": {"General checkup": 500, "Dental cleaning": 800},
+  "collect": ["patient full name", "phone number"],
+  "rules": "Never give medical advice. For emergencies, tell them to call 112."
+}
