@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>order-booking-agent-api-7d3f2a91</UserSecretsId>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591;1573</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\OrderBookingAgent.Application\OrderBookingAgent.Application.csproj" />
+    <ProjectReference Include="..\OrderBookingAgent.Infrastructure\OrderBookingAgent.Infrastructure.csproj" />
+    <ProjectReference Include="..\OrderBookingAgent.AI\OrderBookingAgent.AI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Serilog.AspNetCore" Version="9.0.0" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="appsettings.Example.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+</Project>

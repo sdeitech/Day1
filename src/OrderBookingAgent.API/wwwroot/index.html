@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Order Booking Agent</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">🛒</span>
+      <div>
+        <h1>Order Booking Agent</h1>
+        <p class="subtitle">Ask for products, review your order, confirm to book.</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="providerBadge" class="badge" title="AI provider">connecting…</span>
+      <a class="link" href="/swagger" target="_blank" rel="noopener">API docs</a>
+      <button id="newChatBtn" class="btn btn-secondary" type="button">New conversation</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="chat" aria-label="Conversation">
+      <div id="errorBanner" class="error-banner" role="alert" hidden></div>
+      <div id="messages" class="messages" aria-live="polite"></div>
+      <div id="typing" class="typing" hidden aria-label="Agent is typing"><span></span><span></span><span></span></div>
+      <form id="chatForm" class="composer" autocomplete="off">
+        <textarea id="messageInput" rows="1" maxlength="2000" placeholder="e.g. I want 2 Dell laptops and 1 wireless mouse" required></textarea>
+        <button id="sendBtn" class="btn btn-primary" type="submit">Send</button>
+      </form>
+      <div class="suggestions" id="suggestions">
+        <button type="button" data-msg="Show me laptops">Show me laptops</button>
+        <button type="button" data-msg="I want 2 Dell laptops and 1 wireless mouse">2 Dell laptops + mouse</button>
+        <button type="button" data-msg="Do you have headphones?">Headphones</button>
+        <button type="button" data-msg="I need 10 ball pens packs and 5 A4 notebooks">Office supplies</button>
+      </div>
+    </section>
+
+    <aside class="sidebar" aria-label="Order">
+      <h2>Your order</h2>
+      <div id="orderPanel" class="order-panel">
+        <p class="muted">No items yet. Tell the agent what you need.</p>
+      </div>
+      <div id="orderActions" class="order-actions" hidden>
+        <button id="confirmBtn" class="btn btn-primary" type="button">Confirm Order</button>
+        <button id="modifyBtn" class="btn btn-secondary" type="button">Modify Order</button>
+      </div>
+      <div id="confirmedPanel" class="confirmed" hidden></div>
+      <p class="session-id" id="sessionInfo"></p>
+    </aside>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

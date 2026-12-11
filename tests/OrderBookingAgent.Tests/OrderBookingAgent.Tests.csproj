@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="9.0.23" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\OrderBookingAgent.API\OrderBookingAgent.API.csproj" />
+    <ProjectReference Include="..\..\src\OrderBookingAgent.Application\OrderBookingAgent.Application.csproj" />
+    <ProjectReference Include="..\..\src\OrderBookingAgent.Infrastructure\OrderBookingAgent.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\OrderBookingAgent.AI\OrderBookingAgent.AI.csproj" />
+    <ProjectReference Include="..\..\src\OrderBookingAgent.Domain\OrderBookingAgent.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
