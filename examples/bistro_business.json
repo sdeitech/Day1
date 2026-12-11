@@ -1,0 +1,35 @@
+{
+  "id": "bistro",
+  "name": "Lakeside Bistro",
+  "description": "Restaurant table reservations, served by an external HTTP API.",
+  "adapter": "http",
+  "base_url": "https://api.lakeside-bistro.example/v1",
+  "auth_header_env": "BISTRO_API_TOKEN",
+  "ref_prefix": "TBL",
+  "keywords": ["table", "reserve", "reservation", "restaurant", "dinner", "bistro"],
+  "tools": [
+    {
+      "name": "reserve_table",
+      "http_method": "POST",
+      "http_path": "/reservations",
+      "description": "Reserve a table for a party at a given date and time.",
+      "parameters": {
+        "guest_name": {"type": "string", "description": "Guest name", "prompt": "Whose name is the table for?"},
+        "party_size": {"type": "integer", "description": "Number of guests", "prompt": "How many guests?"},
+        "date": {"type": "string", "description": "Date in YYYY-MM-DD format", "prompt": "Which date?"},
+        "time": {"type": "string", "description": "Time in HH:MM (24h)", "prompt": "What time?"}
+      },
+      "required": ["guest_name", "party_size", "date", "time"]
+    },
+    {
+      "name": "get_reservation",
+      "http_method": "GET",
+      "http_path": "/reservations/{reservation_id}",
+      "description": "Look up the status of an existing booking by its reference ID.",
+      "parameters": {
+        "reservation_id": {"type": "string", "description": "Reference, e.g. TBL-AB12CD"}
+      },
+      "required": ["reservation_id"]
+    }
+  ]
+}

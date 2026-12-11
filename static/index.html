@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbor Concierge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f6fa; --card: #ffffff; --border: #e5e7ef; --text: #1d2233; --muted: #6b7286;
+    --primary: #4f46e5; --primary-soft: #eef0ff;
+    --teal: #0d9488; --teal-soft: #e6f6f4; --rose: #db2777; --rose-soft: #fdeef5;
+    --amber: #b45309; --amber-soft: #fff6e5;
+    --radius: 14px; --shadow: 0 1px 2px rgba(20,24,40,.04), 0 4px 16px rgba(20,24,40,.05);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg);
+         color: var(--text); font-size: 14px; line-height: 1.5; }
+  button { font: inherit; cursor: pointer; }
+
+  /* header */
+  header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 28px;
+           background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -.01em; }
+  .logo { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: #fff;
+          background: linear-gradient(135deg, var(--primary), #8b5cf6); font-size: 15px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+           font-size: 12px; font-weight: 500; background: var(--primary-soft); color: var(--primary); }
+  .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .badge code { font-family: inherit; opacity: .7; }
+  .mode { background: #eef7ee; color: #15803d; }
+  .mode.mock { background: var(--amber-soft); color: var(--amber); }
+  .btn { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 7px 14px;
+         border-radius: 10px; font-weight: 500; transition: background .15s, border-color .15s; }
+  .btn:hover { background: #f0f1f6; }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn.primary:hover { background: #4338ca; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn.small { padding: 4px 10px; font-size: 12px; }
+
+  /* layout */
+  main { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; padding: 20px 28px;
+         height: calc(100vh - 63px); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+          box-shadow: var(--shadow); display: flex; flex-direction: column; min-height: 0; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px;
+               border-bottom: 1px solid var(--border); }
+  .card-head h2 { margin: 0; font-size: 14px; font-weight: 600; }
+  .card-head .sub { color: var(--muted); font-size: 12px; font-weight: 400; margin-left: 6px; }
+
+  /* chat */
+  #messages { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+  .msg { max-width: 86%; display: flex; flex-direction: column; gap: 4px; }
+  .msg.user { align-self: flex-end; align-items: flex-end; }
+  .bubble { padding: 10px 14px; border-radius: 14px; white-space: pre-wrap; word-wrap: break-word; }
+  .user .bubble { background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+  .assistant .bubble { background: #f3f4f8; border-bottom-left-radius: 4px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--muted); padding-left: 2px; }
+  .tag { padding: 1px 8px; border-radius: 999px; background: #f0f1f6; }
+  .tag.ok { background: #eaf7ee; color: #15803d; } .tag.fail { background: #fdecec; color: #b91c1c; }
+  .tag.wellness { background: var(--teal-soft); color: var(--teal); }
+  .tag.florist { background: var(--rose-soft); color: var(--rose); }
+  .tag.fallback { background: var(--amber-soft); color: var(--amber); }
+  .typing .bubble { color: var(--muted); font-style: italic; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 18px 0; }
+  .chip { border: 1px solid var(--border); background: var(--card); border-radius: 999px; padding: 5px 12px;
+          font-size: 12px; color: var(--text); }
+  .chip:hover { border-color: var(--primary); color: var(--primary); }
+  .chip.wellness::before { content: "●"; color: var(--teal); margin-right: 6px; font-size: 9px; vertical-align: 1px; }
+  .chip.florist::before { content: "●"; color: var(--rose); margin-right: 6px; font-size: 9px; vertical-align: 1px; }
+  form { display: flex; gap: 10px; padding: 14px 18px; }
+  #input { flex: 1; border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; font: inherit;
+           outline: none; background: #fafbfd; }
+  #input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px var(--primary-soft); }
+
+  /* dashboard */
+  .dash { display: grid; grid-template-rows: 1fr 1fr; gap: 20px; min-height: 0; }
+  .list { overflow-y: auto; padding: 6px 10px 10px; flex: 1; }
+  .row { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 8px;
+         border-bottom: 1px solid #f0f1f5; }
+  .row:last-child { border-bottom: 0; }
+  .row .ref { font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+  .row .who { color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .row .detail { grid-column: 1 / -1; color: var(--muted); font-size: 12.5px; }
+  .row .price { font-weight: 600; color: var(--text); }
+  .status { font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; text-transform: capitalize;
+            align-self: start; }
+  .status.confirmed { background: #e8f7ee; color: #15803d; }
+  .status.rescheduled { background: #e8f0fe; color: #1d4ed8; }
+  .status.updated { background: #f3e8ff; color: #7e22ce; }
+  .status.cancelled { background: #f1f1f4; color: #8a8fa0; text-decoration: line-through; }
+  .empty { color: var(--muted); text-align: center; padding: 28px 10px; font-size: 13px; }
+  .accent-wellness { border-top: 3px solid var(--teal); }
+  .accent-florist { border-top: 3px solid var(--rose); }
+
+  @media (max-width: 960px) {
+    main { grid-template-columns: 1fr; height: auto; }
+    #chat { height: 78vh; }
+    .dash { grid-template-rows: auto; }
+    .dash .card { max-height: 420px; }
+    header { padding: 12px 16px; } main { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">⚓</div><span id="app-name">Harbor Concierge</span></div>
+  <div class="badges" id="biz-badges"></div>
+  <span class="badge mode mock" id="mode-badge"><span class="dot"></span>Checking…</span>
+  <button class="btn" id="new-chat" title="Start a new conversation">＋ New Chat</button>
+</header>
+
+<main>
+  <section class="card" id="chat">
+    <div class="card-head"><h2>Assistant <span class="sub">Book appointments &amp; order flowers in plain language</span></h2></div>
+    <div id="messages"></div>
+    <div class="chips" id="chips"></div>
+    <form id="chat-form" autocomplete="off">
+      <input id="input" placeholder="e.g. Book a dermatology appointment tomorrow at 10am" maxlength="4000">
+      <button class="btn primary" id="send" type="submit">Send</button>
+    </form>
+  </section>
+
+  <section class="dash">
+    <div class="card accent-wellness">
+      <div class="card-head">
+        <h2>Appointments <span class="sub" id="wellness-name">Evergreen Wellness Center</span></h2>
+        <button class="btn small" data-refresh="appointments">↻ Refresh</button>
+      </div>
+      <div class="list" id="appointments"><div class="empty">Loading…</div></div>
+    </div>
+    <div class="card accent-florist">
+      <div class="card-head">
+        <h2>Orders <span class="sub" id="florist-name">Petal &amp; Stem Florist</span></h2>
+        <button class="btn small" data-refresh="orders">↻ Refresh</button>
+      </div>
+      <div class="list" id="orders"><div class="empty">Loading…</div></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const BIZ_COLORS = { wellness: "var(--teal)", florist: "var(--rose)" };
+const CHIPS = [
+  { text: "Show me the available doctors", biz: "wellness" },
+  { text: "Book a dermatology appointment tomorrow at 10am", biz: "wellness" },
+  { text: "Show my appointments", biz: "wellness" },
+  { text: "Browse the flower catalog", biz: "florist" },
+  { text: "I'd like to order 2 Spring Tulip Medley", biz: "florist" },
+  { text: "Where is my order?", biz: "florist" },
+];
+
+function newSessionId() {
+  const id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+  sessionStorage.setItem("harbor_session", id);
+  return id;
+}
+let sessionId = sessionStorage.getItem("harbor_session") || newSessionId();
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function md(text) {   // tiny, safe markdown: escape first, then **bold**, _italic_, `code`, "* " bullets
+  return esc(text)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|\s)_(.+?)_(?=\s|$|[.,)])/g, "$1<em>$2</em>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/^\s*[*-] /gm, "• ");
+}
+
+async function api(path, options = {}) {
+  const res = await fetch(path, { headers: { "Content-Type": "application/json" }, ...options });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.detail || `HTTP ${res.status}`);
+  return body;
+}
+
+/* ---------------- header ---------------- */
+async function loadHeader() {
+  try {
+    const h = await api("/api/health");
+    const badge = $("mode-badge");
+    const label = { claude: "Claude", gemini: "Gemini" }[h.mode];
+    badge.classList.toggle("mock", !label);
+    badge.innerHTML = `<span class="dot"></span>${label ? `${label} (${esc(h.model)})` : "Offline Mock Mode"}`;
+    badge.title = `Fallback order: ${(h.providers || []).join(" → ")}`;
+  } catch { $("mode-badge").textContent = "API unreachable"; }
+  try {
+    const { businesses } = await api("/api/businesses");
+    $("biz-badges").innerHTML = businesses.map((b) => {
+      const color = BIZ_COLORS[b.id] || "var(--primary)";
+      return `<span class="badge" style="color:${color};background:color-mix(in srgb, ${color} 10%, white)" title="${esc(b.description)}">
+        <span class="dot"></span>${esc(b.name)}${b.ref_prefix ? ` <code>${esc(b.ref_prefix)}</code>` : ""}</span>`;
+    }).join("");
+    for (const b of businesses) {
+      if ($(`${b.id}-name`)) $(`${b.id}-name`).textContent = b.name;
+    }
+  } catch { /* badges are optional */ }
+}
+
+/* ---------------- chat ---------------- */
+function addMessage(role, text, meta) {
+  const wrap = document.createElement("div");
+  wrap.className = `msg ${role}`;
+  wrap.innerHTML = `<div class="bubble">${role === "assistant" ? md(text) : esc(text)}</div>`;
+  if (meta) {
+    const tags = [];
+    if (meta.domain) tags.push(`<span class="tag ${esc(meta.domain)}">domain: ${esc(meta.domain)}</span>`);
+    if (meta.mode) tags.push(`<span class="tag">mode: ${esc(meta.mode)}</span>`);
+    for (const c of meta.tool_calls || []) {
+      tags.push(`<span class="tag ${c.ok ? "ok" : "fail"}" title="${esc(JSON.stringify(c.args))}">${c.ok ? "✓" : "✗"} ${esc(c.name)}</span>`);
+    }
+    if (meta.fallback_reason) tags.push(`<span class="tag fallback" title="${esc(meta.fallback_reason)}">fallback: ${esc(meta.fallback_reason)}</span>`);
+    wrap.insertAdjacentHTML("beforeend", `<div class="meta">${tags.join("")}</div>`);
+  }
+  $("messages").appendChild(wrap);
+  $("messages").scrollTop = $("messages").scrollHeight;
+  return wrap;
+}
+
+function greet() {
+  $("messages").innerHTML = "";
+  addMessage("assistant", "Hi! I'm your Harbor Concierge. I can book, reschedule or cancel appointments at the wellness center, " +
+    "and place, change or track flower deliveries. What can I do for you?");
+}
+
+async function send(text) {
+  text = text.trim();
+  if (!text) return;
+  addMessage("user", text);
+  $("input").value = "";
+  $("send").disabled = true;
+  const typing = addMessage("assistant", "Thinking…");
+  typing.classList.add("typing");
+  try {
+    const r = await api("/api/chat", { method: "POST", body: JSON.stringify({ session_id: sessionId, message: text }) });
+    typing.remove();
+    addMessage("assistant", r.reply, r);
+  } catch (e) {
+    typing.remove();
+    addMessage("assistant", `Sorry, something went wrong: ${e.message}`);
+  } finally {
+    $("send").disabled = false;
+    $("input").focus();
+    refreshAll();
+  }
+}
+
+$("chat-form").addEventListener("submit", (e) => { e.preventDefault(); send($("input").value); });
+$("chips").innerHTML = CHIPS.map((c, i) => `<button class="chip ${c.biz}" data-i="${i}">${esc(c.text)}</button>`).join("");
+$("chips").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) send(CHIPS[b.dataset.i].text); });
+$("new-chat").addEventListener("click", async () => {
+  try { await api("/api/chat/reset", { method: "POST", body: JSON.stringify({ session_id: sessionId }) }); } catch {}
+  sessionId = newSessionId();
+  greet();
+  $("input").focus();
+});
+
+/* ---------------- dashboard ---------------- */
+const statusBadge = (s) => `<span class="status ${esc(s)}">${esc(s)}</span>`;
+
+async function refreshAppointments() {
+  try {
+    const { appointments } = await api("/api/wellness/appointments");
+    $("appointments").innerHTML = appointments.length ? appointments.map((a) => `
+      <div class="row">
+        <div><span class="ref">${esc(a.booking_ref)}</span><span class="who">${esc(a.patient_name)}</span></div>
+        ${statusBadge(a.status)}
+        <div class="detail">${esc(a.doctor_name)} · ${esc(a.specialty)} · 📅 ${esc(a.appointment_date)} at ${esc(a.appointment_time)}${a.reason ? ` · ${esc(a.reason)}` : ""}</div>
+      </div>`).join("") : `<div class="empty">No appointments yet. Try “Book a dermatology appointment tomorrow at 10am”.</div>`;
+  } catch (e) { $("appointments").innerHTML = `<div class="empty">Couldn't load appointments: ${esc(e.message)}</div>`; }
+}
+
+async function refreshOrders() {
+  try {
+    const { orders } = await api("/api/florist/orders");
+    $("orders").innerHTML = orders.length ? orders.map((o) => `
+      <div class="row">
+        <div><span class="ref">${esc(o.order_ref)}</span><span class="who">${esc(o.customer_name)}</span></div>
+        ${statusBadge(o.status)}
+        <div class="detail">${esc(o.quantity)} × ${esc(o.item_name)} · <span class="price">$${Number(o.total_price).toFixed(2)}</span> · 🚚 ${esc(o.delivery_date)} → ${esc(o.delivery_address)}</div>
+      </div>`).join("") : `<div class="empty">No orders yet. Try “Browse the flower catalog”.</div>`;
+  } catch (e) { $("orders").innerHTML = `<div class="empty">Couldn't load orders: ${esc(e.message)}</div>`; }
+}
+
+function refreshAll() { refreshAppointments(); refreshOrders(); }
+document.querySelectorAll("[data-refresh]").forEach((b) => b.addEventListener("click", () =>
+  b.dataset.refresh === "appointments" ? refreshAppointments() : refreshOrders()));
+
+loadHeader();
+greet();
+refreshAll();
+</script>
+</body>
+</html>

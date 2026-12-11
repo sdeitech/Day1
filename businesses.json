@@ -1,0 +1,145 @@
+{
+  "businesses": [
+    {
+      "id": "wellness",
+      "name": "Evergreen Wellness Center",
+      "description": "Medical & wellness center: general practice, dermatology, physiotherapy and nutrition appointments.",
+      "adapter": "local",
+      "ref_prefix": "APT",
+      "keywords": [
+        "appointment", "appointments", "checkup", "check-up", "consultation", "dermatology", "dermatologist",
+        "doctor", "doctors", "evergreen", "gp", "health", "medical", "nutrition", "nutritionist", "patient",
+        "physio", "physiotherapy", "provider", "providers", "reschedule", "skin", "specialist", "specialists",
+        "therapy", "visit", "wellness", "clinic"
+      ],
+      "local_service": "appointments",
+      "tools": [
+        {
+          "name": "list_providers",
+          "action": "list_providers",
+          "description": "List the center's providers (doctors/specialists) with their specialty and working days. Optionally filter by specialty.",
+          "parameters": {
+            "specialty": {"type": "string", "description": "Specialty to filter by, e.g. Dermatology (case-insensitive, partial match)."}
+          },
+          "required": []
+        },
+        {
+          "name": "book_appointment",
+          "action": "book_appointment",
+          "description": "Book an appointment with a provider. If no provider or specialty is given, the first available provider is used.",
+          "parameters": {
+            "patient_name": {"type": "string", "description": "Full name of the patient.", "prompt": "Sure! What name should I book the appointment under?"},
+            "appointment_date": {"type": "string", "description": "Date in YYYY-MM-DD format.", "prompt": "Which date would you like? (e.g. 2027-01-15, today or tomorrow)"},
+            "appointment_time": {"type": "string", "description": "Time, e.g. 10:30 or 3pm.", "prompt": "What time works for you? (e.g. 10:30 or 3pm)"},
+            "patient_phone": {"type": "string", "description": "Contact phone number (optional)."},
+            "doctor_name": {"type": "string", "description": "Provider name, e.g. Dr. Liam Chen (optional).", "prompt": "Which provider would you like to see?"},
+            "specialty": {"type": "string", "description": "Specialty, used when no provider name is given (optional).", "prompt": "Which specialty do you need?"},
+            "reason": {"type": "string", "description": "Short reason for the visit (optional)."}
+          },
+          "required": ["patient_name", "appointment_date", "appointment_time"]
+        },
+        {
+          "name": "list_appointments",
+          "action": "list_appointments",
+          "description": "Look up appointments by booking reference (APT-XXXXXX) and/or patient name. Newest first.",
+          "parameters": {
+            "booking_ref": {"type": "string", "description": "Booking reference, e.g. APT-AB12CD.", "prompt": "What's the booking reference (e.g. APT-AB12CD) or the name the appointment is under?"},
+            "patient_name": {"type": "string", "description": "Patient name (partial match)."},
+            "include_cancelled": {"type": "boolean", "description": "Include cancelled appointments (default true)."}
+          },
+          "required": []
+        },
+        {
+          "name": "reschedule_appointment",
+          "action": "reschedule_appointment",
+          "description": "Move an existing appointment to a new date and time.",
+          "parameters": {
+            "booking_ref": {"type": "string", "description": "Booking reference, e.g. APT-AB12CD.", "prompt": "What's the booking reference of the appointment to reschedule? (e.g. APT-AB12CD)"},
+            "new_date": {"type": "string", "description": "New date in YYYY-MM-DD format.", "prompt": "What's the new date? (e.g. 2027-01-20 or tomorrow)"},
+            "new_time": {"type": "string", "description": "New time, e.g. 14:00 or 2pm.", "prompt": "And the new time? (e.g. 2pm)"}
+          },
+          "required": ["booking_ref", "new_date", "new_time"]
+        },
+        {
+          "name": "cancel_appointment",
+          "action": "cancel_appointment",
+          "description": "Cancel an existing appointment.",
+          "parameters": {
+            "booking_ref": {"type": "string", "description": "Booking reference, e.g. APT-AB12CD.", "prompt": "What's the booking reference of the appointment to cancel? (e.g. APT-AB12CD)"}
+          },
+          "required": ["booking_ref"]
+        }
+      ]
+    },
+    {
+      "id": "florist",
+      "name": "Petal & Stem Florist",
+      "description": "Florist with same-week delivery: bouquets, seasonal bundles and potted plants.",
+      "adapter": "local",
+      "ref_prefix": "ORD",
+      "keywords": [
+        "arrangement", "bouquet", "bouquets", "bunch", "catalog", "catalogue", "deliver", "delivery", "florist",
+        "flower", "flowers", "gift", "lilies", "lily", "order", "orders", "orchid", "petal", "plant", "rose",
+        "roses", "stem", "sunflower", "sunflowers", "tulip", "tulips", "valentine", "anniversary", "birthday"
+      ],
+      "local_service": "orders",
+      "tools": [
+        {
+          "name": "list_catalog",
+          "action": "list_catalog",
+          "description": "List catalog items with price and stock status, or search by keyword across name, category and description.",
+          "parameters": {
+            "query": {"type": "string", "description": "Optional search keyword, e.g. roses."}
+          },
+          "required": []
+        },
+        {
+          "name": "place_order",
+          "action": "place_order",
+          "description": "Place a delivery order for a catalog item. The total price is calculated automatically.",
+          "parameters": {
+            "customer_name": {"type": "string", "description": "Name of the customer placing the order.", "prompt": "Lovely! What name should I put the order under?"},
+            "item_name": {"type": "string", "description": "Catalog item name (partial names are matched).", "prompt": "Which item would you like? (e.g. Classic Red Roses, Spring Tulip Medley)"},
+            "delivery_address": {"type": "string", "description": "Full delivery address.", "prompt": "What's the delivery address?"},
+            "delivery_date": {"type": "string", "description": "Delivery date in YYYY-MM-DD format.", "prompt": "Which delivery date? (e.g. 2027-02-14 or tomorrow)"},
+            "quantity": {"type": "integer", "description": "Number of items (default 1).", "prompt": "How many would you like?"},
+            "customer_phone": {"type": "string", "description": "Contact phone number (optional)."},
+            "gift_message": {"type": "string", "description": "Message for the gift card (optional)."}
+          },
+          "required": ["customer_name", "item_name", "delivery_address", "delivery_date"]
+        },
+        {
+          "name": "list_orders",
+          "action": "list_orders",
+          "description": "Look up orders by order reference (ORD-XXXXXX) and/or customer name. Newest first.",
+          "parameters": {
+            "order_ref": {"type": "string", "description": "Order reference, e.g. ORD-AB12CD.", "prompt": "What's the order reference (e.g. ORD-AB12CD) or the name the order is under?"},
+            "customer_name": {"type": "string", "description": "Customer name (partial match)."}
+          },
+          "required": []
+        },
+        {
+          "name": "update_order",
+          "action": "update_order",
+          "description": "Change the delivery date, delivery address and/or gift message of an existing order.",
+          "parameters": {
+            "order_ref": {"type": "string", "description": "Order reference, e.g. ORD-AB12CD.", "prompt": "What's the order reference you'd like to change? (e.g. ORD-AB12CD)"},
+            "delivery_date": {"type": "string", "description": "New delivery date in YYYY-MM-DD format.", "prompt": "What would you like to change? Give a new delivery date (e.g. 2027-02-13), a new address, or a new gift message."},
+            "delivery_address": {"type": "string", "description": "New delivery address."},
+            "gift_message": {"type": "string", "description": "New gift card message."}
+          },
+          "required": ["order_ref"]
+        },
+        {
+          "name": "cancel_order",
+          "action": "cancel_order",
+          "description": "Cancel an existing order.",
+          "parameters": {
+            "order_ref": {"type": "string", "description": "Order reference, e.g. ORD-AB12CD.", "prompt": "What's the order reference to cancel? (e.g. ORD-AB12CD)"}
+          },
+          "required": ["order_ref"]
+        }
+      ]
+    }
+  ]
+}
