@@ -1,0 +1,16 @@
+{
+  "name": "clinic-flower-booking-agent",
+  "version": "1.0.0",
+  "description": "Multi-agent AI booking assistant (clinic appointments + flower delivery) on Google Gemini. Zero dependencies.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "cli": "node cli.js",
+    "e2e": "node scripts/e2e.js",
+    "test": "node --test \"test/*.test.js\""
+  }
+}

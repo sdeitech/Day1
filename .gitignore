@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Secrets — never commit real keys (the template .env.example is committed)
+.env
+.env.*
+!.env.example
+
+# Runtime data: bookings + chat sessions contain personal data
+data/
+
+# Logs, temp files, coverage
+*.log
+npm-debug.log*
+*.tmp
+coverage/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Claude Code personal (machine-local) settings — shared .claude/commands and skills ARE committed
+.claude/settings.local.json
