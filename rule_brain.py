@@ -6,6 +6,7 @@
   3. EXECUTE     tools (tools.py) fetch real data and make the booking
 """
 import json
+import os
 import re
 from datetime import date, datetime, timedelta
 
@@ -244,7 +245,69 @@ class RuleBrain:
         self.nlu = nlu              # LLM understanding (nlu.LLMUnderstanding) or None for offline rules
         self.on_tool = None
         self.last_understanding = {"source": None, "intent": None}
+        self.location = None        # {"lat", "lon", "label"}: when set, real nearby places are offered
+        self.location_error = None
+        self._places: list = []     # real places we just listed
         self.reset()
+        if os.getenv("LOCATION"):
+            self.set_location(os.getenv("LOCATION"))
+
+    # ---------------------------------------------------------- real nearby places
+    def set_location(self, text: str):
+        """'Vijay Nagar, Indore' or '22.69,75.85'. Returns the area label, or None (see location_error)."""
+        import places
+        try:
+            self.location, self.location_error = places.locate(text), None
+            self.s.pop("place_done", None)
+            return self.location["label"]
+        except places.PlaceError as e:
+            self.location_error = str(e)
+            return None
+
+    def _offer_places(self, kind: str):
+        """List real places near the user; returns the question, or None to continue with the demo business."""
+        import places
+        what = "florists" if kind == "florist" else f"{kind.lower()}s / clinics"
+        data, err = self.tool("find_nearby_places", kind=kind, lat=self.location["lat"], lon=self.location["lon"])
+        found = [] if err else data["places"]
+        if not found:
+            self.s["place_done"] = True
+            self.place_note = f"(I couldn't find {what} near {self.location['label']} on OpenStreetMap, so I'll use our demo business.) "
+            return None
+        self._places = found
+        lines = []
+        for i, p in enumerate(found, 1):
+            extra = " - ".join(x for x in (p["phone"] and f"tel {p['phone']}", p["hours"]) if x)
+            lines.append(f"  {i}. {p['name']} - {p['address']} ({p['km']} km)" + (f" - {extra}" if extra else ""))
+        demo = "Petal & Stem, our demo florist" if kind == "florist" else "CityCare, our demo clinic"
+        return self._ask("place", f"Real {what} near {self.location['label']} (from OpenStreetMap):\n"
+                                  + "\n".join(lines) + f"\nWhich one? (or say 'demo' for {demo}). "
+                                  "This is a demo: nothing is sent to them.",
+                         options=[p["name"] for p in found])
+
+    def _pick_place(self, t: str):
+        """Handle the answer to the 'which real place?' question. Returns a reply, or None if not an answer."""
+        if re.search(r"\b(demo|citycare|petal|skip|none|any|doesn'?t matter|whatever)\b", t):
+            self.s["place_done"] = True
+            return "Okay, our demo business then. " + self._next_step()
+        names = [p["name"] for p in self._places]
+        pick = pick_option(t, names)
+        m = re.fullmatch(r"\D*?(\d)\D*", t)
+        if not pick and m and 1 <= int(m[1]) <= len(names):
+            pick = names[int(m[1]) - 1]
+        if not pick:
+            words = set(re.findall(r"[a-z]{3,}", t)) - {"the", "one", "clinic", "dental", "care", "shop", "florist",
+                                                         "doctor", "hospital", "centre", "center", "please"}
+            pick = next((n for n in names if words & set(re.findall(r"[a-z]{3,}", n.lower()))), None)
+        if not pick:
+            return None
+        p = next(x for x in self._places if x["name"] == pick)
+        self.s.update(place=p, place_done=True)
+        if self.domain == "clinic":
+            spec = self.s["doctor"]["specialty"] if "doctor" in self.s else "General Physician"
+            self.s["doctor"], _ = self.tool("register_place", place_name=p["name"], specialty=spec,
+                                            address=p["address"], phone=p["phone"], hours=p["hours"])
+        return f"Great, {p['name']}. " + self._next_step()
 
     def reset(self) -> None:
         self.domain = None          # "clinic" | "florist"
@@ -273,23 +336,59 @@ class RuleBrain:
             self.reset()
             return "No problem, I've cleared that. Do you need a clinic appointment or a flower order?"
 
+        if self.asked == "place" and self._places:  # "the second one", "Star dental", "demo"
+            picked = self._pick_place(t)
+            if picked:
+                self.last_understanding = {"source": "rules", "intent": "picked a place"}
+                return self._pop_place_note() + picked
+
         understood = self.nlu.understand(raw, self._context()) if self.nlu else None
-        if understood:
-            self.last_understanding = {"source": "llm", "intent": understood["intent"]}
-            return self._chat_llm(raw, t, understood)
-        self.last_understanding = {"source": "rules", "intent": None}
-        return self._chat_rules(raw, t)
+        self.last_understanding = {"source": "llm" if understood else "rules",
+                                   "intent": understood and understood["intent"]}
+        had_domain = self.domain
+        note = self._maybe_location(raw, t, understood and understood["entities"].get("location"))
+        if note and had_domain and not self.confirming:  # "I'm in X" mid-booking: re-plan with real places
+            return note + self._pop_place_note() + self._next_step()
+        reply = self._chat_llm(raw, t, understood) if understood else self._chat_rules(raw, t)
+        if note and not self.domain:
+            reply = "I'll show real clinics and florists near you. Do you need a doctor's appointment or flowers?"
+        return note + self._pop_place_note() + reply
+
+    def _pop_place_note(self) -> str:
+        note, self.place_note = getattr(self, "place_note", ""), ""
+        return note
+
+    LOCATION_RE = re.compile(r"\b(?:i(?:'m| am) (?:in|at|near|around)|i live (?:in|at|near)|i stay (?:in|at|near)|"
+                             r"my location is|my area is|located (?:in|at|near)|search near|find (?:one |something )?near)"
+                             r"\s+([a-z0-9][a-z0-9 ,.'-]{2,60})")
+
+    def _maybe_location(self, raw: str, t: str, llm_location=None):
+        """'I'm in Vijay Nagar, Indore' -> set the location. Returns a note to prefix, or ''."""
+        if self.asked == "address":  # a delivery address is not the user's location
+            return ""
+        m = self.LOCATION_RE.search(t)
+        if m and re.match(r"(pain|a |an |the |trouble|need|bed|love|hurry|agony|bad|so |really|my |hospital)",
+                          m[1]):  # "I'm in pain" is not a place
+            m = None
+        where = llm_location or (raw[m.start(1):m.end(1)].strip(" .") if m else None)
+        if not where:
+            return ""
+        label = self.set_location(where)
+        return f"Got it, you're near {label}. " if label else f"(I couldn't find '{where}' on the map.) "
 
     def _context(self) -> dict:
         """What the LLM needs to interpret a short answer like 'the first one' or 'Ravi'."""
-        collected = {k: v for k, v in self.s.items() if k not in ("doctor", "items")}
+        collected = {k: v for k, v in self.s.items() if k not in ("doctor", "items", "place", "place_done")}
+        if self.s.get("place"):
+            collected["chosen real place"] = {k: self.s["place"][k] for k in ("name", "address", "phone", "hours")}
         if "doctor" in self.s:
             collected["doctor"] = self.s["doctor"]["name"]
         if self.s.get("items"):
             collected["flowers"] = [f"{it['qty'] or '?'} {it['flower']['color']} {it['flower']['name']}"
                                     for it in self.s["items"].values()]
         return {"domain": self.domain, "last_question": self.last_question,
-                "options": self.options, "collected": collected}
+                "options": self.options, "collected": collected,
+                "location": self.location and self.location["label"]}
 
     # ---------------------------------------------------------- LLM-understood path
     def _chat_llm(self, raw: str, t: str, u: dict) -> str:
@@ -358,7 +457,7 @@ class RuleBrain:
         if e.get("phone") and len(re.sub(r"\D", "", e["phone"])) >= 10:
             s["phone"] = e["phone"].strip()
         if self.domain == "clinic":
-            if e.get("doctor_name") or e.get("specialty"):
+            if (e.get("doctor_name") or e.get("specialty")) and not s.get("place"):  # keep a chosen real clinic
                 doctors = self.tool("list_doctors")[0]["doctors"]
                 wanted = (e.get("doctor_name") or "").lower()
                 doc = next((d for d in doctors if wanted and any(
@@ -483,7 +582,8 @@ class RuleBrain:
         return json.dumps(self.s, sort_keys=True, default=str) != before
 
     def _extract_clinic(self, t: str) -> None:
-        doctors = self.tool("list_doctors")[0]["doctors"] if "doctor" not in self.s or "dr" in t else None
+        doctors = (self.tool("list_doctors")[0]["doctors"]
+                   if "doctor" not in self.s or (re.search(r"\bdr\b", t) and not self.s.get("place")) else None)
         if doctors:
             for doc in doctors:  # by name: "Dr. Mehta", "rao"
                 last = doc["name"].split()[-1].lower()
@@ -605,6 +705,10 @@ class RuleBrain:
             lst = "\n".join(f"  - {d['name']} - {d['specialty']}" for d in docs)
             return self._ask("doctor", "Sure, a clinic appointment. What's the problem, or which doctor "
                                        f"would you like to see?\n{lst}")
+        if self.location and not s.get("place_done"):
+            q = self._offer_places(s["doctor"]["specialty"])
+            if q:
+                return q
         doc = s["doctor"]
         if "date" not in s:
             opts = self._next_working_days(doc, date.today())
@@ -640,7 +744,7 @@ class RuleBrain:
                 near = sorted(sorted(free, key=lambda x: abs(mins(x) - mins(tm)))[:2])
                 return self._ask("time", f"{tm} isn't available with {doc['name']} on {nice}. The closest "
                                          f"free times are {' or '.join(near)}. Which one works?", options=near)
-            return self._ask("time", f"Free times with {doc['name']} on {nice}: {', '.join(free)}. "
+            return self._ask("time", f"Free times with {doc['name']} on {nice}: {self._fmt_times(free)}. "
                                      "Which time suits you?", options=free)
         if "name" not in s or "phone" not in s:
             need = " and ".join(x for x in ("name", "phone number") if x.split()[0] not in s)
@@ -648,11 +752,30 @@ class RuleBrain:
         if "reason" not in s:
             return self._ask("reason", "Briefly, what's the reason for the visit?")
         self.confirming, self.asked = True, None
+        where = (f"\n  - Where: {s['place']['address']} (real place; demo booking, nothing is sent to them)"
+                 if s.get("place") else "")
         return (f"Please confirm:\n  - Patient: {s['name']} ({s['phone']})\n  - Doctor: {doc['name']} "
-                f"({doc['specialty']})\n  - When: {nice} at {tm}\n  - Reason: {s['reason']}\nShall I book it? (yes/no)")
+                f"({doc['specialty']}){where}\n  - When: {nice} at {tm}\n  - Reason: {s['reason']}\nShall I book it? (yes/no)")
+
+    @staticmethod
+    def _fmt_times(free: list) -> str:
+        """Long lists become ranges: '10:30-13:00 and 17:00-19:30 (every 30 min)'."""
+        if len(free) <= 8:
+            return ", ".join(free)
+        mins = [int(x[:2]) * 60 + int(x[3:]) for x in free]
+        runs, start = [], 0
+        for i in range(1, len(mins) + 1):
+            if i == len(mins) or mins[i] - mins[i - 1] != 30:
+                runs.append(free[start] if i - 1 == start else f"{free[start]}-{free[i - 1]}")
+                start = i
+        return ", ".join(runs[:-1]) + (" and " if len(runs) > 1 else "") + runs[-1] + " (every 30 min)"
 
     def _florist_step(self) -> str:
         s = self.s
+        if self.location and not s.get("place_done"):
+            q = self._offer_places("florist")
+            if q:
+                return q
         items = s.get("items") or {}
         if not items:
             cat = self.tool("list_flowers")[0]["flowers"]
@@ -685,6 +808,8 @@ class RuleBrain:
         self.confirming, self.asked = True, None
         return (f"Please confirm:\n  - Flowers: {lines}\n  - Total: Rs {total:.0f}\n  - Delivery: {nice}, "
                 f"{s['slot']}\n  - Address: {s['address']}\n  - Customer: {s['name']} ({s['phone']})\n"
+                + (f"  - Shop: {s['place']['name']} (real shop; demo order, nothing is sent to them)\n"
+                   if s.get("place") else "") +
                 f"  - Card: {s['card'] or '(none)'}\nShall I place the order? (yes/no)")
 
     # ---------------------------------------------------------- action
@@ -697,15 +822,20 @@ class RuleBrain:
             if err:
                 s.pop("time", None)
                 return f"Sorry: {data['error']}\n" + self._next_step()
+            real = s.get("place")
             self.reset()
+            note = (f" (Demo booking: nothing was sent to them. To book for real, call "
+                    f"{real['phone'] or 'the clinic'}.)" if real else " Please arrive 10 minutes early.")
             return (f"Booked! Appointment #{data['appointment_id']} with {data['doctor']} on "
-                    f"{data['date']} at {data['time']}. Please arrive 10 minutes early.")
+                    f"{data['date']} at {data['time']}.{note}")
         items = [{"flower_id": fid, "quantity": it["qty"]} for fid, it in s["items"].items()]
         data, err = self.tool("place_order", customer_name=s["name"], phone=s["phone"], items=items,
                               delivery_date=s["date"], delivery_slot=s["slot"], address=s["address"],
-                              card_message=s["card"])
+                              card_message=s["card"], shop=(s.get("place") or {}).get("name"))
         if err:
             return f"Sorry: {data['error']} What would you like to change?"
+        shop = s.get("place")
         self.reset()
+        note = f" (Demo order for {shop['name']}: nothing was sent to them.)" if shop else ""
         return (f"Order placed! Order #{data['order_id']}, total Rs {data['total_inr']:.0f}, "
-                f"delivering {data['delivery_date']} ({data['delivery_slot']}).")
+                f"delivering {data['delivery_date']} ({data['delivery_slot']}).{note}")

@@ -109,7 +109,15 @@ def init_db(reset: bool = False) -> None:
         DB_PATH.unlink()
     with get_conn() as conn:
         conn.executescript(SCHEMA)
-        conn.executemany("INSERT OR IGNORE INTO doctors VALUES (?,?,?,?)", DOCTORS)
+        # Columns added later (real nearby places); ALTER is skipped if they already exist.
+        for table, col in [("doctors", "source TEXT DEFAULT 'demo'"), ("doctors", "slots TEXT"),
+                           ("doctors", "address TEXT"), ("doctors", "phone TEXT"), ("orders", "shop TEXT")]:
+            try:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {col}")
+            except sqlite3.OperationalError:
+                pass
+        conn.executemany("INSERT OR IGNORE INTO doctors (id, name, specialty, working_days) VALUES (?,?,?,?)",
+                         DOCTORS)
         conn.executemany("INSERT OR IGNORE INTO flowers VALUES (?,?,?,?,?)", FLOWERS)
 
 

@@ -39,6 +39,13 @@ The web UI's Agent Inspector shows which layer understood each message.
 - **Emergencies:** "chest pain, can't breathe" → advice to call 112 or 108 instead of booking (human in the loop).
 - **Identity and off-topic:** "who are you", "what's the weather" → a short answer, then back to the booking.
 - **Questions about the businesses:** "where is her clinic?", "what is the fee?", "how much are roses?" are answered from the business facts in `db.py` (`BUSINESS_INFO`, doctors, flower catalog), then the agent returns to the booking. The LLM is told never to invent facts. The address, phone and fees are demo data: edit `BUSINESS_INFO` for real ones.
+- **Real places near you:** set your location (web UI sidebar: type your area or click *Use my current
+  location*; terminal: say "I'm in Vijay Nagar, Indore" or set `LOCATION` in `.env`). The agent then lists
+  real clinics of the right specialty, or real florists, from OpenStreetMap with distance, phone and opening
+  hours. Pick one and the booking uses that clinic's real opening hours. **Bookings stay demo-only:**
+  they're saved in the local database and nothing is sent to the business. The final message gives their
+  real phone number to book for real. Say "demo" to use the made-up CityCare / Petal & Stem instead.
+  Your location (typed text or coordinates) is sent to OpenStreetMap's Nominatim service to look it up.
 - **Picking from options:** "the first one", "earliest", "9-12", "evening", "at 4".
 
 ### Tools (`tools.py`)
@@ -58,6 +65,7 @@ The tools enforce the business rules themselves: no past dates, doctor working d
 | File | What it does |
 |---|---|
 | `agent.py` | Picks the brain, runs the agent loop (LLM mode), terminal chat |
+| `places.py` | Real nearby places from OpenStreetMap (geocoding + place search, no key) |
 | `nlu.py` | LLM understanding layer: prompt, JSON schema, Claude / Gemini / Ollama providers |
 | `rule_brain.py` | Deterministic flow (slots, follow-ups, confirmation) and the offline keyword fallback |
 | `tools.py` | Tool functions and the JSON schemas the LLM sees |

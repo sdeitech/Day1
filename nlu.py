@@ -42,7 +42,7 @@ SCHEMA = {
             "additionalProperties": False,
             "required": ["date", "time", "specialty", "doctor_name", "reason", "name", "phone",
                          "flowers", "delivery_window", "address", "card_message", "no_card_message",
-                         "booking_kind", "booking_id"],
+                         "booking_kind", "booking_id", "location"],
             "properties": {
                 "date": _n("string"),
                 "time": _n("string"),
@@ -62,6 +62,7 @@ SCHEMA = {
                 "no_card_message": {"type": "boolean"},
                 "booking_kind": {"type": ["string", "null"], "enum": ["appointment", "order", None]},
                 "booking_id": _n("integer"),
+                "location": _n("string"),
             },
         },
     },
@@ -124,8 +125,11 @@ entities: fill ONLY what the latest message says (or clearly answers the last qu
   "evening" -> 15:00-18:00, "night" -> 18:00-21:00, "9-12" -> 09:00-12:00, "first one" -> first offered).
 - address / card_message: only when given. no_card_message: true if they decline a card message.
 - booking_kind / booking_id: for lookups ("check order 3").
+- location: an area or city the user says THEY are in or near, to find places nearby ("I'm in Vijay
+  Nagar, Indore" -> "Vijay Nagar, Indore"). Never a delivery address. Otherwise null.
 answer: ONLY for intent "question" (else null). One to three friendly sentences answering from the
-business facts, the doctor list and the flower catalog above. Never invent facts: if the answer is not
+business facts, the doctor list, the flower catalog above, or the details collected so far (a real
+nearby clinic or shop the user chose has its address, phone and hours there: use those for it). Never invent facts: if the answer is not
 there, say you don't have that information and give the business's phone number. Do not offer
 medical advice or diagnoses. Do not ask a follow-up question (the assistant adds one).
 Slot availability ("is she free on Monday?") is NOT a question: use the business intent and fill date.
@@ -138,7 +142,8 @@ def build_user_prompt(text: str, ctx: dict) -> str:
             f"- Current business: {ctx.get('domain') or 'not decided yet'}\n"
             f"- Assistant's last message: {ctx.get('last_question') or '(none)'}\n"
             f"- Options the assistant offered: {', '.join(ctx.get('options') or []) or '(none)'}\n"
-            f"- Details collected so far: {json.dumps(ctx.get('collected') or {})}\n\n"
+            f"- Details collected so far: {json.dumps(ctx.get('collected') or {})}\n"
+            f"- User's location: {ctx.get('location') or 'unknown'}\n\n"
             f"User's latest message: {text}")
 
 

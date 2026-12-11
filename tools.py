@@ -25,8 +25,57 @@ def _parse_date(value: str) -> date:
 # ---------------------------------------------------------------- Clinic
 def list_doctors() -> dict:
     with get_conn() as conn:
-        rows = conn.execute("SELECT * FROM doctors").fetchall()
+        rows = conn.execute("SELECT id, name, specialty, working_days FROM doctors "
+                            "WHERE COALESCE(source, 'demo') = 'demo'").fetchall()
     return {"doctors": [dict(r) for r in rows]}
+
+
+DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+OSM_DAYS = {"Mo": 0, "Tu": 1, "We": 2, "Th": 3, "Fr": 4, "Sa": 5, "Su": 6}
+
+
+def _hours_to_schedule(hours):
+    """OpenStreetMap opening_hours like 'Mo-Sa 10:00-13:00,17:00-21:00' -> (working days, 30-min slots).
+    Anything we can't read falls back to Mon-Sat and the standard clinic slots."""
+    import re
+    days, slots = [], []
+    if hours and "24/7" not in hours:
+        for a, b in re.findall(r"\b(Mo|Tu|We|Th|Fr|Sa|Su)(?:\s*-\s*(Mo|Tu|We|Th|Fr|Sa|Su))?\b", hours):
+            i, j = OSM_DAYS[a], OSM_DAYS[b or a]
+            days += [DAY_NAMES[k % 7] for k in range(i, (j if j >= i else j + 7) + 1)]
+        for h1, m1, h2, m2 in re.findall(r"(\d{1,2})\s*:\s*(\d{2})\s*-\s*(\d{1,2})\s*:\s*(\d{2})", hours):
+            t, end = int(h1) * 60 + int(m1), int(h2) * 60 + int(m2)
+            while t + 30 <= end:
+                slots.append(f"{t // 60:02d}:{t % 60:02d}")
+                t += 30
+    days = [d for d in DAY_NAMES if d in days] or DAY_NAMES[:6]
+    return ",".join(days), sorted(set(slots)) or CLINIC_SLOTS
+
+
+def find_nearby_places(kind: str, lat: float, lon: float) -> dict:
+    """REAL places near the user from OpenStreetMap (read-only lookup)."""
+    import places
+    try:
+        return {"places": places.find_nearby(kind, lat, lon)}
+    except places.PlaceError as e:
+        raise ToolError(str(e))
+
+
+def register_place(name: str, specialty: str, address: str, phone, hours) -> dict:
+    """Add a REAL nearby clinic (from OpenStreetMap) so it can be booked in this demo.
+    Its days and slots come from its published opening hours."""
+    days, slots = _hours_to_schedule(hours)
+    with get_conn() as conn:
+        row = conn.execute("SELECT * FROM doctors WHERE source='real' AND name=? AND address=?",
+                           (name, address)).fetchone()
+        if not row:
+            conn.execute("INSERT INTO doctors (name, specialty, working_days, source, slots, address, phone)"
+                         " VALUES (?,?,?,?,?,?,?)", (name, specialty, days, "real", ",".join(slots),
+                                                      address, phone))
+            row = conn.execute("SELECT * FROM doctors WHERE source='real' AND name=? AND address=?",
+                               (name, address)).fetchone()
+    return {"id": row["id"], "name": row["name"], "specialty": row["specialty"],
+            "working_days": row["working_days"]}
 
 
 def get_available_slots(doctor_id: int, date_str: str) -> dict:
@@ -39,11 +88,12 @@ def get_available_slots(doctor_id: int, date_str: str) -> dict:
         if day not in doc["working_days"].split(","):
             return {"doctor": doc["name"], "date": date_str, "available_slots": [],
                     "note": f"{doc['name']} does not work on {day}. Works on: {doc['working_days']}."}
+        all_slots = doc["slots"].split(",") if doc["slots"] else CLINIC_SLOTS
         taken = {r["time"] for r in conn.execute(
             "SELECT time FROM appointments WHERE doctor_id=? AND date=?", (doctor_id, date_str))}
     now = datetime.now().strftime("%H:%M") if d == date.today() else "00:00"  # no past times today
     return {"doctor": doc["name"], "date": date_str,
-            "available_slots": [s for s in CLINIC_SLOTS if s not in taken and s > now]}
+            "available_slots": [s for s in all_slots if s not in taken and s > now]}
 
 
 def book_appointment(patient_name: str, phone: str, doctor_id: int,
@@ -82,7 +132,7 @@ def check_delivery_slots(date_str: str) -> dict:
 
 
 def place_order(customer_name: str, phone: str, items: list, delivery_date: str,
-                delivery_slot: str, address: str, card_message: str) -> dict:
+                delivery_slot: str, address: str, card_message: str, shop: str = None) -> dict:
     if not items:
         raise ToolError("Order has no items.")
     if delivery_slot not in check_delivery_slots(delivery_date)["available_slots"]:
@@ -106,9 +156,9 @@ def place_order(customer_name: str, phone: str, items: list, delivery_date: str,
                          (int(item["quantity"]), item["flower_id"]))
         cur = conn.execute(
             "INSERT INTO orders (customer_name, phone, items_json, total, delivery_date,"
-            " delivery_slot, address, note) VALUES (?,?,?,?,?,?,?,?)",
+            " delivery_slot, address, note, shop) VALUES (?,?,?,?,?,?,?,?,?)",
             (customer_name, phone, json.dumps(lines), total, delivery_date,
-             delivery_slot, address, card_message))
+             delivery_slot, address, card_message, shop))
     return {"status": "confirmed", "order_id": cur.lastrowid, "items": lines,
             "total_inr": total, "delivery_date": delivery_date, "delivery_slot": delivery_slot}
 
@@ -179,7 +229,10 @@ _FUNCS = {
     "check_delivery_slots": lambda a: check_delivery_slots(a["date"]),
     "place_order": lambda a: place_order(a["customer_name"], a["phone"], a["items"],
                                          a["delivery_date"], a["delivery_slot"],
-                                         a["address"], a["card_message"]),
+                                         a["address"], a["card_message"], a.get("shop")),
+    "find_nearby_places": lambda a: find_nearby_places(a["kind"], a["lat"], a["lon"]),
+    "register_place": lambda a: register_place(a["place_name"], a["specialty"], a["address"],
+                                               a.get("phone"), a.get("hours")),
     "get_booking": lambda a: get_booking(a["kind"], a["booking_id"]),
 }
 
