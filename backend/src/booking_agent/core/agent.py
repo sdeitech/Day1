@@ -163,7 +163,14 @@ class Agent:
             "\"next Friday\") to an absolute YYYY-MM-DD date yourself before "
             "calling any tool that takes a date — never pass a relative date "
             "word as a tool argument, and never guess a date from your own "
-            "training data."
+            "training data.\n"
+            "Likewise, always convert any time the user gives to 24-hour "
+            "HH:MM format yourself before calling a tool (e.g. \"8pm\" -> "
+            "\"20:00\", \"9:30am\" -> \"09:30\") — never pass a 12-hour or "
+            "informal time string as a tool argument. If a tool call fails "
+            "because of a format you passed incorrectly, fix the format and "
+            "retry — do not report or invent alternative times that the tool "
+            "itself did not actually return."
         )
         return (
             f"{self.domain.system_prompt}\n\n"

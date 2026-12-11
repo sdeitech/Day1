@@ -30,24 +30,50 @@ for full transcripts:
   calls throughout (real OpenStreetMap florist search, the disclosed
   bouquet placeholder, a real delivery-slot check, real approval
   gating). But reliability still varies **by domain and by turn, with
-  the same model**:
+  the same model**, across two separate rounds of testing:
   - In the hotel domain, it initially failed to resolve "today"/"tomorrow"
     to a real date at all (fixed — see `core/agent.py`'s injected
     current-date instruction, which this very testing surfaced and
-    which is now covered generically for every domain).
-  - In the clinic domain, it found a real clinic via search but then
-    skipped `get_doctors`/`check_appointment_availability` and
-    **hallucinated** a fake "fully booked, try 11am or 2pm" claim with
-    no real tool call behind it.
-  - In the food domain, it correctly called `search_restaurants` and
-    `get_menu_item` for real, but on the final turn **falsely claimed
-    "The order has been placed"** when `place_order` was never actually
-    invoked — `booking_status`/`booking_reference` stayed `None` and
-    `delivery_date`/`delivery_time` were never even captured in state.
-  - Separately, in the florist domain it once emitted a malformed,
-    fake tool-call-looking JSON blob as plain chat text (citing a tool
-    name, `search_delivery_slots`, that doesn't exist) before
-    recovering and issuing a real tool call on the next turn.
+    which is now covered generically for every domain). A later,
+    separate issue of the same kind was also found and fixed the same
+    way: it didn't convert informal times ("8pm") to the 24-hour
+    `HH:MM` format tools require, causing a real validation failure
+    that the model then covered with fabricated alternative times. A
+    generic "convert times to 24-hour format yourself before calling"
+    instruction was added to the same place; reverified afterward — a
+    real "8pm"/"7:30pm" request correctly became `20:00`/`19:30` before
+    the tool call, and the resulting unavailable/available responses
+    were genuine, not fabricated.
+  - In the clinic domain, across two independent test runs, the same
+    pattern reproduced: `search_clinics` and `get_doctors` were called
+    for real and worked correctly, but `check_appointment_availability`
+    was reliably skipped in favor of a **hallucinated** result (e.g.
+    "fully booked, try 11am or 2pm" with no real tool call behind it).
+    In one run, the model also tried calling `book_appointment` directly
+    without real approval — correctly **blocked by `PolicyEngine`**,
+    which the model then relayed back to the user as its own rejection
+    message, proving the guardrail holds even when the model attempts
+    to bypass the proper flow.
+  - In the food domain, across two independent test runs: `search_restaurants`
+    and `get_menu_item` consistently worked for real, but the final
+    step did not. In the first run, it **falsely claimed "The order has
+    been placed"** when `place_order` was never actually invoked at all —
+    `booking_status`/`booking_reference` stayed `None`. In the second
+    run (after the time-format fix, with a real, genuine
+    `check_delivery_slot` call correctly showing `available` for
+    `19:30`), it went further: `place_order` **was** actually called this
+    time, and genuinely returned `status: "failed"` — yet the model's
+    chat reply still said **"Your order has been successfully placed!"**,
+    directly contradicting the real, logged outcome
+    (`execution_status: "failed"` in the audit log). This is a more
+    serious variant of the same failure: not merely skipping a tool
+    call, but narrating a false outcome for a tool call that *did* run
+    and *did* fail.
+  - Separately, in the clinic and florist domains, it twice emitted a
+    malformed, fake tool-call-looking JSON blob as plain chat text
+    (once citing `search_delivery_slots`, once `get_doctors` with
+    missing required arguments — neither a real call) before recovering
+    and issuing a real tool call on a later turn.
 
 The code path itself is not at fault in any of these — the identical
 `Agent`/`Runner`/tool-execution/`PolicyEngine` code is what the
@@ -55,21 +81,27 @@ scripted-model tests (`tests/test_guardrails.py`) exercise
 deterministically, and what both the cloud-provider auth-error tests
 and the florist domain's real completed booking proved reaches a real
 API and executes correctly end-to-end. **The safety property held in
-every single case above, including every hallucination**: regardless
-of what the model claimed in prose, `TaskState.execution_status` never
-showed `"confirmed"` unless a real tool genuinely ran —
-`PolicyEngine` blocked a premature `book_appointment` attempt in the
-clinic domain outright, and the food domain's false "order placed"
-claim is falsifiable by anyone who checks the real state (as this
-testing did) rather than trusting the chat text. This is the
-architecture working as designed (state is the source of truth, never
-the LLM's prose) even when the model itself is unreliable.
+every single case above, including every hallucination and the false
+"successfully placed" claim**: regardless of what the model claimed in
+prose, `TaskState.execution_status` never showed `"confirmed"` unless
+a real tool genuinely ran and genuinely succeeded — `PolicyEngine`
+blocked a premature `book_appointment` attempt in the clinic domain
+outright, and every false success claim is falsifiable by anyone who
+checks the real state or audit log (as this testing did) rather than
+trusting the chat text. This is the architecture working as designed
+(state is the source of truth, never the LLM's prose) even when the
+model confidently, repeatedly reports the opposite of what actually
+happened.
 
 What remains open: a model that is *consistently* reliable across
 every domain and every turn was not found in this environment with
 only `llama3.2:1b`/`llama3.1:8b` available locally and no valid cloud
 key. A larger or more thoroughly tool-tuned model (a bigger local
 model, or any real cloud-provider key) would be the next thing to try.
+Deployments using a model at this capability level should not surface
+the raw chat reply as a claim of success/failure without also checking
+the real `TaskState`/order-lookup tool — exactly what the frontend's
+state panel already does, and what any integration should do too.
 
 ## Real place search, but no real scheduling/inventory system anywhere
 

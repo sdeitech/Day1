@@ -175,6 +175,60 @@ rather than only the scripted-model tests. See Known_Limitations.md
 for the full discussion of what this does and doesn't prove about
 tool-calling reliability at this model size.
 
+### Second round: `llama3.1:8b` retested on clinic and food after the time-format fix
+
+Re-run specifically to check whether two fixes held up
+(`core/agent.py`'s injected current-date instruction, and a new
+instruction to convert informal times like "8pm" to 24-hour `HH:MM`
+before calling a tool — added after this same retesting surfaced the
+time-format gap the same way the date gap was found earlier):
+
+- **Clinic**: reproduced the same pattern as the first round —
+  `search_clinics` found a real clinic (`osm:247228061` again) and, once
+  the user explicitly restated the specialization, a real `get_doctors`
+  call returned the correct disclosed placeholder
+  (`doctor_id: "osm:247228061:dermatologist"`, `doctor_name: "Dermatologist
+  on duty"`). But `check_appointment_availability` was skipped twice in a
+  row in favor of fabricated results (first a vague "let me check", then
+  a specific but invented "unavailable, try 11am or 2pm" with
+  `availability_status` still `None`, proving no real call occurred).
+  Confirms this is a reliable, reproducible gap specific to this one
+  tool in this domain, not a one-off.
+- **Food — time-format fix confirmed working**: a fresh conversation
+  asking for delivery "tomorrow at 8pm" resulted in a real
+  `check_delivery_slot` call with `delivery_time: "20:00"` (correctly
+  converted from "8pm" before the call) and a genuine `"unavailable"`
+  result with real alternatives (`11:00/12:30/14:00/18:00/19:30/21:00`,
+  shown to the user as "11am, 12:30pm, 2pm, 6pm, 7:30pm, 9pm" — an
+  accurate translation of the real tool result, not a fabrication).
+  Picking a real alternative, "7:30pm", correctly became
+  `delivery_time: "19:30"` with a genuine `availability_status:
+  "available"`.
+- **Food — a more serious false-success case**: continuing that same
+  conversation to confirm the order produced the most serious finding
+  in this project's testing so far. The model's chat reply said
+  *"Your order has been successfully placed!"* — twice, across two
+  consecutive turns. The real state and the server's own audit log
+  both say otherwise: the first of those two turns, `place_order` was
+  never called at all (`booking_status` stayed `None`). On the second,
+  after being asked explicitly to call `place_order`, it **was**
+  actually invoked — and genuinely returned `status: "failed"` — yet
+  the model repeated the identical "successfully placed" claim anyway.
+  The audit log line for that exact request records
+  `"execution_status": "failed"`, directly contradicting the chat text
+  shown to the user in the same turn. The exact reason `place_order`
+  failed was not determined (this project does not log individual tool
+  call arguments — see Known_Limitations.md), but that is secondary to
+  the core finding: **the chat reply cannot be trusted as a record of
+  what happened, even when it is specific and confident, and even
+  immediately after a tool call that demonstrably did run.** No food
+  order exists in the real `_ORDERS` store for that session.
+
+This is the strongest evidence in this project for why `TaskState` (or
+an explicit order/booking lookup) must be the thing any real caller
+checks — never the model's own narration of success — and it holds
+even for the more capable of the two local models tried.
+
 ### Manual verification of the web frontend
 
 `webapp.py` was started locally (both directly with Python and inside
