@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Health Assistant",
+    "slug": "health-assistant",
+    "version": "1.0.0",
+    "platforms": [
+      "web"
+    ],
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    }
+  }
+}
