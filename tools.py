@@ -175,6 +175,23 @@ def get_booking(kind: str, booking_id: int) -> dict:
     return dict(row)
 
 
+def list_bookings(limit: int = 20) -> dict:
+    """Everything booked so far (newest first): appointments with their doctor/place, and flower orders."""
+    with get_conn() as conn:
+        appts = conn.execute(
+            "SELECT a.id, a.patient_name, a.phone, a.date, a.time, a.reason, a.created_at,"
+            " d.name AS doctor, d.specialty, COALESCE(d.source, 'demo') AS source, d.address AS place_address,"
+            " d.phone AS place_phone FROM appointments a JOIN doctors d ON d.id = a.doctor_id"
+            " ORDER BY a.id DESC LIMIT ?", (limit,)).fetchall()
+        orders = conn.execute("SELECT * FROM orders ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+    out = []
+    for r in orders:
+        o = dict(r)
+        o["items"] = json.loads(o.pop("items_json"))
+        out.append(o)
+    return {"appointments": [dict(r) for r in appts], "orders": out}
+
+
 # ---------------------------------------------------------------- Registry
 def _obj(props: dict) -> dict:
     """JSON schema object: every property required, no extras."""
@@ -234,6 +251,7 @@ _FUNCS = {
     "register_place": lambda a: register_place(a["place_name"], a["specialty"], a["address"],
                                                a.get("phone"), a.get("hours")),
     "get_booking": lambda a: get_booking(a["kind"], a["booking_id"]),
+    "list_bookings": lambda a: list_bookings(),
 }
 
 

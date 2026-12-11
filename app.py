@@ -149,6 +149,27 @@ def location_line(state: dict) -> str:
     return f'<p class="status">📍 Real places near <b>{html.escape(loc["label"])}</b></p>'
 
 
+def render_bookings() -> str:
+    from tools import list_bookings
+    data = list_bookings(limit=8)
+    cards = []
+    for a in data["appointments"]:
+        when = f"{a['date'][8:]}/{a['date'][5:7]} · {a['time']}"
+        tag = "real place" if a["source"] == "real" else "demo clinic"
+        cards.append(f'<div class="bk clinic"><b>🩺 #{a["id"]} {html.escape(a["doctor"])}</b>'
+                     f'<span>{when} · {html.escape(a["patient_name"])}</span>'
+                     f'<small>{html.escape(a["reason"] or "")} · {tag}</small></div>')
+    for o in data["orders"]:
+        when = f"{o['delivery_date'][8:]}/{o['delivery_date'][5:7]} · {o['delivery_slot']}"
+        items = ", ".join(f"{i['quantity']} {i['flower']}" for i in o["items"])
+        shop = html.escape(o.get("shop") or "Petal & Stem")
+        cards.append(f'<div class="bk florist"><b>💐 #{o["id"]} {html.escape(items)}</b>'
+                     f'<span>{when} · Rs {o["total"]:.0f}</span><small>{shop}</small></div>')
+    if not cards:
+        return '<p class="status">Nothing booked yet.</p>'
+    return '<div class="bookings">' + "".join(cards) + "</div>"
+
+
 def render_inspector(state: dict) -> str:
     if state["llm"]:
         return ('<div class="inspector"><span class="pill">🧠 LLM brain</span>'
@@ -229,6 +250,9 @@ hero.markdown(render_hero(state["domain"], (state.get("s") or {}).get("place")),
 with st.sidebar:
     st.markdown("### Agent inspector")
     st.markdown(render_inspector(state), unsafe_allow_html=True)
+    st.markdown("### My bookings")
+    st.markdown(render_bookings(), unsafe_allow_html=True)
+    st.caption("Saved in bookings.db (local SQLite). Or ask in chat: \"show my bookings\".")
     st.markdown("### Your location")
     st.text_input(LOC_LABEL, key="loc_text", on_change=set_location,
                   placeholder="e.g. Vijay Nagar, Indore", label_visibility="collapsed")

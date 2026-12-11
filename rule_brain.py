@@ -336,6 +336,11 @@ class RuleBrain:
             self.reset()
             return "No problem, I've cleared that. Do you need a clinic appointment or a flower order?"
 
+        if re.search(r"\b(my|all|show|list|see|view)\b.*\b(bookings?|appointments|orders)\b|what (did|have) i (book|order)", t) \
+                and not re.search(r"#?\s*\d+\b", t):
+            self.last_understanding = {"source": "rules", "intent": "list bookings"}
+            return self._list_bookings()
+
         if self.asked == "place" and self._places:  # "the second one", "Star dental", "demo"
             picked = self._pick_place(t)
             if picked:
@@ -353,6 +358,24 @@ class RuleBrain:
         if note and not self.domain:
             reply = "I'll show real clinics and florists near you. Do you need a doctor's appointment or flowers?"
         return note + self._pop_place_note() + reply
+
+    def _list_bookings(self) -> str:
+        data, err = self.tool("list_bookings")
+        if err or not (data["appointments"] or data["orders"]):
+            return "You haven't booked anything yet."
+        lines = []
+        for a in data["appointments"]:
+            when = date.fromisoformat(a["date"]).strftime("%a %d %b")
+            real = " (real place, demo booking)" if a["source"] == "real" else ""
+            lines.append(f"  - Appointment #{a['id']}: {a['patient_name']} with {a['doctor']}{real}, "
+                         f"{when} at {a['time']} - {a['reason']}")
+        for o in data["orders"]:
+            when = date.fromisoformat(o["delivery_date"]).strftime("%a %d %b")
+            items = ", ".join(f"{i['quantity']} {i['flower']}" for i in o["items"])
+            shop = f" from {o['shop']} (real shop, demo order)" if o.get("shop") else ""
+            lines.append(f"  - Order #{o['id']}: {items}{shop}, Rs {o['total']:.0f}, {when} {o['delivery_slot']}")
+        tail = f"\n\nBack to your booking: {self.last_question}" if self.domain and self.last_question else ""
+        return "Here's everything booked so far:\n" + "\n".join(lines) + tail
 
     def _pop_place_note(self) -> str:
         note, self.place_note = getattr(self, "place_note", ""), ""

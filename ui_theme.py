@@ -129,6 +129,18 @@ GLASS_CSS = """
   background: rgba(255,255,255,.45); animation: ripple .6s ease-out forwards; }
 @keyframes ripple { to { transform: scale(4); opacity: 0; } }
 
+/* ---------- my bookings ---------- */
+.bookings { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; padding-right: 2px; }
+.bk { border-radius: 16px; padding: 9px 12px; background: var(--glass-bg); border: var(--glass-border);
+      backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%);
+      display: flex; flex-direction: column; gap: 2px; font-size: .82rem; transition: transform .25s ease; }
+.bk:hover { transform: translateX(3px); }
+.bk.clinic { border-left: 3px solid rgba(46,230,208,.8); }
+.bk.florist { border-left: 3px solid rgba(255,111,177,.85); }
+.bk b { font-size: .86rem; }
+.bk span { color: var(--ink) !important; }
+.bk small { color: var(--ink-dim) !important; font-size: .75rem; }
+
 /* ---------- inspector ---------- */
 .inspector { border-radius: 20px; padding: 14px 14px 10px; background: var(--glass-bg); border: var(--glass-border);
   box-shadow: var(--glass-shadow); backdrop-filter: blur(18px); }
