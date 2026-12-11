@@ -82,7 +82,7 @@ class MockClient:
             return "mcp__notes__list_notes", {}, f"Here is what you asked me to remember:\n{result}"
 
         # 2. Save a note
-        match = re.match(r"^(?:please\s+)?(?:remember(?:\s+that)?|save (?:a )?note|note:)\s*(.+)$", text, re.I)
+        match = re.match(r"^(?:please\s+)?(?:remember(?:\s+that)?|save (?:a )?note|note)[\s:]+(.+)$", text, re.I)
         if match:
             note = match.group(1).strip()
             result = await self._call_custom("save_note", {"text": note})
