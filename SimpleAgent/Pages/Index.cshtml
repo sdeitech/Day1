@@ -1,0 +1,123 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Chat";
+}
+
+<div class="chat-shell">
+    <div class="chat-header">
+        <div>
+            <h1 class="h4 mb-0">SD_bot</h1>
+            <small class="text-muted">Ask a general question, check the weather, or make a booking.</small>
+        </div>
+        <form method="post" asp-page-handler="Reset">
+            <button type="submit" class="btn btn-outline-secondary btn-sm">New chat</button>
+        </form>
+    </div>
+
+    <div id="chat-log" class="chat-log" aria-live="polite">
+        @if (Model.Transcript.Count == 0)
+        {
+            <div class="msg assistant">
+                <div class="bubble">Hi! I'm SD_Bot. Try: <em>"What's the capital of Australia?"</em>,
+                    <em>"What's the weather in Pune?"</em> or <em>"Book a table for 4 tomorrow at 8pm"</em>.</div>
+            </div>
+        }
+        @foreach (var turn in Model.Transcript)
+        {
+            <div class="msg @turn.Role @(turn.IsNotice ? "notice" : "")">
+                <div class="bubble">@turn.Text</div>
+                @if (turn.ToolsUsed.Count > 0)
+                {
+                    <div class="tools">
+                        @foreach (var t in turn.ToolsUsed.Distinct())
+                        {
+                            <span class="badge text-bg-light">&#128295; @t</span>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <form id="chat-form" class="chat-input" method="post" asp-page-handler="Ask" autocomplete="off">
+        <textarea id="message" name="message" rows="2" maxlength="2000" class="form-control"
+                  placeholder="Type a message... (Enter to send, Shift+Enter for a new line)" required></textarea>
+        <button id="send" type="submit" class="btn btn-primary">Send</button>
+    </form>
+    <small class="text-muted d-block mt-1">Demo agent: live weather from Open-Meteo; bookings are stored in memory only. Don't share personal or payment details.</small>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const form = document.getElementById('chat-form');
+            const input = document.getElementById('message');
+            const send = document.getElementById('send');
+            const log = document.getElementById('chat-log');
+            const scroll = () => log.scrollTop = log.scrollHeight;
+
+            // textContent only: model output is never injected as HTML.
+            function addMessage(role, text, tools = [], notice = false) {
+                const wrap = document.createElement('div');
+                wrap.className = `msg ${role}${notice ? ' notice' : ''}`;
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                bubble.textContent = text;
+                wrap.appendChild(bubble);
+                if (tools.length) {
+                    const t = document.createElement('div');
+                    t.className = 'tools';
+                    [...new Set(tools)].forEach(name => {
+                        const b = document.createElement('span');
+                        b.className = 'badge text-bg-light';
+                        b.textContent = '\u{1F527} ' + name;
+                        t.appendChild(b);
+                    });
+                    wrap.appendChild(t);
+                }
+                log.appendChild(wrap);
+                scroll();
+                return wrap;
+            }
+
+            input.addEventListener('keydown', e => {
+                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
+            });
+
+            form.addEventListener('submit', async e => {
+                e.preventDefault();
+                const text = input.value.trim();
+                if (!text) return;
+
+                const body = new FormData(form); // includes the antiforgery token
+                addMessage('user', text);
+                input.value = '';
+                send.disabled = true;
+                const typing = addMessage('assistant', 'Thinking…');
+                typing.classList.add('typing');
+
+                try {
+                    const res = await fetch(form.action, { method: 'POST', body });
+                    typing.remove();
+                    if (res.status === 429) {
+                        addMessage('assistant', "You're sending messages too quickly. Please wait a minute.", [], true);
+                    } else if (!res.ok) {
+                        addMessage('assistant', `Request failed (${res.status}).`, [], true);
+                    } else {
+                        const data = await res.json();
+                        addMessage('assistant', data.text, data.tools, data.notice);
+                    }
+                } catch {
+                    typing.remove();
+                    addMessage('assistant', 'Network error, please try again.', [], true);
+                } finally {
+                    send.disabled = false;
+                    input.focus();
+                }
+            });
+
+            scroll();
+        })();
+    </script>
+}
