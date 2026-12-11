@@ -1,0 +1,63 @@
+# Local development stack. Published ports bind to 127.0.0.1 only.
+# The database is internal (no host port). Web on 5180, API on 8000 (5173/5174/5432/5433 are used by other projects here).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: booking
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-booking_dev_pw}
+      POSTGRES_DB: booking
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U booking -d booking"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: .
+    command: ["sh", "-c", "alembic upgrade head && python -m app.memory.checkpoints"]
+    env_file:
+      - path: .env
+        required: false
+    environment: &appenv
+      APP_ENV: ${APP_ENV:-dev}
+      DATABASE_URL: postgresql://booking:${POSTGRES_PASSWORD:-booking_dev_pw}@db:5432/booking
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: .
+    command: ["uvicorn", "app.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    env_file:
+      - path: .env
+        required: false
+    environment: *appenv
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    build: .
+    command: ["python", "-m", "app.workers.booking_worker"]
+    env_file:
+      - path: .env
+        required: false
+    environment: *appenv
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:5180:80"
+    depends_on:
+      - api
+
+volumes:
+  dbdata:
