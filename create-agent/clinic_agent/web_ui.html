@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinic Appointment Assistant</title>
+<style nonce="{{NONCE}}">
+  :root {
+    --bg: #f4f6f8; --panel: #ffffff; --ink: #1c2430; --muted: #5d6b7a; --line: #e2e7ec;
+    --accent: #0f766e; --accent-soft: #e6f4f2; --user: #0f766e; --danger: #b42318; --danger-soft: #fdecea;
+    --det: #6941c6; --det-soft: #f1ecfb; --int: #1d6fb8; --int-soft: #e8f1fa; --exe: #0f766e; --exe-soft: #e6f4f2;
+    --warn: #8a5a00; --warn-soft: #fff4dc;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg);
+         display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: var(--panel);
+           border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 17px; margin: 0; font-weight: 650; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  .badge { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; }
+  .badge.mock { color: var(--warn); background: var(--warn-soft); }
+  .badge.live { color: var(--exe); background: var(--exe-soft); }
+  .spacer { flex: 1; }
+  .emerg { font-size: 13px; color: var(--danger); }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: var(--panel);
+           color: var(--ink); padding: 6px 12px; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .55; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.danger { color: var(--danger); }
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; grid-template-rows: 1fr 40vh; } }
+
+  .chat { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+  .messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { max-width: 78%; padding: 10px 14px; border-radius: 14px; white-space: pre-wrap; word-wrap: break-word; }
+  .msg.assistant { background: var(--panel); border: 1px solid var(--line); align-self: flex-start; border-top-left-radius: 4px; }
+  .msg.user { background: var(--user); color: #fff; align-self: flex-end; border-top-right-radius: 4px; }
+  .msg.error { background: var(--danger-soft); color: var(--danger); align-self: flex-start; }
+  .alert { background: var(--danger-soft); color: var(--danger); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px;
+           font-weight: 600; }
+  .confirm { align-self: flex-start; max-width: 78%; background: var(--panel); border: 2px solid var(--accent);
+             border-radius: 14px; padding: 12px 14px; }
+  .confirm h3 { margin: 0 0 8px; font-size: 15px; }
+  .confirm dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0 0 12px; }
+  .confirm dt { color: var(--muted); }
+  .confirm dd { margin: 0; font-weight: 550; }
+  .confirm .actions { display: flex; gap: 8px; align-items: center; }
+  .confirm .outcome { font-weight: 600; }
+  .typing { align-self: flex-start; color: var(--muted); font-size: 13px; padding: 0 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 20px 10px; }
+  .chips button { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); border-color: transparent;
+                  color: var(--accent); }
+  form { display: flex; gap: 8px; padding: 12px 20px 16px; border-top: 1px solid var(--line); background: var(--panel); }
+  textarea { flex: 1; font: inherit; resize: none; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px;
+             min-height: 42px; max-height: 140px; }
+  textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+
+  aside { display: flex; flex-direction: column; min-height: 0; background: var(--panel); }
+  aside .head { padding: 14px 16px 8px; border-bottom: 1px solid var(--line); }
+  aside h2 { margin: 0 0 6px; font-size: 15px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+  .layer { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .03em; padding: 1px 7px; border-radius: 6px; }
+  .layer.deterministic { color: var(--det); background: var(--det-soft); }
+  .layer.intelligence { color: var(--int); background: var(--int-soft); }
+  .layer.execution { color: var(--exe); background: var(--exe-soft); }
+  .trace { flex: 1; overflow-y: auto; list-style: none; margin: 0; padding: 8px 16px 16px; }
+  .trace li { padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .trace li.turn { border-bottom: none; padding-top: 14px; color: var(--muted); font-weight: 600; font-size: 12px; }
+  .trace .row { display: flex; gap: 8px; align-items: baseline; }
+  .trace .title { font-weight: 600; }
+  .trace .bad { color: var(--danger); }
+  .trace details { margin-top: 4px; }
+  .trace summary { color: var(--muted); cursor: pointer; font-size: 12px; }
+  .trace pre { margin: 4px 0 0; background: var(--bg); border-radius: 6px; padding: 6px 8px; font-size: 12px;
+               white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow: auto; }
+  .empty { color: var(--muted); font-size: 13px; padding: 12px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="clinic-name">Clinic</h1>
+    <div class="sub">Appointment assistant</div>
+  </div>
+  <span id="mode" class="badge"></span>
+  <div class="spacer"></div>
+  <span class="emerg" id="emergency"></span>
+  <button id="reset" type="button">New conversation</button>
+</header>
+<main>
+  <section class="chat" aria-label="Conversation">
+    <div class="messages" id="messages" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <form id="composer" autocomplete="off">
+      <textarea id="input" rows="1" placeholder="Type a message… (Enter to send, Shift+Enter for a new line)" aria-label="Message"></textarea>
+      <button class="primary" id="send" type="submit">Send</button>
+    </form>
+  </section>
+  <aside aria-label="Agent activity">
+    <div class="head">
+      <h2>Agent activity</h2>
+      <div class="legend">
+        <span class="layer deterministic">1 Deterministic</span>
+        <span class="layer intelligence">2 Intelligence</span>
+        <span class="layer execution">3 Execution</span>
+      </div>
+    </div>
+    <ul class="trace" id="trace"><li class="empty">Each step the agent takes will appear here.</li></ul>
+  </aside>
+</main>
+<script nonce="{{NONCE}}">
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const messages = $("messages"), trace = $("trace"), input = $("input"), send = $("send");
+  const SUGGESTIONS = ["Skin doctor tomorrow afternoon", "Which doctors do you have?", "Show my appointments",
+                       "Where is the clinic?", "Please ask staff to call me back"];
+  let sessionId = null, busy = false, turn = 0, typingEl = null;
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function scroll(box) { box.scrollTop = box.scrollHeight; }
+
+  async function api(path, body) {
+    const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify(body || {}) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { const err = new Error(data.error || `Request failed (${res.status})`); err.status = res.status; throw err; }
+    return data;
+  }
+
+  function addMessage(role, text) {
+    const box = el("div", `msg ${role}`);
+    if (role === "assistant" && text.startsWith("IMPORTANT:")) {
+      const cut = text.indexOf("\n\n");
+      box.append(el("div", "alert", cut > 0 ? text.slice(0, cut) : text));
+      if (cut > 0) box.append(document.createTextNode(text.slice(cut + 2)));
+    } else {
+      box.textContent = text;
+    }
+    messages.append(box);
+    scroll(messages);
+  }
+
+  function setBusy(on, label) {
+    busy = on;
+    send.disabled = on;
+    if (typingEl) { typingEl.remove(); typingEl = null; }
+    if (on) { typingEl = el("div", "typing", label || "Assistant is working…"); messages.append(typingEl); scroll(messages); }
+  }
+
+  // ---- agent activity panel -------------------------------------------------
+  const TOOL_LABELS = {
+    get_clinic_info: "Get clinic info", list_doctors: "List doctors", find_available_slots: "Find open slots",
+    verify_patient: "Verify patient", register_patient: "Register patient", book_appointment: "Book appointment",
+    list_my_appointments: "List my appointments", reschedule_appointment: "Reschedule appointment",
+    cancel_appointment: "Cancel appointment", request_human_callback: "Request staff callback",
+  };
+  const MASK = new Set(["phone", "date_of_birth", "callback_phone", "email", "full_name"]);
+  function masked(obj) {  // keep personal details out of the activity panel
+    const out = {};
+    for (const [k, v] of Object.entries(obj || {})) out[k] = MASK.has(k) ? "•••" : v;
+    return out;
+  }
+  function describe(ev) {
+    switch (ev.type) {
+      case "guardrail": return { title: `Guardrail: ${ev.check.replace(/_/g, " ")}`, note: ev.detail };
+      case "model":
+        if (ev.stop_reason === "tool_use") return { title: `Model decided to call: ${ev.tools.map(t => TOOL_LABELS[t] || t).join(", ")}` };
+        if (ev.stop_reason === "end_turn") return { title: "Model wrote the reply" };
+        return { title: `Model stopped: ${ev.stop_reason}`, bad: true };
+      case "tool_call": return { title: `Run tool: ${TOOL_LABELS[ev.name] || ev.name}`, json: masked(ev.input), summary: "arguments" };
+      case "tool_result":
+        return ev.ok ? { title: `Result: ${TOOL_LABELS[ev.name] || ev.name} ✓`, json: ev.output, summary: "output" }
+                     : { title: `Blocked by rule: ${TOOL_LABELS[ev.name] || ev.name}`, note: ev.output.error, bad: true };
+      case "confirm_request": return { title: `Waiting for patient approval: ${ev.title}` };
+      case "confirm_answer": return { title: `Patient ${ev.approved ? "approved" : "declined"}: ${ev.title}`, bad: !ev.approved };
+      default: return { title: ev.type };
+    }
+  }
+  function addTurnHeader(text) {
+    const empty = trace.querySelector(".empty");
+    if (empty) empty.remove();
+    trace.append(el("li", "turn", `Turn ${++turn}: “${text.length > 60 ? text.slice(0, 57) + "…" : text}”`));
+  }
+  function renderTrace(events) {
+    for (const ev of events || []) {
+      const d = describe(ev);
+      const li = el("li");
+      const row = el("div", "row");
+      row.append(el("span", `layer ${ev.layer || "execution"}`, ev.layer || "execution"));
+      row.append(el("span", `title${d.bad ? " bad" : ""}`, d.title));
+      li.append(row);
+      if (d.note) li.append(el("div", d.bad ? "bad" : "", d.note));
+      if (d.json !== undefined) {
+        const det = el("details");
+        det.append(el("summary", "", d.summary));
+        det.append(el("pre", "", JSON.stringify(d.json, null, 2)));
+        li.append(det);
+      }
+      trace.append(li);
+    }
+    scroll(trace);
+  }
+
+  // ---- confirmation card ----------------------------------------------------
+  function showConfirm(ev) {
+    const card = el("div", "confirm");
+    card.append(el("h3", "", `Please confirm: ${ev.title}`));
+    const dl = el("dl");
+    for (const [k, v] of Object.entries(ev.details)) { dl.append(el("dt", "", k)); dl.append(el("dd", "", v)); }
+    card.append(dl);
+    const actions = el("div", "actions");
+    const yes = el("button", "primary", "Confirm"), no = el("button", "danger", "Decline");
+    yes.type = no.type = "button";
+    const decide = (approved) => {
+      yes.disabled = no.disabled = true;
+      actions.append(el("span", "outcome", approved ? "Confirmed" : "Declined"));
+      run(api("/api/confirm", { session_id: sessionId, approved }));
+    };
+    yes.addEventListener("click", () => decide(true));
+    no.addEventListener("click", () => decide(false));
+    actions.append(yes, no);
+    card.append(actions);
+    messages.append(card);
+    scroll(messages);
+    yes.focus();
+  }
+
+  // ---- conversation flow ----------------------------------------------------
+  async function run(first) {
+    setBusy(true);
+    try {
+      let ev = await first;
+      for (;;) {
+        renderTrace(ev.trace);
+        if (ev.type === "pending") { ev = await api("/api/wait", { session_id: sessionId }); continue; }
+        if (ev.type === "confirm") { setBusy(false); busy = true; send.disabled = true; showConfirm(ev); return; }
+        addMessage(ev.type === "error" ? "error" : "assistant", ev.text);
+        break;
+      }
+    } catch (err) {
+      addMessage("error", err.message);
+      if (err.status === 404) await newSession(false);
+    }
+    setBusy(false);
+    input.focus();
+  }
+
+  function submit(text) {
+    text = text.trim();
+    if (!text || busy || !sessionId) return;
+    addMessage("user", text);
+    addTurnHeader(text);
+    input.value = "";
+    run(api("/api/message", { session_id: sessionId, text }));
+  }
+
+  async function newSession(greet = true) {
+    if (sessionId) { try { await api("/api/reset", { session_id: sessionId }); } catch (_) {} }
+    const s = await api("/api/session");
+    sessionId = s.session_id;
+    if (greet) addMessage("assistant", s.greeting);
+  }
+
+  async function init() {
+    const cfg = await (await fetch("/api/config")).json();
+    document.title = `${cfg.clinic_name} · Appointment assistant`;
+    $("clinic-name").textContent = cfg.clinic_name;
+    const mode = $("mode");
+    mode.textContent = cfg.mode === "mock" ? "Mock mode · no API calls" : `Live · ${cfg.model}`;
+    mode.classList.add(cfg.mode);
+    $("emergency").textContent = `Emergency? Call ${cfg.emergency_number}`;
+    input.maxLength = cfg.max_chars;
+    for (const s of SUGGESTIONS) {
+      const b = el("button", "", s);
+      b.type = "button";
+      b.addEventListener("click", () => submit(s));
+      $("chips").append(b);
+    }
+    await newSession();
+    input.focus();
+  }
+
+  $("composer").addEventListener("submit", (e) => { e.preventDefault(); submit(input.value); });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(input.value); }
+  });
+  $("reset").addEventListener("click", async () => {
+    if (busy) return;
+    messages.replaceChildren();
+    trace.replaceChildren(el("li", "empty", "Each step the agent takes will appear here."));
+    turn = 0;
+    await newSession();
+  });
+  init().catch((err) => addMessage("error", `Could not start: ${err.message}`));
+})();
+</script>
+</body>
+</html>
