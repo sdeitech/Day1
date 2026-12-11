@@ -1,0 +1,15 @@
+D:\VarunPal\MU\Day1\bin\Debug\net8.0\Day1.exe
+D:\VarunPal\MU\Day1\bin\Debug\net8.0\Day1.deps.json
+D:\VarunPal\MU\Day1\bin\Debug\net8.0\Day1.runtimeconfig.json
+D:\VarunPal\MU\Day1\bin\Debug\net8.0\Day1.dll
+D:\VarunPal\MU\Day1\bin\Debug\net8.0\Day1.pdb
+D:\VarunPal\MU\Day1\obj\Debug\net8.0\Day1.GeneratedMSBuildEditorConfig.editorconfig
+D:\VarunPal\MU\Day1\obj\Debug\net8.0\Day1.AssemblyInfoInputs.cache
+D:\VarunPal\MU\Day1\obj\Debug\net8.0\Day1.AssemblyInfo.cs
+D:\VarunPal\MU\Day1\obj\Debug\net8.0\Day1.csproj.CoreCompileInputs.cache
+D:\VarunPal\MU\Day1\obj\Debug\net8.0\Day1.sourcelink.json
+D:\VarunPal\MU\Day1\obj\Debug\net8.0\Day1.dll
+D:\VarunPal\MU\Day1\obj\Debug\net8.0\refint\Day1.dll
+D:\VarunPal\MU\Day1\obj\Debug\net8.0\Day1.pdb
+D:\VarunPal\MU\Day1\obj\Debug\net8.0\Day1.genruntimeconfig.cache
+D:\VarunPal\MU\Day1\obj\Debug\net8.0\ref\Day1.dll

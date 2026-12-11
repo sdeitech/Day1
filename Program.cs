@@ -1,14 +1,14 @@
-using System.ClientModel;
 using HospitalBilling;
 using static HospitalBilling.ConsoleInput;
 
-var apiKey = Environment.GetEnvironmentVariable("OPENROUTER_API_KEY");
-var model = Environment.GetEnvironmentVariable("OPENROUTER_MODEL");
-if (string.IsNullOrWhiteSpace(apiKey) || string.IsNullOrWhiteSpace(model))
+var apiKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY");
+if (string.IsNullOrWhiteSpace(apiKey))
 {
-    Console.WriteLine("Set OPENROUTER_API_KEY and OPENROUTER_MODEL before running.");
+    Console.WriteLine("Set GEMINI_API_KEY before running.");
     return;
 }
+
+var model = Environment.GetEnvironmentVariable("GEMINI_MODEL") is { Length: > 0 } m ? m : "gemini-2.5-flash";
 
 Console.WriteLine("---------- Hospital Billing Agent ----------\n");
 
@@ -60,9 +60,13 @@ static async Task<Invoice?> Run(Task<Invoice> work)
     {
         return await work;
     }
-    catch (ClientResultException ex)
+    catch (HttpRequestException ex)
     {
-        Console.WriteLine($"Could not reach the AI service (HTTP {ex.Status}). {ex.Message}");
+        Console.WriteLine($"AI service error. {ex.Message}");
+    }
+    catch (TaskCanceledException)
+    {
+        Console.WriteLine("The AI service took too long to answer. Please try again.");
     }
     catch (FormatException ex)
     {

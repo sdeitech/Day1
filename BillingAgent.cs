@@ -1,9 +1,11 @@
-using System.ClientModel;
+using System.Net.Http.Json;
 using System.Text.Json;
-using OpenAI;
-using OpenAI.Chat;
 
 namespace HospitalBilling;
+
+public enum ChatRole { System, User, Assistant }
+
+public sealed record ChatTurn(ChatRole Role, string Text);
 
 public sealed class BillingAgent
 {
@@ -24,16 +26,18 @@ public sealed class BillingAgent
         with "override": true on every price the user has set so far. Leave other prices as they were.
         """;
 
-    private static readonly Uri Endpoint = new("https://openrouter.ai/api/v1");
+    private static readonly HttpClient Gemini = new() { BaseAddress = new Uri("https://generativelanguage.googleapis.com/v1beta/") };
 
-    private readonly ChatClient _chat;
-    private readonly List<ChatMessage> _conversation = [new SystemChatMessage(Instructions)];
+    private readonly string _apiKey;
+    private readonly string _model;
+    private readonly List<ChatTurn> _conversation = [new(ChatRole.System, Instructions)];
     private readonly PatientInfo _patient;
     private readonly IReadOnlyList<MedicineRequest> _requests;
 
     public BillingAgent(string apiKey, string model, PatientInfo patient, IReadOnlyList<MedicineRequest> requests)
     {
-        _chat = new ChatClient(model, new ApiKeyCredential(apiKey), new OpenAIClientOptions { Endpoint = Endpoint });
+        _apiKey = apiKey;
+        _model = model;
         _patient = patient;
         _requests = requests;
     }
@@ -48,15 +52,67 @@ public sealed class BillingAgent
 
     private async Task<Invoice> AskAsync(string text)
     {
-        var userTurn = new UserChatMessage(text);
-        ChatCompletion completion = await _chat.CompleteChatAsync(_conversation.Append(userTurn).ToList());
-        var answer = completion.Content[0].Text;
+        var userTurn = new ChatTurn(ChatRole.User, text);
+        var answer = await CompleteAsync([.. _conversation, userTurn]);
 
         var invoice = new Invoice(_patient, _requests, ParsePrices(answer));
 
         _conversation.Add(userTurn);
-        _conversation.Add(new AssistantChatMessage(answer));
+        _conversation.Add(new ChatTurn(ChatRole.Assistant, answer));
         return invoice;
+    }
+
+    private async Task<string> CompleteAsync(List<ChatTurn> turns)
+    {
+        var payload = new
+        {
+            systemInstruction = new
+            {
+                parts = turns.Where(t => t.Role == ChatRole.System).Select(t => new { text = t.Text })
+            },
+            contents = turns.Where(t => t.Role != ChatRole.System).Select(t => new
+            {
+                role = t.Role == ChatRole.User ? "user" : "model",
+                parts = new[] { new { text = t.Text } }
+            }),
+            generationConfig = new { responseMimeType = "application/json" }
+        };
+
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"models/{_model}:generateContent")
+        {
+            Content = JsonContent.Create(payload)
+        };
+        request.Headers.Add("x-goog-api-key", _apiKey);
+
+        using var response = await Gemini.SendAsync(request);
+        var body = await response.Content.ReadAsStringAsync();
+
+        if (!response.IsSuccessStatusCode)
+            throw new HttpRequestException($"Gemini returned HTTP {(int)response.StatusCode}: {ErrorText(body)}", null, response.StatusCode);
+
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            var parts = doc.RootElement.GetProperty("candidates")[0].GetProperty("content").GetProperty("parts");
+            return string.Concat(parts.EnumerateArray().Select(p => p.TryGetProperty("text", out var t) ? t.GetString() : ""));
+        }
+        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or IndexOutOfRangeException or InvalidOperationException)
+        {
+            throw new FormatException("Gemini returned no usable answer.", ex);
+        }
+    }
+
+    private static string ErrorText(string body)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            return doc.RootElement.GetProperty("error").GetProperty("message").GetString() ?? body;
+        }
+        catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException)
+        {
+            return body.Length > 300 ? body[..300] : body;
+        }
     }
 
     private List<PricedMedicine> ParsePrices(string answer)
