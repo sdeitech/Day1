@@ -1,0 +1,12 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+sqlalchemy>=2.0
+psycopg[binary,pool]>=3.2
+pydantic-settings>=2.4
+langchain>=1.0
+langgraph>=1.0
+langgraph-checkpoint-postgres>=3.0
+# LLM provider integration. To switch providers, swap this line
+# (e.g. langchain-openai, langchain-anthropic, langchain-ollama) and update .env.
+langchain-groq>=1.0
+python-dotenv>=1.0
