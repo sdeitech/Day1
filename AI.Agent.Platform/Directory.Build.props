@@ -1,0 +1,36 @@
+<Project>
+  <!--
+    Target framework selection.
+    The platform targets .NET 10 (LTS). When the build machine only has an older SDK
+    (MSBuild < 18, i.e. .NET 9 SDK), the solution falls back to net9.0 so local development
+    is not blocked. Docker images and CI always build with the .NET 10 SDK.
+    Install the .NET 10 SDK to build the intended target locally.
+  -->
+  <PropertyGroup Condition="'$(AgentTfm)' == ''">
+    <AgentTfm Condition="$([MSBuild]::VersionGreaterThanOrEquals('$(MSBuildVersion)', '18.0'))">net10.0</AgentTfm>
+    <AgentTfm Condition="'$(AgentTfm)' == ''">net9.0</AgentTfm>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <TargetFramework>$(AgentTfm)</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>moderate</NuGetAuditLevel>
+  </PropertyGroup>
+
+  <!-- Package versions aligned with the selected framework. -->
+  <PropertyGroup Condition="'$(AgentTfm)' == 'net10.0'">
+    <MsExtVersion>10.0.16</MsExtVersion>
+    <NpgsqlEfVersion>10.0.4</NpgsqlEfVersion>
+    <HttpResilienceVersion>10.11.1</HttpResilienceVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(AgentTfm)' != 'net10.0'">
+    <MsExtVersion>9.0.23</MsExtVersion>
+    <NpgsqlEfVersion>9.0.4</NpgsqlEfVersion>
+    <HttpResilienceVersion>9.10.0</HttpResilienceVersion>
+  </PropertyGroup>
+</Project>

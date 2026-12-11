@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Agent.Domain/Agent.Domain.csproj" />
+    <ProjectReference Include="../Agent.Shared/Agent.Shared.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- EF Core abstractions only (DbSet/IQueryable); the provider lives in Infrastructure. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="$(MsExtVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="$(MsExtVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="$(MsExtVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Prompts\*.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Agent.Tests" />
+  </ItemGroup>
+</Project>
