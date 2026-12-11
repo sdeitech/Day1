@@ -1,0 +1,15 @@
+# Build output
+bin/
+obj/
+
+# IDE files
+.vs/
+.vscode/
+*.user
+
+# Local bookings and calendar invites (real client data - keep out of git)
+data/
+
+# Secrets, in case someone adds them later
+.env
+*.env

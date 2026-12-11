@@ -1,0 +1,29 @@
+{
+  "Provider": "gemini",
+  "GeminiModel": "gemini-3.5-flash-lite",
+  "BusinessName": "My Business",
+  "OwnerName": "",
+  "OwnerEmail": "",
+  "Location": "",
+  "WorkingHours": {
+    "Monday": "09:00-17:00",
+    "Tuesday": "09:00-17:00",
+    "Wednesday": "09:00-17:00",
+    "Thursday": "09:00-17:00",
+    "Friday": "09:00-17:00"
+  },
+  "SlotMinutes": 30,
+  "MinNoticeMinutes": 60,
+  "MaxDaysAhead": 60,
+  "Services": [
+    {
+      "Name": "Consultation",
+      "DurationMinutes": 30
+    },
+    {
+      "Name": "Extended session",
+      "DurationMinutes": 60
+    }
+  ],
+  "OpenInviteAfterChange": true
+}
