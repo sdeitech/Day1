@@ -8,7 +8,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY assignment_agent/ assignment_agent/
+COPY dev_assistant/ dev_assistant/
 COPY web/ web/
 COPY server.py .
 
