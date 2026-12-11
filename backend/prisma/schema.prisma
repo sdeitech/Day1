@@ -1,0 +1,321 @@
+// Prisma schema for the CareWell Clinic + Bloom Florist agentic booking system.
+// Extra CHECK constraints that Prisma cannot express live in the init migration.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum BusinessType {
+  CLINIC
+  FLORIST
+}
+
+enum AppointmentStatus {
+  BOOKED
+  RESCHEDULED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+enum OrderStatus {
+  CONFIRMED
+  PREPARING
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+enum DeliveryWindow {
+  MORNING
+  AFTERNOON
+  EVENING
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  TOOL
+}
+
+enum PendingActionType {
+  BOOK_APPOINTMENT
+  RESCHEDULE_APPOINTMENT
+  CANCEL_APPOINTMENT
+  PLACE_FLORIST_ORDER
+  CANCEL_FLORIST_ORDER
+}
+
+enum PendingActionStatus {
+  PENDING
+  PROCESSING
+  CONFIRMED
+  DISCARDED
+  EXPIRED
+  FAILED
+}
+
+// ---------------------------------------------------------------------------
+// CareWell Clinic
+// ---------------------------------------------------------------------------
+
+model Specialization {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  description String?
+  doctors     Doctor[]
+  createdAt   DateTime @default(now())
+}
+
+model Doctor {
+  id                   String               @id @default(uuid()) @db.Uuid
+  fullName             String
+  specializationId     String               @db.Uuid
+  specialization       Specialization       @relation(fields: [specializationId], references: [id])
+  bio                  String?
+  consultationFeeCents Int
+  isActive             Boolean              @default(true)
+  /// true for seeded mock/demo records (never real practitioners)
+  isDemo               Boolean              @default(false)
+  availability         DoctorAvailability[]
+  timeOff              DoctorTimeOff[]
+  appointments         Appointment[]
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+
+  @@index([specializationId])
+  @@index([isActive])
+}
+
+/// Recurring weekly working hours. Minutes are counted from local midnight.
+model DoctorAvailability {
+  id          String @id @default(uuid()) @db.Uuid
+  doctorId    String @db.Uuid
+  doctor      Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  dayOfWeek   Int // 0 = Sunday ... 6 = Saturday
+  startMinute Int
+  endMinute   Int
+  slotMinutes Int    @default(30)
+
+  @@unique([doctorId, dayOfWeek, startMinute])
+  @@index([doctorId, dayOfWeek])
+}
+
+/// One-off unavailability (leave, conferences ...).
+model DoctorTimeOff {
+  id       String   @id @default(uuid()) @db.Uuid
+  doctorId String   @db.Uuid
+  doctor   Doctor   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  startsAt DateTime
+  endsAt   DateTime
+  reason   String?
+
+  @@index([doctorId, startsAt])
+}
+
+model Patient {
+  id           String        @id @default(uuid()) @db.Uuid
+  fullName     String
+  /// normalised E.164-like phone number, used to identify returning patients
+  phone        String        @unique
+  email        String?
+  dateOfBirth  DateTime?     @db.Date
+  appointments Appointment[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([email])
+}
+
+model Appointment {
+  id                 String            @id @default(uuid()) @db.Uuid
+  referenceCode      String            @unique
+  doctorId           String            @db.Uuid
+  doctor             Doctor            @relation(fields: [doctorId], references: [id])
+  patientId          String            @db.Uuid
+  patient            Patient           @relation(fields: [patientId], references: [id])
+  startsAt           DateTime
+  endsAt             DateTime
+  status             AppointmentStatus @default(BOOKED)
+  reason             String?
+  /// "<doctorId>|<startsAt ISO>" while the appointment is active, NULL once cancelled.
+  /// The UNIQUE constraint makes double-booking a doctor impossible, even under concurrency.
+  doctorSlotKey      String?           @unique
+  /// "<patientId>|<startsAt ISO>" while active: a patient cannot hold two appointments at once.
+  patientSlotKey     String?           @unique
+  idempotencyKey     String?           @unique
+  rescheduleCount    Int               @default(0)
+  cancelledAt        DateTime?
+  cancellationReason String?
+  isDemo             Boolean           @default(false)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  @@index([doctorId, startsAt])
+  @@index([patientId, startsAt])
+  @@index([status])
+}
+
+// ---------------------------------------------------------------------------
+// Bloom Florist
+// ---------------------------------------------------------------------------
+
+model Flower {
+  id             String             @id @default(uuid()) @db.Uuid
+  sku            String             @unique
+  name           String             @unique
+  description    String?
+  category       String
+  color          String?
+  unitPriceCents Int
+  stockQuantity  Int
+  isActive       Boolean            @default(true)
+  isDemo         Boolean            @default(false)
+  orderItems     FloristOrderItem[]
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  @@index([category])
+  @@index([isActive])
+}
+
+model Customer {
+  id        String            @id @default(uuid()) @db.Uuid
+  fullName  String
+  phone     String            @unique
+  email     String?
+  addresses DeliveryAddress[]
+  orders    FloristOrder[]
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@index([email])
+}
+
+model DeliveryAddress {
+  id             String         @id @default(uuid()) @db.Uuid
+  customerId     String         @db.Uuid
+  customer       Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  recipientName  String
+  recipientPhone String?
+  line1          String
+  line2          String?
+  city           String
+  postalCode     String
+  instructions   String?
+  orders         FloristOrder[]
+  createdAt      DateTime       @default(now())
+
+  @@index([customerId])
+}
+
+model FloristOrder {
+  id                String             @id @default(uuid()) @db.Uuid
+  orderNumber       String             @unique
+  customerId        String             @db.Uuid
+  customer          Customer           @relation(fields: [customerId], references: [id])
+  deliveryAddressId String             @db.Uuid
+  deliveryAddress   DeliveryAddress    @relation(fields: [deliveryAddressId], references: [id])
+  deliveryDate      DateTime           @db.Date
+  deliveryWindow    DeliveryWindow
+  status            OrderStatus        @default(CONFIRMED)
+  subtotalCents     Int
+  deliveryFeeCents  Int
+  totalCents        Int
+  currency          String             @default("USD")
+  giftMessage       String?
+  idempotencyKey    String?            @unique
+  cancelledAt       DateTime?
+  isDemo            Boolean            @default(false)
+  items             FloristOrderItem[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  @@index([customerId])
+  @@index([status])
+  @@index([deliveryDate])
+}
+
+model FloristOrderItem {
+  id             String       @id @default(uuid()) @db.Uuid
+  orderId        String       @db.Uuid
+  order          FloristOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  flowerId       String       @db.Uuid
+  flower         Flower       @relation(fields: [flowerId], references: [id])
+  quantity       Int
+  unitPriceCents Int
+  lineTotalCents Int
+
+  @@unique([orderId, flowerId])
+  @@index([flowerId])
+}
+
+// ---------------------------------------------------------------------------
+// Conversations / agent state
+// ---------------------------------------------------------------------------
+
+model Conversation {
+  id             String                @id @default(uuid()) @db.Uuid
+  title          String?
+  businessType   BusinessType?
+  messages       ConversationMessage[]
+  pendingActions PendingAction[]
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@index([updatedAt])
+}
+
+model ConversationMessage {
+  id             String       @id @default(uuid()) @db.Uuid
+  conversationId String       @db.Uuid
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           MessageRole
+  content        String
+  /// tool call details (name, call id, arguments, output) or UI hints for assistant messages
+  metadata       Json?
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+/// A booking/order the agent has prepared and the user has not yet confirmed.
+/// Business-changing operations are ONLY executed by confirming one of these.
+model PendingAction {
+  id             String              @id @default(uuid()) @db.Uuid
+  conversationId String              @db.Uuid
+  conversation   Conversation        @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  type           PendingActionType
+  status         PendingActionStatus @default(PENDING)
+  payload        Json
+  summary        Json
+  result         Json?
+  error          String?
+  expiresAt      DateTime
+  confirmedAt    DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([conversationId, status])
+}
+
+/// Stored responses for REST requests sent with an Idempotency-Key header.
+model IdempotencyRecord {
+  key          String   @id
+  scope        String
+  requestHash  String
+  statusCode   Int
+  responseBody Json
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+}
