@@ -1,0 +1,19 @@
+{
+  "name": "clinic-ai-booking",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Clinic booking system where an AI agent (Claude) books appointments via tool calls",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env --no-warnings=ExperimentalWarning server.js",
+    "dev": "node --watch --env-file-if-exists=.env --no-warnings=ExperimentalWarning server.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@google/genai": "^3.9.0",
+    "express": "^5.3.0"
+  }
+}

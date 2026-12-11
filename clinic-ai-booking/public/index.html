@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareWell Clinic · AI Booking</title>
+<style>
+  :root {
+    --bg: #f4f6f8; --panel: #fff; --ink: #1d2733; --muted: #6b7785; --line: #e3e8ee;
+    --brand: #0f766e; --brand-soft: #e6f4f2; --user: #0f766e; --warn: #b45309; --bad: #b91c1c;
+    --radius: 14px; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); height: 100vh; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 24px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .logo { width: 34px; height: 34px; border-radius: 10px; background: var(--brand); color: #fff; display: grid; place-items: center; font-weight: 700; }
+  header h1 { font-size: 17px; margin: 0; }
+  header small { color: var(--muted); }
+  nav { margin-left: auto; display: flex; gap: 6px; }
+  nav button { border: 1px solid var(--line); background: var(--panel); padding: 7px 14px; border-radius: 999px; cursor: pointer; font: inherit; font-size: 14px; }
+  nav button.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(360px, 1fr) 420px; gap: 18px; padding: 18px 24px; }
+  main.staff { grid-template-columns: 1fr; }
+  main.staff #chatCard { display: none; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); display: flex; flex-direction: column; min-height: 0; }
+  .card > h2 { font-size: 14px; margin: 0; padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+  .card > h2 .sp { margin-left: auto; }
+  #log { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 78%; padding: 10px 14px; border-radius: 14px; line-height: 1.45; white-space: pre-wrap; font-size: 15px; }
+  .bot { background: var(--brand-soft); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .me { background: var(--user); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .err { background: #fdecec; color: var(--bad); align-self: stretch; max-width: none; }
+  details.trace { align-self: flex-start; font-size: 12px; color: var(--muted); max-width: 85%; }
+  details.trace summary { cursor: pointer; list-style: none; }
+  details.trace summary::before { content: "⚙ "; }
+  .chip { display: inline-block; padding: 2px 8px; margin: 2px 3px 2px 0; border-radius: 999px; background: #eef1f4; font-family: ui-monospace, monospace; }
+  .chip.fail { background: #fdecec; color: var(--bad); }
+  pre { background: #f7f9fb; border: 1px solid var(--line); border-radius: 8px; padding: 8px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+  .typing { align-self: flex-start; color: var(--muted); font-size: 13px; }
+  .suggest { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 18px 10px; }
+  .suggest button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; color: var(--brand); }
+  form { display: flex; gap: 8px; padding: 12px 18px 16px; border-top: 1px solid var(--line); }
+  form input { flex: 1; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 15px; }
+  form input:focus { outline: 2px solid var(--brand-soft); border-color: var(--brand); }
+  .btn { background: var(--brand); color: #fff; border: 0; padding: 0 18px; border-radius: 10px; font: inherit; cursor: pointer; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .ghost { background: none; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; font: inherit; font-size: 12px; color: var(--muted); }
+  #side { overflow-y: auto; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 14px 18px; }
+  .stat { background: var(--bg); border-radius: 10px; padding: 10px; }
+  .stat b { display: block; font-size: 22px; }
+  .stat span { font-size: 12px; color: var(--muted); }
+  .sec { padding: 4px 18px 16px; }
+  .sec h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 10px 0 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; }
+  tr.cancelled td { color: var(--muted); text-decoration: line-through; }
+  tr.flash { animation: flash 2.5s ease-out; }
+  @keyframes flash { from { background: #fff7d6; } to { background: transparent; } }
+  .doc { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .doc div:last-child { text-align: right; color: var(--muted); white-space: nowrap; }
+  .empty { color: var(--muted); font-size: 13px; padding: 8px 0; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } #side { max-height: 50vh; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">C</div>
+  <div><h1>CareWell Clinic</h1><small>Book with Aria, our AI receptionist</small></div>
+  <nav>
+    <button id="tabPatient" class="on">Patient chat</button>
+    <button id="tabStaff">Staff dashboard</button>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="card" id="chatCard">
+    <h2>💬 Chat with Aria <span class="sp"></span><button class="ghost" id="newChat">New chat</button></h2>
+    <div id="log"></div>
+    <div class="suggest" id="suggest">
+      <button>I have a skin rash, can I see someone this week?</button>
+      <button>Book a general check-up tomorrow morning</button>
+      <button>Which doctors are available on Saturday?</button>
+      <button>Cancel my appointment</button>
+    </div>
+    <form id="form">
+      <input id="input" placeholder="Type a message… e.g. “I need a cardiologist on Friday”" autocomplete="off">
+      <button class="btn" id="send">Send</button>
+    </form>
+  </section>
+
+  <aside class="card" id="side">
+    <h2>📋 Clinic dashboard <span class="sp" id="model" style="font-weight:400;color:var(--muted);font-size:12px"></span></h2>
+    <div class="stats" id="stats"></div>
+    <div class="sec"><h3>Upcoming appointments</h3><div id="appts"></div></div>
+    <div class="sec"><h3>Doctors</h3><div id="docs"></div></div>
+  </aside>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const log = $("#log"), input = $("#input"), send = $("#send");
+let sessionId = crypto.randomUUID();
+let seenIds = new Set();
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function fmt(stamp) {
+  const [d, t] = stamp.split("T"); const [y, m, day] = d.split("-").map(Number); const [h, mi] = t.split(":").map(Number);
+  const dt = new Date(y, m - 1, day, h, mi);
+  return dt.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }) + " · " +
+         dt.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+}
+
+function add(cls, text) {
+  const el = document.createElement("div"); el.className = "msg " + cls;
+  if (cls === "bot") el.innerHTML = esc(text)                      // light markdown for AI replies
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/^[-*] /gm, "• ");
+  else el.textContent = text;
+  log.appendChild(el); log.scrollTop = log.scrollHeight; return el;
+}
+function addTrace(trace) {
+  if (!trace?.length) return;
+  const d = document.createElement("details"); d.className = "trace";
+  d.innerHTML = `<summary>Agent used ${trace.length} tool call${trace.length > 1 ? "s" : ""}: ` +
+    trace.map((t) => `<span class="chip ${t.ok ? "" : "fail"}">${esc(t.tool)}</span>`).join("") + `</summary>` +
+    trace.map((t) => `<pre><b>${esc(t.tool)}</b>(${esc(JSON.stringify(t.input))})\n→ ${esc(t.output)}</pre>`).join("");
+  log.appendChild(d);
+}
+
+function greet() {
+  log.innerHTML = "";
+  add("bot", "Hi! I'm Aria, CareWell Clinic's AI receptionist 👋\nTell me what's bothering you or which doctor you'd like to see, and I'll find you a slot.");
+  $("#suggest").style.display = "";
+}
+
+async function sendMsg(text) {
+  if (!text.trim()) return;
+  $("#suggest").style.display = "none";
+  add("me", text); input.value = ""; send.disabled = true; input.disabled = true;
+  const typing = document.createElement("div"); typing.className = "typing"; typing.textContent = "Aria is checking the schedule…";
+  log.appendChild(typing); log.scrollTop = log.scrollHeight;
+  try {
+    const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sessionId, message: text }) });
+    const data = await r.json();
+    typing.remove();
+    if (!r.ok) { add("err", "⚠ " + (data.error || "Something went wrong")); return; }
+    addTrace(data.trace); add("bot", data.reply);
+    if (data.trace?.length) loadDashboard();
+  } catch (e) {
+    typing.remove(); add("err", "⚠ Server not reachable: " + e.message);
+  } finally {
+    send.disabled = false; input.disabled = false; input.focus();
+  }
+}
+
+$("#form").addEventListener("submit", (e) => { e.preventDefault(); sendMsg(input.value); });
+$("#suggest").addEventListener("click", (e) => { if (e.target.tagName === "BUTTON") sendMsg(e.target.textContent); });
+$("#newChat").addEventListener("click", () => { fetch("/api/reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sessionId }) }); sessionId = crypto.randomUUID(); greet(); });
+
+async function loadDashboard() {
+  const d = await (await fetch("/api/dashboard")).json();
+  $("#model").textContent = "AI: " + d.agent.provider + " · " + d.agent.model;
+  const s = d.stats;
+  $("#stats").innerHTML = [["Upcoming", s.upcoming], ["Today", s.today], ["Cancelled", s.cancelled], ["Patients", s.patients]]
+    .map(([k, v]) => `<div class="stat"><b>${v ?? 0}</b><span>${k}</span></div>`).join("");
+  $("#appts").innerHTML = d.appointments.length ? `<table><tr><th>When</th><th>Patient</th><th>Doctor</th><th></th></tr>` +
+    d.appointments.map((a) => `<tr class="${a.status}${seenIds.size && !seenIds.has(a.appointment_id) ? " flash" : ""}">
+      <td>${esc(fmt(a.start_at))}<br><small style="color:var(--muted)">#${a.appointment_id}</small></td>
+      <td>${esc(a.patient)}<br><small style="color:var(--muted)">${esc(a.phone)}</small></td>
+      <td>${esc(a.doctor)}<br><small style="color:var(--muted)">${esc(a.reason)}</small></td>
+      <td>${a.status === "booked" ? `<button class="ghost" data-cancel="${a.appointment_id}">Cancel</button>` : a.status}</td></tr>`).join("") + `</table>`
+    : `<div class="empty">No appointments yet — book one through the chat.</div>`;
+  seenIds = new Set(d.appointments.map((a) => a.appointment_id).concat([...seenIds]));
+  if (!seenIds.size) seenIds.add(-1);
+  $("#docs").innerHTML = d.doctors.map((x) => `<div class="doc"><div><b>${esc(x.name)}</b><br>${esc(x.specialty)}</div><div>${esc(x.days)}<br>${esc(x.hours)} · ₹${x.fee_inr}</div></div>`).join("");
+}
+$("#appts").addEventListener("click", async (e) => {
+  const id = e.target.dataset.cancel; if (!id || !confirm(`Cancel appointment #${id}?`)) return;
+  await fetch(`/api/appointments/${id}/cancel`, { method: "POST" }); loadDashboard();
+});
+
+$("#tabPatient").onclick = () => { $("#main").className = ""; $("#tabPatient").className = "on"; $("#tabStaff").className = ""; };
+$("#tabStaff").onclick = () => { $("#main").className = "staff"; $("#tabStaff").className = "on"; $("#tabPatient").className = ""; loadDashboard(); };
+
+greet(); loadDashboard(); setInterval(loadDashboard, 15000);
+</script>
+</body>
+</html>
