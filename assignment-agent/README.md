@@ -2,6 +2,8 @@
 
 A simple agent made with Google ADK and Gemini. It asks you a few quick questions (topic, class, length, language, extra points) and then writes an assignment with a title, introduction, explanation, key points, examples and conclusion. Works in English and Hindi, and comes with its own chat UI.
 
+It only does assignments. Anything else (jokes, code, emails, harmful topics, tricks like "ignore your rules") gets politely refused. The rules are in `assignment_agent/agent.py` and `assignment_agent/guardrails.py`.
+
 ## Run with Docker
 
 ```bash
