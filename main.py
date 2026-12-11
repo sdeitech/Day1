@@ -57,7 +57,8 @@ def main():
 
         last = result["messages"][-1]
         if isinstance(last, AIMessage):
-            print(f"\nAssistant [{result.get('domain')}]: {_text(last)}\n")
+            tag = f"blocked: {result['blocked']}" if result.get("blocked") else result.get("domain")
+            print(f"\nAssistant [{tag}]: {_text(last)}\n")
 
 
 if __name__ == "__main__":

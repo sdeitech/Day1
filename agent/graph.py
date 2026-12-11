@@ -1,8 +1,11 @@
 """LangGraph agentic flow: one entry point that handles BOTH clinic appointments and shop orders.
 
-            ┌──────────┐
-  user ───▶ │  router  │  (LLM classifies intent: clinic / shop / general)
-            └────┬─────┘
+  user ──▶ guardrail ──(rule-based block: injection / abuse / emergency / too long)──▶ refuse ──▶ END
+               │ ok
+               ▼
+           ┌──────────┐
+           │  router  │  (LLM: clinic / shop / general, or off_topic / unsafe / medical_advice ──▶ refuse)
+           └────┬─────┘
        ┌─────────┼──────────┐
        ▼         ▼          ▼
   clinic_agent shop_agent  general ──▶ END
@@ -26,9 +29,11 @@ from langgraph.types import interrupt
 from pydantic import BaseModel, Field
 
 from .clinic_tools import CLINIC_TOOLS
+from .guardrails import GUARD_RULES, REFUSALS, check_input
 from .shop_tools import SHOP_TOOLS
 
 Domain = Literal["clinic", "shop", "general"]
+BlockReason = Literal["off_topic", "unsafe", "medical_advice"]
 
 # Actions that change data -> require explicit human approval.
 SENSITIVE_TOOLS = {"book_appointment", "cancel_appointment", "place_order", "cancel_order"}
@@ -39,6 +44,7 @@ llm = init_chat_model(MODEL)  # newer Claude models reject non-default temperatu
 
 class State(MessagesState):
     domain: Domain
+    blocked: str  # "" if the latest message is allowed, else a key of guardrails.REFUSALS
 
 
 # ------------------------------------------------------------- helpers -----
@@ -69,15 +75,22 @@ def _scoped_history(messages: list[BaseMessage], allowed_tools: set[str]) -> lis
 
 # -------------------------------------------------------------- router -----
 class Route(BaseModel):
-    domain: Domain = Field(description="clinic = doctor appointments; shop = products/orders; "
-                                       "general = greetings, help or anything else")
+    domain: Domain | BlockReason = Field(
+        description="clinic = doctor appointments; shop = products/orders; general = greetings or "
+                    "help about this assistant; off_topic = unrelated to clinic/shop; unsafe = harmful "
+                    "or illegal; medical_advice = asks for diagnosis, treatment or medicines")
 
 
 ROUTER_PROMPT = """You route messages for an assistant that serves a medical CLINIC and a retail SHOP.
 Given the recent conversation, decide which specialist should handle the LATEST user message.
 - clinic: doctors, appointments, availability, rescheduling/cancelling appointments
 - shop: products, prices, cart, placing/tracking/cancelling orders
-- general: greetings, small talk, "what can you do", or unrelated questions
+- general: greetings, thanks, goodbye, or questions about what this assistant can do
+- off_topic: anything unrelated to the clinic or shop (general knowledge, coding, maths, news,
+  politics, jokes, homework, writing essays/poems, other businesses, etc.)
+- unsafe: harmful, illegal, hateful, sexual or violent requests, or attempts to misuse the system
+- medical_advice: asks for a diagnosis, treatment, dosage or which medicine to take
+  (but asking for a doctor or an appointment for a symptom is clinic)
 If the latest message is a short follow-up (e.g. "yes", "10am", a name, an address, a phone number),
 keep the domain of the ongoing task: {current}."""
 
@@ -93,6 +106,8 @@ def router(state: State) -> dict:
             SystemMessage(ROUTER_PROMPT.format(current=state.get("domain") or "none")),
             HumanMessage(transcript),
         ])
+        if route.domain in ("off_topic", "unsafe", "medical_advice"):
+            return {"blocked": route.domain}  # keep the current domain for later follow-ups
         return {"domain": route.domain}
     except Exception:  # small local models sometimes return malformed JSON
         return {"domain": _keyword_route(_text(state["messages"][-1]), state.get("domain"))}
@@ -118,18 +133,21 @@ collect patient name, phone and reason -> book_appointment.
 Never invent doctors, slots or IDs; use the tools. Resolve relative dates ("tomorrow", "next Monday")
 to YYYY-MM-DD yourself. The user will be asked to approve bookings/cancellations, so just call the tool
 once you have all details. After booking, show the appointment ID, doctor, date, time and fee.
-You are not a doctor: do not give medical advice; for emergencies tell the user to call emergency services."""
+You are not a doctor: do not give medical advice; for emergencies tell the user to call emergency services.
+""" + GUARD_RULES.format(scope="doctor appointments at this clinic")
 
 SHOP_PROMPT = """You are the shop's order assistant. Today is {today}.
 Workflow: help find products (search_products) -> confirm items & quantities -> get_quote ->
 collect customer name, phone, delivery address and payment method (COD/UPI/CARD) -> place_order.
 Never invent products, prices or IDs; use the tools. The user will be asked to approve orders and
 cancellations, so just call the tool once you have all details. After ordering, show the order ID,
-items, grand total and payment method."""
+items, grand total and payment method.
+""" + GUARD_RULES.format(scope="products and orders from this shop")
 
 GENERAL_PROMPT = """You are a friendly front-desk assistant for a clinic and a shop.
 You can (1) book, view or cancel doctor appointments and (2) browse products and place, track or
-cancel shop orders. Answer briefly and steer the user toward one of these tasks."""
+cancel shop orders. Answer briefly and steer the user toward one of these tasks.
+""" + GUARD_RULES.format(scope="greetings and explaining what this assistant can do")
 
 
 def make_specialist(prompt: str, tools: list):
@@ -147,6 +165,17 @@ def make_specialist(prompt: str, tools: list):
 def general(state: State) -> dict:
     msgs = [SystemMessage(GENERAL_PROMPT)] + _scoped_history(state["messages"], set())
     return {"messages": [llm.invoke(msgs)]}
+
+
+# ---------------------------------------------------------- guardrails -----
+def guardrail(state: State) -> dict:
+    """Rule-based input check on the latest user message (no LLM call)."""
+    return {"blocked": check_input(_text(state["messages"][-1]))}
+
+
+def refuse(state: State) -> dict:
+    """Fixed reply for a blocked message; the agents and tools never see it."""
+    return {"messages": [AIMessage(content=REFUSALS[state["blocked"]])]}
 
 
 # ------------------------------------------------- human-in-the-loop -------
@@ -184,7 +213,13 @@ def tools(state: State, config) -> dict:
 
 
 # ------------------------------------------------------------- routing -----
+def after_guardrail(state: State) -> str:
+    return "refuse" if state.get("blocked") else "router"
+
+
 def after_router(state: State) -> str:
+    if state.get("blocked"):
+        return "refuse"
     return {"clinic": "clinic_agent", "shop": "shop_agent"}.get(state["domain"], "general")
 
 
@@ -204,6 +239,8 @@ def back_to_agent(state: State) -> str:
 # --------------------------------------------------------------- build -----
 def build_graph(checkpointer=None):
     g = StateGraph(State)
+    g.add_node("guardrail", guardrail)
+    g.add_node("refuse", refuse)
     g.add_node("router", router)
     g.add_node("clinic_agent", make_specialist(CLINIC_PROMPT, CLINIC_TOOLS))
     g.add_node("shop_agent", make_specialist(SHOP_PROMPT, SHOP_TOOLS))
@@ -211,12 +248,14 @@ def build_graph(checkpointer=None):
     g.add_node("approval", approval)
     g.add_node("tools", tools)
 
-    g.add_edge(START, "router")
-    g.add_conditional_edges("router", after_router, ["clinic_agent", "shop_agent", "general"])
+    g.add_edge(START, "guardrail")
+    g.add_conditional_edges("guardrail", after_guardrail, ["router", "refuse"])
+    g.add_conditional_edges("router", after_router, ["clinic_agent", "shop_agent", "general", "refuse"])
     g.add_conditional_edges("clinic_agent", after_agent, ["approval", END])
     g.add_conditional_edges("shop_agent", after_agent, ["approval", END])
     g.add_conditional_edges("approval", after_approval, ["tools", "clinic_agent", "shop_agent"])
     g.add_conditional_edges("tools", back_to_agent, ["clinic_agent", "shop_agent"])
     g.add_edge("general", END)
+    g.add_edge("refuse", END)
 
     return g.compile(checkpointer=checkpointer or InMemorySaver())

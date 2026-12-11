@@ -11,7 +11,9 @@ user ─▶ router ─┬─▶ clinic_agent ─┐
 
 | Node | Role |
 |---|---|
-| `router` | LLM structured-output classifier → `clinic` / `shop` / `general` (sticky for short follow-ups like "yes", "10am") |
+| `guardrail` | Rule-based input check (no LLM): prompt injection, abuse, medical emergency, too-long input → `refuse` |
+| `refuse` | Fixed polite reply for blocked messages (see `agent/guardrails.py`) |
+| `router` | LLM structured-output classifier → `clinic` / `shop` / `general`, or blocks `off_topic` / `unsafe` / `medical_advice` → `refuse` (sticky for short follow-ups like "yes", "10am") |
 | `clinic_agent` | ReAct loop with `list_doctors`, `check_availability`, `book_appointment`, `list_my_appointments`, `cancel_appointment` |
 | `shop_agent` | ReAct loop with `search_products`, `get_quote`, `place_order`, `get_order_status`, `cancel_order` |
 | `approval` | `interrupt()` – human-in-the-loop before any booking / order / cancellation |
