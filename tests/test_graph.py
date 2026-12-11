@@ -1,94 +1,83 @@
-"""Runs the real graph and the real `anthropic` client against a fake HTTP server.
+"""Runs the real graph and the real tool adapter with a scripted stand-in for
+claude_agent_sdk.query, so no Claude login or network is needed."""
 
-No API key or network is used: a mock transport answers each Messages API request
-from a script and records what the SDK sent.
-"""
-
-import json
+import asyncio
 from datetime import date, timedelta
 
-import anthropic
-import httpx2 as httpx
+from claude_agent_sdk import AssistantMessage, ResultMessage, TextBlock, ToolResultBlock, ToolUseBlock, UserMessage
 
-from agent.graph import build_graph, last_reply
+from agent.domains import DOMAINS
+from agent.graph import ask, build_graph
+from agent.sdk_tools import to_sdk_tool
+from agent.tools import booking
 
 TOMORROW = (date.today() + timedelta(days=1)).isoformat()
 
 
-def msg(content, stop_reason="end_turn"):
-    return {
-        "id": "msg_1", "type": "message", "role": "assistant", "model": "claude-opus-5-5",
-        "content": content, "stop_reason": stop_reason, "stop_sequence": None,
-        "usage": {"input_tokens": 1, "output_tokens": 1},
-    }
+def result(text=None, structured=None, session="s1", error=False):
+    return ResultMessage(subtype="success", duration_ms=1, duration_api_ms=1, is_error=error, num_turns=1,
+                         session_id=session, result=text, structured_output=structured)
 
 
-def route(domain):
-    return msg([{"type": "text", "text": json.dumps({"domain": domain})}])
+class FakeClaude:
+    """Each call pops a scripted turn. A turn is a list of ("tool", name, args) or ("reply", text)."""
+
+    def __init__(self, routes, turns):
+        self.routes, self.turns, self.calls = list(routes), list(turns), []
+
+    async def __call__(self, prompt, options):
+        self.calls.append((prompt, options))
+        if options.output_format:  # router
+            yield result(structured={"domain": self.routes.pop(0)})
+            return
+        domain = next(iter(options.mcp_servers), None)
+        tools = {f.__name__: to_sdk_tool(f) for f in DOMAINS[domain].tools} if domain else {}
+        for step in self.turns.pop(0):
+            if step[0] == "tool":
+                _, name, args = step
+                yield AssistantMessage(content=[ToolUseBlock(id="t", name=name, input=args)], model="m")
+                out = await tools[name].handler(args)
+                yield UserMessage(content=[ToolResultBlock(tool_use_id="t", content=out["content"])])
+            else:
+                yield AssistantMessage(content=[TextBlock(text=step[1])], model="m")
+                yield result(text=step[1], session=f"sess-{len(self.calls)}")
 
 
-def text(t):
-    return msg([{"type": "text", "text": t}])
+def run(coro):
+    return asyncio.run(coro)
 
 
-def fake_client(script):
-    sent = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        sent.append(json.loads(request.content))
-        return httpx.Response(200, json=script.pop(0))
-
-    client = anthropic.Anthropic(api_key="test", http_client=httpx.Client(transport=httpx.MockTransport(handler)))
-    return client, sent
+def test_tool_adapter_builds_schema_and_reports_errors():
+    t = to_sdk_tool(booking.book_appointment)
+    assert set(t.input_schema["required"]) == {"customer_name", "phone", "service", "date", "time"}
+    out = run(t.handler({"customer_name": "A"}))
+    assert out["is_error"] is True and "Error" in out["content"][0]["text"]
 
 
-def test_booking_turn_runs_tool_and_answers():
-    client, sent = fake_client([
-        route("booking"),
-        msg([
-            {"type": "thinking", "thinking": "", "signature": "sig"},
-            {"type": "tool_use", "id": "tu_1", "name": "book_appointment", "input": dict(
-                customer_name="Asha", phone="999", service="haircut", date=TOMORROW, time="11:00")},
-        ], stop_reason="tool_use"),
-        text("Done, booked APT-0001."),
-    ])
-    graph = build_graph(client=client)
-    out = graph.invoke({"messages": [{"role": "user", "content": "Book a haircut for Asha"}]},
-                       {"configurable": {"thread_id": "t1"}})
+def test_booking_turn_uses_only_its_tools_and_no_builtins():
+    fake = FakeClaude(["booking"], [[
+        ("tool", "book_appointment", dict(customer_name="Asha", phone="999", service="haircut", date=TOMORROW, time="11:00")),
+        ("reply", "Booked APT-0001."),
+    ]])
+    out = run(ask(build_graph(run_query=fake), "t1", "Book a haircut for Asha tomorrow 11am, 999"))
 
-    assert out["domain"] == "booking"
-    assert last_reply(out) == "Done, booked APT-0001."
-
-    router_req, first, second = sent
-    assert router_req["output_config"]["format"]["type"] == "json_schema"
-    assert router_req["output_config"]["effort"] == "low"
-    assert first["fallbacks"] == "default" and first["model"] == "claude-opus-5-5"
-    assert "book_appointment" in [t["name"] for t in first["tools"]]
-    # second call replays the assistant turn unchanged, then one tool_result message
-    assert second["messages"][1]["content"][0]["type"] == "thinking"
-    result = second["messages"][2]["content"][0]
-    assert result["tool_use_id"] == "tu_1" and "Booked APT-0001" in result["content"]
-    assert result["is_error"] is False
+    assert out["domain"] == "booking" and out["reply"] == "Booked APT-0001."
+    assert out["steps"][0]["text"].startswith("book_appointment(")
+    assert "Booked APT-0001" in out["steps"][1]["text"]
+    opts = fake.calls[1][1]
+    assert opts.tools == [] and opts.strict_mcp_config and opts.setting_sources == []
+    assert opts.allowed_tools == [f"mcp__booking__{f.__name__}" for f in DOMAINS["booking"].tools]
 
 
-def test_bad_tool_input_is_reported_as_error():
-    client, sent = fake_client([
-        route("florist"),
-        msg([{"type": "tool_use", "id": "tu_1", "name": "get_order", "input": {}}], stop_reason="tool_use"),
-        text("Which order id?"),
-    ])
-    build_graph(client=client).invoke({"messages": [{"role": "user", "content": "where is my flower order"}]},
-                                      {"configurable": {"thread_id": "t2"}})
-    assert sent[2]["messages"][-1]["content"][0]["is_error"] is True
-
-
-def test_general_route_and_memory_across_turns():
-    client, sent = fake_client([route("general"), text("Hello!"), route("florist"), text("Here is our catalog.")])
-    graph = build_graph(client=client)
-    cfg = {"configurable": {"thread_id": "t3"}}
-    graph.invoke({"messages": [{"role": "user", "content": "hi"}]}, cfg)
-    out = graph.invoke({"messages": [{"role": "user", "content": "what flowers do you sell?"}]}, cfg)
+def test_sessions_resume_and_new_specialist_gets_history():
+    fake = FakeClaude(["general", "general", "florist"],
+                      [[("reply", "Hi!")], [("reply", "Sure.")], [("reply", "Here is our catalog.")]])
+    graph = build_graph(run_query=fake)
+    run(ask(graph, "t2", "hello"))
+    run(ask(graph, "t2", "thanks"))
+    out = run(ask(graph, "t2", "what flowers do you sell?"))
     assert out["domain"] == "florist"
-    assert "tools" not in sent[1]  # general specialist has no tools
-    assert "Assistant: Hello!" in sent[2]["messages"][0]["content"]  # router saw history
-    assert len(sent[3]["messages"]) == 3  # florist got the whole conversation
+    general_2nd = fake.calls[3][1]
+    assert general_2nd.resume == "sess-2"  # same specialist resumes its session
+    florist_prompt, florist_opts = fake.calls[5]
+    assert florist_opts.resume is None and "Assistant: Hi!" in florist_prompt  # new specialist sees history

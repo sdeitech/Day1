@@ -1,161 +1,181 @@
-"""LangGraph wiring, with every Claude call made through the official `anthropic` SDK.
+"""LangGraph routing, with Claude reached through the Claude Agent SDK.
 
-    START -> router -> <specialist> <-> tools
-                            |
-                           END
+    START -> router -> booking | florist | general -> END
 
-- router: one structured-output call that picks a specialist for the latest message.
-- <specialist>: a Claude call with that domain's system prompt and tools.
-- tools: runs the tool calls Claude asked for and sends the results back to the
-  same specialist, until Claude answers without calling a tool.
+- router: a one-shot Agent SDK query with structured output that picks a specialist.
+- specialist: an Agent SDK query with only that domain's tools (in-process MCP
+  server) and none of Claude Code's built-in tools. The SDK runs the tool loop.
 
-State holds the conversation as plain Anthropic message dicts, and a checkpointer
-keeps it per thread_id, so follow-ups reach the right specialist with full history.
+The Agent SDK runs Claude Code under the hood, so it signs in with this
+machine's Claude Code login: no API key or .env needed.
+
+Memory: each (conversation, specialist) pair keeps its own Agent SDK session and
+resumes it on the next turn. A specialist joining mid-conversation gets the
+recent transcript so it knows what was already said.
 """
 
-import json
 import operator
+import os
+from collections.abc import AsyncIterator, Callable
 from datetime import date
-from typing import Annotated, Literal, TypedDict
+from typing import Annotated, Any, TypedDict
 
-import anthropic
+from claude_agent_sdk import (
+    AssistantMessage,
+    ClaudeAgentOptions,
+    ResultMessage,
+    TextBlock,
+    ToolResultBlock,
+    ToolUseBlock,
+    UserMessage,
+    query,
+)
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
-from pydantic import BaseModel, Field
 
-from agent.claude import FALLBACK, MAX_TOKENS, MODEL, make_client
 from agent.domains import DOMAINS, Domain
+from agent.sdk_tools import make_server, tool_names
 
-MAX_TOOL_ROUNDS = 10
+MODEL = os.environ.get("AGENT_MODEL")  # e.g. "opus"; unset = Claude Code's default
+MAX_TURNS = 12
+
+QueryFn = Callable[..., AsyncIterator[Any]]
+
+
+def _merge(a: dict, b: dict) -> dict:
+    return {**a, **b}
 
 
 class State(TypedDict, total=False):
-    messages: Annotated[list[dict], operator.add]
+    transcript: Annotated[list[dict], operator.add]  # [{"role": "user"|"assistant", "text": ...}]
     domain: str
-    stop_reason: str
-    tool_rounds: int
+    sessions: Annotated[dict[str, str], _merge]  # specialist name -> Agent SDK session id
+    steps: list[dict]  # tool calls and results from the latest turn, for display
 
 
-def text_of(message: dict) -> str:
-    content = message["content"]
-    if isinstance(content, str):
-        return content
-    return "".join(b.get("text", "") for b in content if b.get("type") == "text")
+class AgentError(RuntimeError):
+    pass
 
 
 def last_reply(state: State) -> str:
-    return text_of(state["messages"][-1])
+    return state["transcript"][-1]["text"]
 
 
-def _transcript(messages: list[dict], last_n: int = 8) -> str:
-    """Plain-text view of recent turns for the router (no tool or thinking blocks)."""
-    lines = []
-    for m in messages[-last_n:]:
-        text = text_of(m)
-        if text:
-            lines.append(f"{'User' if m['role'] == 'user' else 'Assistant'}: {text}")
-    return "\n".join(lines)
+def _render(transcript: list[dict], last_n: int = 10) -> str:
+    return "\n".join(f"{'User' if t['role'] == 'user' else 'Assistant'}: {t['text']}" for t in transcript[-last_n:])
 
 
-def make_router(client: anthropic.Anthropic, domains: dict[str, Domain]):
-    names = tuple(domains)
+def _options(**kw) -> ClaudeAgentOptions:
+    return ClaudeAgentOptions(
+        tools=[],                  # no built-in Claude Code tools (no shell, no files)
+        strict_mcp_config=True,    # ignore any MCP servers configured on this machine
+        setting_sources=[],        # ignore local Claude Code settings and CLAUDE.md
+        model=MODEL,
+        **kw,
+    )
 
-    class Route(BaseModel):
-        domain: Literal[names] = Field(description="Specialist for the latest user message.")  # type: ignore[valid-type]
 
+def _check(result: ResultMessage | None) -> ResultMessage:
+    if result is None:
+        raise AgentError("Claude returned no result.")
+    if result.is_error:
+        raise AgentError(result.result or ", ".join(result.errors or []) or result.subtype)
+    return result
+
+
+def make_router(domains: dict[str, Domain], run_query: QueryFn):
     menu = "\n".join(f"- {d.name}: {d.description}" for d in domains.values())
+    schema = {
+        "type": "object",
+        "properties": {"domain": {"type": "string", "enum": list(domains)}},
+        "required": ["domain"],
+        "additionalProperties": False,
+    }
 
-    def router(state: State) -> dict:
+    async def router(state: State) -> dict:
         prompt = (
             "Route the latest user message to one specialist. If it continues an "
             "ongoing task, keep the same specialist.\n\nSpecialists:\n"
-            f"{menu}\n\nConversation:\n{_transcript(state['messages'])}"
+            f"{menu}\n\nConversation:\n{_render(state['transcript'])}"
         )
-        response = client.beta.messages.parse(
-            model=MODEL,
-            max_tokens=1024,
-            output_config={"effort": "low"},
-            output_format=Route,
-            messages=[{"role": "user", "content": prompt}],
-            **FALLBACK,
+        options = _options(
+            system_prompt="You route messages for a multi-business assistant. Answer only with the routing decision.",
+            output_format={"type": "json_schema", "schema": schema},
+            max_turns=3,
         )
-        route = response.parsed_output
-        domain = route.domain if route else "general"  # refusal or bad output: fall back
-        return {"domain": domain, "tool_rounds": 0}
+        result = None
+        async for msg in run_query(prompt=prompt, options=options):
+            if isinstance(msg, ResultMessage):
+                result = msg
+        out = _check(result).structured_output or {}
+        domain = out.get("domain") if isinstance(out, dict) else None
+        return {"domain": domain if domain in domains else "general"}
 
     return router
 
 
-def make_specialist(client: anthropic.Anthropic, domain: Domain, today: str):
+def make_specialist(domain: Domain, today: str, run_query: QueryFn):
+    server = make_server(domain.name, domain.tools) if domain.tools else None
+    allowed = tool_names(domain.name, domain.tools)
     system = domain.system_prompt.format(today=today)
-    tools = [t.to_dict() for t in domain.tools]
 
-    def specialist(state: State) -> dict:
-        response = client.beta.messages.create(
-            model=MODEL,
-            max_tokens=MAX_TOKENS,
-            system=system,
-            output_config={"effort": "medium"},
-            messages=state["messages"],
-            **({"tools": tools} if tools else {}),
-            # After too many tool rounds, make Claude answer with what it has.
-            **({"tool_choice": {"type": "none"}} if tools and state.get("tool_rounds", 0) >= MAX_TOOL_ROUNDS else {}),
-            **FALLBACK,
+    async def specialist(state: State) -> dict:
+        session = state.get("sessions", {}).get(domain.name)
+        latest = state["transcript"][-1]["text"]
+        if session:
+            prompt = latest
+        else:
+            earlier = state["transcript"][:-1]
+            prompt = (f"Conversation so far (handled by other assistants):\n{_render(earlier)}\n\n"
+                      f"Latest message: {latest}") if earlier else latest
+        options = _options(
+            system_prompt=system,
+            mcp_servers={domain.name: server} if server else {},
+            allowed_tools=allowed,
+            max_turns=MAX_TURNS,
+            resume=session,
         )
-        # Send content back unchanged on later turns (thinking blocks included).
-        content = [b.to_dict() for b in response.content]
-        if response.stop_reason == "refusal":
-            content = [{"type": "text", "text": "Sorry, I can't help with that request."}]
-        elif response.stop_reason == "max_tokens" and not any(b["type"] == "text" for b in content):
-            content.append({"type": "text", "text": "(Reply was cut off. Please try a shorter request.)"})
-        return {"messages": [{"role": "assistant", "content": content}], "stop_reason": response.stop_reason}
+        steps, result = [], None
+        async for msg in run_query(prompt=prompt, options=options):
+            if isinstance(msg, AssistantMessage):
+                for b in msg.content:
+                    if isinstance(b, ToolUseBlock):
+                        name = b.name.removeprefix(f"mcp__{domain.name}__")
+                        args = ", ".join(f"{k}={v!r}" for k, v in b.input.items())
+                        steps.append({"kind": "call", "text": f"{name}({args})"})
+            elif isinstance(msg, UserMessage) and isinstance(msg.content, list):
+                for b in msg.content:
+                    if isinstance(b, ToolResultBlock):
+                        content = b.content
+                        if isinstance(content, list):
+                            content = "".join(c.get("text", "") for c in content)
+                        steps.append({"kind": "result", "text": content or ""})
+            elif isinstance(msg, ResultMessage):
+                result = msg
+        result = _check(result)
+        return {
+            "transcript": [{"role": "assistant", "text": result.result or ""}],
+            "sessions": {domain.name: result.session_id},
+            "steps": steps,
+        }
 
     return specialist
 
 
-def make_tool_node(domains: dict[str, Domain]):
-    def run_tools(state: State) -> dict:
-        tools = {t.name: t for t in domains[state["domain"]].tools}
-        results = []
-        for block in state["messages"][-1]["content"]:
-            if block["type"] != "tool_use":
-                continue
-            tool = tools.get(block["name"])
-            try:
-                if tool is None:
-                    raise ValueError(f"Unknown tool {block['name']}")
-                output, is_error = tool.call(block["input"]), False
-            except Exception as e:  # tell Claude what went wrong so it can recover
-                output, is_error = f"Error: {e}", True
-            results.append({
-                "type": "tool_result",
-                "tool_use_id": block["id"],
-                "content": output if isinstance(output, str) else json.dumps(output),
-                "is_error": is_error,
-            })
-        # All results for one assistant turn go back in a single user message.
-        return {"messages": [{"role": "user", "content": results}], "tool_rounds": state.get("tool_rounds", 0) + 1}
-
-    return run_tools
-
-
-def _after_specialist(state: State) -> str:
-    if state.get("stop_reason") == "tool_use":
-        return "tools"
-    return END
-
-
-def build_graph(client: anthropic.Anthropic | None = None, domains: dict[str, Domain] = DOMAINS, checkpointer=None):
-    client = client or make_client()
+def build_graph(domains: dict[str, Domain] = DOMAINS, run_query: QueryFn = query, checkpointer=None):
     today = date.today().isoformat()
-
     g = StateGraph(State)
-    g.add_node("router", make_router(client, domains))
-    g.add_node("tools", make_tool_node(domains))
+    g.add_node("router", make_router(domains, run_query))
     for d in domains.values():
-        g.add_node(d.name, make_specialist(client, d, today))
-        g.add_conditional_edges(d.name, _after_specialist, ["tools", END])
+        g.add_node(d.name, make_specialist(d, today, run_query))
+        g.add_edge(d.name, END)
     g.add_edge(START, "router")
     g.add_conditional_edges("router", lambda s: s["domain"], list(domains))
-    g.add_conditional_edges("tools", lambda s: s["domain"], list(domains))
     return g.compile(checkpointer=checkpointer or InMemorySaver())
+
+
+async def ask(graph, thread_id: str, text: str) -> dict:
+    """Send one user message; returns {"domain", "reply", "steps"}."""
+    config = {"configurable": {"thread_id": thread_id}}
+    state = await graph.ainvoke({"transcript": [{"role": "user", "text": text}], "steps": []}, config)
+    return {"domain": state["domain"], "reply": last_reply(state), "steps": state.get("steps", [])}

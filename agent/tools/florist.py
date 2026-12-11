@@ -1,6 +1,5 @@
 """Tools for the florist-shop order-management specialist."""
 
-from anthropic import beta_tool
 
 from agent import store
 
@@ -15,13 +14,11 @@ STATUSES = ["placed", "preparing", "out for delivery", "delivered", "cancelled"]
 TABLE = "orders"
 
 
-@beta_tool
 def show_catalog() -> str:
     """List the flowers for sale with their price in rupees."""
     return "\n".join(f"- {name}: Rs {price}" for name, price in CATALOG.items())
 
 
-@beta_tool
 def place_order(
     customer_name: str,
     phone: str,
@@ -65,7 +62,6 @@ def place_order(
     return f"Order {order['id']} placed: {quantity} x {item}, total Rs {order['total']}, delivery {delivery_date}."
 
 
-@beta_tool
 def get_order(order_id: str) -> str:
     """Look up an order by id, e.g. ORD-0001."""
     for o in store.load(TABLE):
@@ -74,7 +70,6 @@ def get_order(order_id: str) -> str:
     return f"No order {order_id}."
 
 
-@beta_tool
 def list_orders(status: str = "") -> str:
     """List orders, optionally only those with a given status."""
     rows = [o for o in store.load(TABLE) if not status or o["status"] == status]
@@ -83,7 +78,6 @@ def list_orders(status: str = "") -> str:
     return "\n".join(f"{o['id']}: {o['quantity']} x {o['item']} for {o['customer_name']} ({o['status']})" for o in rows)
 
 
-@beta_tool
 def update_order_status(order_id: str, status: str) -> str:
     """Change an order's status. One of: placed, preparing, out for delivery, delivered, cancelled."""
     if status not in STATUSES:

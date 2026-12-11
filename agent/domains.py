@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 
-from anthropic.lib.tools import BetaFunctionTool
+from collections.abc import Callable
 
 from agent.tools import booking, florist
 
@@ -12,7 +12,7 @@ class Domain:
     name: str
     description: str  # what the router reads to decide
     system_prompt: str
-    tools: list[BetaFunctionTool] = field(default_factory=list)
+    tools: list[Callable[..., str]] = field(default_factory=list)
 
 
 _COMMON = (

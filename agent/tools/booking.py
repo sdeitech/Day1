@@ -2,7 +2,6 @@
 
 from datetime import datetime
 
-from anthropic import beta_tool
 
 from agent import store
 
@@ -20,13 +19,11 @@ def _parse(date: str, time: str) -> datetime:
     return datetime.strptime(f"{date} {time}", "%Y-%m-%d %H:%M")
 
 
-@beta_tool
 def list_services() -> str:
     """List the services that can be booked and how long each one takes."""
     return "\n".join(f"- {name}: {mins} min" for name, mins in SERVICES.items())
 
 
-@beta_tool
 def check_availability(date: str) -> str:
     """Show free hourly slots on a date.
 
@@ -42,7 +39,6 @@ def check_availability(date: str) -> str:
     return f"Free slots on {date}: {', '.join(free)}" if free else f"No free slots on {date}."
 
 
-@beta_tool
 def book_appointment(customer_name: str, phone: str, service: str, date: str, time: str) -> str:
     """Book an appointment.
 
@@ -81,7 +77,6 @@ def book_appointment(customer_name: str, phone: str, service: str, date: str, ti
     return f"Booked {appt['id']}: {service} for {customer_name} on {date} at {time}."
 
 
-@beta_tool
 def find_appointments(customer_name: str) -> str:
     """Find a customer's appointments by name."""
     hits = [a for a in store.load(TABLE) if a["customer_name"].lower() == customer_name.lower()]
@@ -90,7 +85,6 @@ def find_appointments(customer_name: str) -> str:
     return "\n".join(f"{a['id']}: {a['service']} {a['date']} {a['time']} ({a['status']})" for a in hits)
 
 
-@beta_tool
 def cancel_appointment(appointment_id: str) -> str:
     """Cancel an appointment by its id, e.g. APT-0001."""
     rows = store.load(TABLE)

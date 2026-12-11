@@ -1,27 +1,28 @@
 # Day1
 AI Training
 
-## General-purpose agent (LangGraph + Claude SDK)
+## General-purpose agent (LangGraph + Claude Agent SDK)
 
 You type any request. A router works out what kind of request it is, and the matching
 specialist agent handles it with its own tools, then replies.
 
 ```
-START -> router -> booking <-> tools -> END    (appointments: services, availability, book, find, cancel)
-                -> florist <-> tools -> END    (flower shop: catalog, place / track / update orders)
-                -> general           -> END    (anything else)
+START -> router -> booking  -> END    (appointments: services, availability, book, find, cancel)
+                -> florist  -> END    (flower shop: catalog, place / track / update orders)
+                -> general  -> END    (anything else)
 ```
 
-- **Claude calls**: all made with the official `anthropic` Python SDK (`agent/claude.py`).
-  Tools are plain Python functions with the SDK's `@beta_tool` decorator, which builds
-  their schemas from the type hints and docstrings.
-- **Router**: one structured-output call (`client.beta.messages.parse`) that picks a
-  specialist from the conversation so far, so follow-ups ("make it 3pm instead") stay with
-  the same specialist.
-- **Specialists**: a Claude call with the domain's system prompt and tools. When Claude asks
-  for tools, the `tools` node runs them and sends the results back, until Claude answers.
-  Specialists come from the registry in `agent/domains.py`.
-- **Memory**: a LangGraph checkpointer keeps each conversation by `thread_id`.
+- **Claude**: reached through the [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk)
+  (`claude-agent-sdk`). It runs Claude Code under the hood, so it uses this computer's
+  Claude Code login: no API key or `.env` file.
+- **Router**: a one-shot Agent SDK query with structured output that picks a specialist from
+  the conversation so far, so follow-ups ("make it 3pm instead") stay with the same specialist.
+- **Specialists**: an Agent SDK query that can use only its domain's tools. Claude Code's
+  built-in tools (shell, files, web) are switched off, and local Claude Code settings are ignored.
+- **Tools**: plain Python functions in `agent/tools/`. `agent/sdk_tools.py` turns them into
+  Agent SDK tools, building each schema from the type hints and docstring.
+- **Memory**: each conversation keeps one Agent SDK session per specialist and resumes it;
+  a specialist joining mid-conversation is given the recent transcript.
 - **Data**: bookings and orders are saved as JSON in `data/`.
 
 ### Run it
@@ -29,10 +30,13 @@ START -> router -> booking <-> tools -> END    (appointments: services, availabi
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-ant auth login              # or: cp .env.example .env and put an API key in it
+claude auth login            # once per computer, if Claude Code isn't signed in yet
 .venv/bin/uvicorn server:app --port 8000     # web chat at http://localhost:8000
 .venv/bin/python main.py                     # or chat in the terminal
 ```
+
+If you don't have the `claude` command, the Agent SDK ships one:
+`.venv/lib/python3.*/site-packages/claude_agent_sdk/_bundled/claude auth login`.
 
 The web page shows which specialist answered and every tool the agent called.
 
@@ -49,7 +53,7 @@ You: Also send 2 red rose bouquets to 12 MG Road on Friday
 
 ### Add a new business
 
-1. Write its tools in `agent/tools/<name>.py` (plain functions with `@beta_tool`).
+1. Write its tools in `agent/tools/<name>.py` as plain functions with type hints and a docstring.
 2. Add a `Domain(...)` entry in `agent/domains.py` with a one-line description.
 
 The router picks it up from the description. You don't need to change the graph.
@@ -60,10 +64,9 @@ The router picks it up from the description. You don't need to change the graph.
 .venv/bin/python -m pytest -q
 ```
 
-The tests run the real graph and the real SDK client against a fake Claude API server, so they
-need no API key and check exactly what gets sent.
+The tests run the real graph and tool adapter with a scripted stand-in for the Agent SDK's
+`query`, so they need no Claude login, and they check that built-in tools stay switched off.
 
 ### Model
 
-Uses `claude-opus-5-5` by default (set `AGENT_MODEL` to change it), with server-side refusal
-fallbacks turned on (`agent/claude.py`).
+Uses Claude Code's default model. Set `AGENT_MODEL` (for example `opus` or `sonnet`) to choose one.
