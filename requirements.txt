@@ -1,0 +1,9 @@
+langchain
+langgraph
+langgraph-checkpoint-sqlite
+langchain-groq
+aiosqlite
+fastapi
+uvicorn[standard]
+python-dotenv
+pydantic
