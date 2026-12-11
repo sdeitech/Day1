@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- OllamaSharp ships a source generator for a newer compiler. This app doesn't use
+         its generated tools, so the "analyzer needs a newer compiler" warning is noise. -->
+    <NoWarn>$(NoWarn);CS9057</NoWarn>
+    <UserSecretsId>0a599ccb-ce64-4acc-ab06-b3a62e9d608d</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CcdaChatbot.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Anthropic" Version="13.20.0" />
+    <PackageReference Include="Google.GenAI" Version="2.5.0" />
+    <PackageReference Include="Microsoft.Extensions.AI" Version="11.1.0" />
+    <PackageReference Include="OllamaSharp" Version="5.5.2" />
+  </ItemGroup>
+
+</Project>

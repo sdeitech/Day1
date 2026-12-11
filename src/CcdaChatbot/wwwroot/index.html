@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>C-CDA Assistant</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span class="logo" aria-hidden="true">✚</span>
+            <h1>C-CDA Assistant</h1>
+        </div>
+        <span id="provider" class="provider" title="The AI model answering questions">…</span>
+    </header>
+
+    <main class="layout">
+        <aside class="sidebar">
+            <section class="card">
+                <h2>1. Upload a C-CDA</h2>
+                <label id="dropzone" class="dropzone" for="file">
+                    <input id="file" type="file" accept=".xml,text/xml,application/xml" />
+                    <span class="dz-title">Drop a C-CDA XML file here</span>
+                    <span class="dz-sub">or click to choose one (up to 5 MB)</span>
+                </label>
+                <p id="upload-status" class="status" role="status"></p>
+            </section>
+
+            <section id="patient-card" class="card" hidden>
+                <h2>Patient</h2>
+                <p id="patient-name" class="patient-name"></p>
+                <dl id="patient-facts" class="facts"></dl>
+                <h3>Sections in this document</h3>
+                <ul id="sections" class="sections"></ul>
+                <button id="new-chat" type="button" class="link-button">Upload a different C-CDA</button>
+            </section>
+
+            <p class="privacy">The document is kept in memory only and dropped after an hour without use. Use test documents, not real patient records, unless your AI provider is covered for health data.</p>
+        </aside>
+
+        <section class="chat card">
+            <div id="messages" class="messages" aria-live="polite">
+                <div class="empty">
+                    <p class="empty-title">2. Ask about the record</p>
+                    <p>Once a C-CDA is uploaded, ask anything about it. The assistant decides which parts of the document to read for each question, and shows you what it looked up.</p>
+                </div>
+            </div>
+            <div id="suggestions" class="suggestions" hidden></div>
+            <form id="ask" class="ask">
+                <textarea id="question" rows="1" placeholder="Upload a C-CDA first" disabled maxlength="2000"></textarea>
+                <button id="send" type="submit" disabled>Send</button>
+            </form>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
