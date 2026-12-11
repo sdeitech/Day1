@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareBloom Assistant</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --line: #e4e7ec; --text: #1d2433; --muted: #667085;
+    --brand: #0f766e; --brand-soft: #e6f4f2; --user: #0f766e; --danger: #b42318; --ok: #067647;
+    --warn-bg: #fff8eb; --warn-line: #f5d9a8; --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--text); background: var(--bg);
+         display: grid; grid-template-columns: 270px 1fr; }
+  button { font: inherit; cursor: pointer; }
+
+  /* sidebar */
+  aside { background: #0b1f1d; color: #d6e4e2; display: flex; flex-direction: column; min-height: 0; }
+  .brand { padding: 20px 18px 14px; display: flex; gap: 10px; align-items: center; }
+  .logo { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg,#14b8a6,#f472b6);
+          display: grid; place-items: center; color: #fff; font-weight: 700; }
+  .brand b { display: block; color: #fff; font-size: 16px; }
+  .brand small { color: #8fb3ae; font-size: 12px; }
+  .side-btn { margin: 4px 14px; padding: 10px 12px; border-radius: 10px; border: 1px solid #23403c;
+              background: transparent; color: #e7f2f0; text-align: left; }
+  .side-btn:hover { background: #12302c; }
+  .side-btn.primary { background: #14b8a6; border-color: #14b8a6; color: #04201d; font-weight: 600; }
+  .side-btn.primary:hover { background: #2dd4bf; }
+  .hist-label { padding: 16px 18px 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #7fa39e; }
+  #history { flex: 1; overflow-y: auto; padding: 0 8px 12px; }
+  .conv { display: block; width: 100%; text-align: left; padding: 9px 10px; border: 0; border-radius: 8px;
+          background: transparent; color: #c9dad7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .conv:hover { background: #12302c; }
+  .conv.active { background: #1b3f3a; color: #fff; }
+  .side-foot { padding: 12px 18px; font-size: 12px; color: #7fa39e; border-top: 1px solid #1b3330; }
+
+  /* main */
+  main { display: flex; flex-direction: column; min-height: 0; }
+  header { padding: 14px 28px; border-bottom: 1px solid var(--line); background: var(--panel);
+           display: flex; justify-content: space-between; align-items: center; }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  header span { color: var(--muted); font-size: 13px; }
+  #scroll { flex: 1; overflow-y: auto; }
+  #thread { max-width: 820px; margin: 0 auto; padding: 28px 24px 12px; }
+
+  .welcome { text-align: center; padding: 40px 10px 10px; }
+  .welcome h2 { margin: 0 0 6px; font-size: 26px; }
+  .welcome p { color: var(--muted); margin: 0 0 26px; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; text-align: left; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .card:hover { border-color: var(--brand); box-shadow: 0 2px 10px rgba(15,118,110,.08); }
+  .card b { display: block; margin-bottom: 2px; }
+  .card span { color: var(--muted); font-size: 14px; }
+
+  .msg { display: flex; gap: 12px; margin: 0 0 18px; }
+  .msg.user { justify-content: flex-end; }
+  .avatar { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center;
+            font-size: 13px; font-weight: 700; color: #fff; background: linear-gradient(135deg,#14b8a6,#f472b6); }
+  .bubble { max-width: 78%; padding: 11px 15px; border-radius: var(--radius); background: var(--panel);
+            border: 1px solid var(--line); white-space: pre-wrap; word-wrap: break-word; }
+  .msg.user .bubble { background: var(--user); color: #fff; border-color: var(--user); border-bottom-right-radius: 4px; }
+  .msg.bot .bubble { border-top-left-radius: 4px; }
+  .msg.error .bubble { background: #fef3f2; border-color: #fecdca; color: var(--danger); }
+
+  .approval { margin: 0 0 18px 42px; max-width: 78%; border: 1px solid var(--warn-line); background: var(--warn-bg);
+              border-radius: var(--radius); padding: 14px 16px; }
+  .approval .t { font-weight: 600; margin-bottom: 4px; }
+  .approval .s { white-space: pre-wrap; color: #4a3a17; margin-bottom: 12px; }
+  .approval .row { display: flex; gap: 8px; }
+  .approval button { padding: 7px 16px; border-radius: 9px; border: 1px solid var(--line); background: #fff; }
+  .approval button.yes { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .approval .done { font-weight: 600; font-size: 14px; }
+  .approval.approved { background: #ecfdf3; border-color: #abefc6; } .approval.approved .done { color: var(--ok); }
+  .approval.declined, .approval.expired { background: #f9fafb; border-color: var(--line); }
+  .approval.declined .done, .approval.expired .done { color: var(--muted); }
+
+  .typing { margin: 0 0 18px 42px; color: var(--muted); font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .dots { white-space: nowrap; flex: none; }
+  .dots span { display: inline-block; width: 6px; height: 6px; margin-right: 3px; border-radius: 50%;
+               background: var(--brand); animation: blink 1.2s infinite; }
+  .dots span:nth-child(2) { animation-delay: .2s; } .dots span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .2; } 40% { opacity: 1; } }
+
+  form { max-width: 820px; width: 100%; margin: 0 auto; padding: 8px 24px 22px; }
+  .composer { display: flex; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+              padding: 8px; box-shadow: 0 4px 18px rgba(16,24,40,.05); }
+  .composer:focus-within { border-color: var(--brand); }
+  textarea { flex: 1; border: 0; outline: 0; resize: none; font: inherit; padding: 8px 10px; max-height: 160px; background: transparent; }
+  #send { border: 0; border-radius: 11px; background: var(--brand); color: #fff; padding: 0 18px; font-weight: 600; }
+  #send:disabled { background: #98a2b3; cursor: default; }
+  .hint { text-align: center; color: var(--muted); font-size: 12px; margin-top: 8px; }
+
+  /* bookings drawer */
+  #drawer { position: fixed; inset: 0; background: rgba(16,24,40,.35); display: none; justify-content: flex-end; }
+  #drawer.open { display: flex; }
+  .sheet { width: min(460px, 100%); height: 100%; background: var(--bg); overflow-y: auto; padding: 22px; }
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .sheet-head h2 { margin: 0; font-size: 18px; }
+  .sheet-head button { border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 5px 12px; }
+  .sheet h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 20px 0 8px; }
+  .rec { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; font-size: 14px; }
+  .rec .top { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
+  .rec .sub { color: var(--muted); }
+  .pill { font-size: 12px; font-weight: 600; padding: 1px 9px; border-radius: 99px; background: var(--brand-soft); color: var(--brand); white-space: nowrap; }
+  .pill.cancelled { background: #f2f4f7; color: var(--muted); }
+  .empty { color: var(--muted); font-size: 14px; }
+
+  @media (max-width: 760px) { body { grid-template-columns: 1fr; } aside { display: none; } .cards { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><div class="logo">CB</div><div><b>CareBloom</b><small>Clinic visits &amp; flowers</small></div></div>
+  <button class="side-btn primary" id="newChat">+ New chat</button>
+  <button class="side-btn" id="openRecords">My bookings &amp; orders</button>
+  <div class="hist-label">Recent chats</div>
+  <div id="history"></div>
+  <div class="side-foot">Demo data. Payments use saved methods only; nothing is charged.</div>
+</aside>
+
+<main>
+  <header><h1 id="title">New chat</h1><span>AI assistant · asks before booking or paying</span></header>
+  <div id="scroll"><div id="thread"></div></div>
+  <form id="form">
+    <div class="composer">
+      <textarea id="input" rows="1" placeholder="Ask to book a doctor, send flowers, or check an order…"></textarea>
+      <button id="send" type="submit">Send</button>
+    </div>
+    <div class="hint">Enter to send · Shift+Enter for a new line</div>
+  </form>
+</main>
+
+<div id="drawer">
+  <div class="sheet">
+    <div class="sheet-head"><h2>My bookings &amp; orders</h2><button id="closeRecords">Close</button></div>
+    <div id="records"></div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const SAMPLES = [
+  ["Book a doctor", "I have a skin rash. Find me a dermatologist near me tomorrow morning."],
+  ["Send flowers", "Send birthday flowers to my mom in Bengaluru tomorrow evening, budget around ₹1500."],
+  ["My appointments", "Show my upcoming appointments."],
+  ["Track an order", "Where is my latest flower order?"],
+];
+let convId = null, timer = null, lastKey = "";
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function fmt(s) {  // safe: escape first, then allow **bold**
+  return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/^#{1,4} (.*)$/gm, "<b>$1</b>");
+}
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  return { ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) };
+}
+
+function welcome() {
+  return `<div class="welcome"><h2>Hi! How can I help today?</h2>
+    <p>I can find doctors and book visits, or pick flowers and arrange delivery.</p>
+    <div class="cards">${SAMPLES.map(([t, q]) =>
+      `<button class="card" data-q="${esc(q)}"><b>${esc(t)}</b><span>${esc(q)}</span></button>`).join("")}</div></div>`;
+}
+
+function render(view) {
+  $("title").textContent = view.title || "New chat";
+  const parts = view.items.map(it => {
+    if (it.role === "user") return `<div class="msg user"><div class="bubble">${esc(it.text)}</div></div>`;
+    if (it.role === "assistant") return `<div class="msg bot"><div class="avatar">CB</div><div class="bubble">${fmt(it.text)}</div></div>`;
+    if (it.role === "error") return `<div class="msg bot error"><div class="avatar">!</div><div class="bubble">${esc(it.text)}</div></div>`;
+    if (it.role === "approval") {
+      const done = { approved: "✓ Approved", declined: "Declined", expired: "No longer waiting for an answer" }[it.status];
+      return `<div class="approval ${it.status}"><div class="t">Please confirm: ${esc(it.action)}</div>
+        <div class="s">${esc(it.summary)}</div>
+        ${it.status === "pending"
+          ? `<div class="row"><button class="yes" data-approve="${it.id}">Approve</button><button data-decline="${it.id}">Decline</button></div>`
+          : `<div class="done">${done}</div>`}</div>`;
+    }
+    return "";
+  });
+  if (!view.items.length) parts.push(welcome());
+  const waitingApproval = view.items.some(i => i.role === "approval" && i.status === "pending");
+  if (view.busy && !waitingApproval)
+    parts.push(`<div class="typing"><span class="dots"><span></span><span></span><span></span></span>${esc(view.status || "Working on it…")}</div>`);
+  const key = JSON.stringify([view.items.map(i => i.id + (i.status || "")), view.busy, view.status]);
+  if (key === lastKey) return;
+  lastKey = key;
+  $("thread").innerHTML = parts.join("");
+  $("scroll").scrollTop = $("scroll").scrollHeight;
+  $("send").disabled = view.busy;
+}
+
+async function refresh() {
+  if (!convId) return;
+  const { ok, data } = await api(`/api/conversations/${convId}`);
+  if (!ok) return;
+  render(data);
+  clearTimeout(timer);
+  if (data.busy) timer = setTimeout(refresh, 700);
+  else loadHistory();
+}
+
+async function loadHistory() {
+  const { data } = await api("/api/conversations");
+  $("history").innerHTML = (data.conversations || []).map(c =>
+    `<button class="conv ${c.id === convId ? "active" : ""}" data-conv="${c.id}" title="${esc(c.title)}">${esc(c.title)}</button>`).join("")
+    || `<div style="padding:4px 10px;color:#7fa39e;font-size:13px">No chats yet</div>`;
+}
+
+async function open(id) {
+  convId = id; lastKey = "";
+  localStorage.setItem("conv", id);
+  await refresh(); loadHistory();
+}
+async function newChat() {
+  const { data } = await api("/api/conversations", {});
+  await open(data.id);
+  $("input").focus();
+}
+
+async function send(text) {
+  text = text.trim();
+  if (!text || !convId) return;
+  $("input").value = ""; autosize();
+  const { status } = await api("/api/chat", { conversation_id: convId, text });
+  if (status === 409) alert("Please wait for the current reply to finish.");
+  refresh();
+}
+
+function autosize() { const t = $("input"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 160) + "px"; }
+
+const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
+
+async function showRecords() {
+  $("drawer").classList.add("open");
+  $("records").innerHTML = `<div class="empty">Loading…</div>`;
+  const { data: d } = await api("/api/records");
+  const appts = (d.appointments || []).map(a => `<div class="rec">
+      <div class="top"><span>${esc(a.doctor?.name || a.doctor_name || a.doctor_id)}</span><span class="pill ${a.status === "cancelled" ? "cancelled" : ""}">${esc(a.status)}</span></div>
+      <div>${esc(a.display_time)} · ${money(a.consultation_fee_inr)}</div>
+      <div class="sub">${esc(a.clinic?.name || a.clinic_name || "")} · ${esc(a.appointment_id)}</div></div>`).join("");
+  const orders = (d.orders || []).map(o => `<div class="rec">
+      <div class="top"><span>${esc(o.lines.map(l => `${l.quantity}× ${l.name}`).join(", "))}</span><span class="pill">${esc(o.status.replace(/_/g, " "))}</span></div>
+      <div>For ${esc(o.recipient?.name)} · ${esc(o.delivery?.date)} (${esc(o.delivery?.window)}) · ${esc(o.delivery?.city)}</div>
+      <div class="sub">${money(o.total_inr)} · ${esc(o.payment_method)} · ${esc(o.order_id)}</div></div>`).join("");
+  const cart = d.cart?.lines?.length ? `<div class="rec">${d.cart.lines.map(l => `<div>${l.quantity}× ${esc(l.name)} (${esc(l.size)})</div>`).join("")}
+      <div class="sub">Subtotal ${money(d.cart.subtotal_inr)}</div></div>` : `<div class="empty">Cart is empty.</div>`;
+  const notes = (d.notifications || []).slice(0, 8).map(n => `<div class="rec">
+      <div class="top"><span>${esc(n.subject || n.channel.toUpperCase())}</span><span class="pill">${esc(n.status)}</span></div>
+      <div class="sub">${esc(n.message)}</div></div>`).join("");
+  $("records").innerHTML =
+    `<h3>Appointments</h3>${appts || `<div class="empty">No appointments yet.</div>`}
+     <h3>Flower orders</h3>${orders || `<div class="empty">No orders yet.</div>`}
+     <h3>Cart</h3>${cart}
+     <h3>Messages sent</h3>${notes || `<div class="empty">No messages yet.</div>`}`;
+}
+
+document.addEventListener("click", async (e) => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.q) send(t.dataset.q);
+  else if (t.dataset.conv) open(t.dataset.conv);
+  else if (t.dataset.approve || t.dataset.decline) {
+    t.parentElement.querySelectorAll("button").forEach(b => b.disabled = true);
+    await api("/api/approve", { conversation_id: convId, item_id: t.dataset.approve || t.dataset.decline, approved: !!t.dataset.approve });
+    refresh();
+  }
+});
+$("newChat").onclick = newChat;
+$("openRecords").onclick = showRecords;
+$("closeRecords").onclick = () => $("drawer").classList.remove("open");
+$("drawer").onclick = (e) => { if (e.target.id === "drawer") $("drawer").classList.remove("open"); };
+$("form").onsubmit = (e) => { e.preventDefault(); send($("input").value); };
+$("input").addEventListener("input", autosize);
+$("input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send($("input").value); } });
+
+(async () => {
+  const saved = localStorage.getItem("conv");
+  if (saved && (await api(`/api/conversations/${saved}`)).ok) open(saved); else newChat();
+})();
+</script>
+</body>
+</html>

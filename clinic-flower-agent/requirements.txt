@@ -1,0 +1,7 @@
+anthropic>=1.0
+jsonschema>=4.21
+python-dotenv>=1.0
+tzdata>=2024.1        # timezone data for zoneinfo on Windows
+mcp>=2.0              # MCP server (mcp_server.py) and Agent SDK dependency
+claude-agent-sdk>=0.2 # main_sdk.py / run_scenarios.py (Claude Code login, no API key)
+groq>=1.0             # main_groq.py (free API key)
