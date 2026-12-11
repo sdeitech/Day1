@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm test)",
+      "Bash(npm test:*)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run models)",
+      "Bash(npx tsc --noEmit)",
+      "Bash(node --import tsx --test:*)",
+      "Read(//home/satyamv/Downloads/Agent/**)"
+    ],
+    "ask": [
+      "Bash(npm run test:routing)",
+      "Bash(npm run dev)",
+      "Bash(npm run ask:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Bash(cat .env)"
+    ]
+  }
+}

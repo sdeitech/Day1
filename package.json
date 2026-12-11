@@ -1,0 +1,33 @@
+{
+  "name": "booking-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A basic LangGraph agent with an explicit intelligence layer that routes between clinic booking and flower booking.",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "start": "tsx src/index.ts",
+    "ask": "tsx src/ask.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "DATABASE_PATH=:memory: node --import tsx --test tests/*.test.ts",
+    "test:routing": "DATABASE_PATH=:memory: tsx tests/routing.eval.ts",
+    "models": "tsx src/models.ts",
+    "serve": "tsx src/server.ts"
+  },
+  "dependencies": {
+    "@langchain/anthropic": "^1.6.9",
+    "@langchain/core": "^1.5.4",
+    "@langchain/google-genai": "^2.3.9",
+    "@langchain/groq": "^1.3.3",
+    "@langchain/langgraph": "^1.7.8",
+    "@langchain/ollama": "^1.3.2",
+    "dotenv": "^18.0.10",
+    "duck-duck-scrape": "^2.2.7",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

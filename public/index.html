@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booking Concierge</title>
+<style>
+  :root {
+    --bg:#fbfaf9; --panel:#fff; --ink:#1c1b19; --muted:#6b6862; --line:#e5e2dd;
+    --accent:#2f6f4f; --accent-soft:#eaf3ee; --warn:#9a6b00; --warn-soft:#fdf5e3;
+    --danger:#a33a2a; --danger-soft:#fbeeeb; --user:#eef1f5;
+    --radius:12px; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg:#17181a; --panel:#1f2023; --ink:#e9e7e4; --muted:#9b978f; --line:#303236;
+      --accent:#6fb894; --accent-soft:#1d2a24; --warn:#d9ab54; --warn-soft:#2a2316;
+      --danger:#e0806f; --danger-soft:#2d1d1a; --user:#26282c;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#17181a; --panel:#1f2023; --ink:#e9e7e4; --muted:#9b978f; --line:#303236;
+    --accent:#6fb894; --accent-soft:#1d2a24; --warn:#d9ab54; --warn-soft:#2a2316;
+    --danger:#e0806f; --danger-soft:#2d1d1a; --user:#26282c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+  .wrap{max-width:860px;margin:0 auto;padding:0 16px 140px;}
+  header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);
+    padding:18px 0 14px;z-index:5;}
+  h1{margin:0;font-size:19px;letter-spacing:-.01em}
+  .caps{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .cap{font-size:11.5px;color:var(--muted);border:1px solid var(--line);
+    border-radius:999px;padding:2px 9px;background:var(--panel)}
+  .turn{margin:22px 0}
+  .bubble{padding:11px 14px;border-radius:var(--radius);white-space:pre-wrap;word-wrap:break-word}
+  .me{background:var(--user);margin-left:auto;max-width:78%;width:fit-content}
+  .bot{background:var(--panel);border:1px solid var(--line)}
+  .who{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);
+    margin-bottom:5px}
+  .me-wrap{display:flex;flex-direction:column;align-items:flex-end}
+
+  details.trace{margin:8px 0 10px;border:1px solid var(--line);border-radius:10px;
+    background:var(--panel);overflow:hidden}
+  details.trace>summary{cursor:pointer;padding:8px 12px;font-size:12.5px;color:var(--muted);
+    list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  details.trace>summary::-webkit-details-marker{display:none}
+  .pill{font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:999px;
+    background:var(--accent-soft);color:var(--accent);border:1px solid transparent}
+  .pill.warn{background:var(--warn-soft);color:var(--warn)}
+  .pill.danger{background:var(--danger-soft);color:var(--danger)}
+  .body{padding:4px 12px 12px;font-size:12.5px;border-top:1px solid var(--line)}
+  .row{display:flex;gap:9px;padding:4px 0;align-items:baseline}
+  .k{color:var(--muted);min-width:76px;flex-shrink:0;font-size:11.5px}
+  .v{font-family:var(--mono);font-size:11.5px;word-break:break-word;flex:1}
+  .step{font-family:var(--mono);font-size:11.5px;padding:3px 0;word-break:break-word}
+  .step .arrow{color:var(--accent);font-weight:600}
+  .step.blocked .arrow{color:var(--danger)}
+  .step .dim{color:var(--muted)}
+
+  .alert{border-radius:10px;padding:11px 13px;margin:10px 0;font-size:13.5px;
+    background:var(--danger-soft);border:1px solid var(--danger);color:var(--danger)}
+  .alert b{display:block;margin-bottom:3px}
+
+  .composer{position:fixed;left:0;right:0;bottom:0;background:var(--bg);
+    border-top:1px solid var(--line);padding:12px 16px 16px}
+  .composer .inner{max-width:860px;margin:0 auto;display:flex;gap:9px;align-items:flex-end}
+  textarea{flex:1;resize:none;font:inherit;padding:11px 13px;border-radius:10px;
+    border:1px solid var(--line);background:var(--panel);color:var(--ink);max-height:150px}
+  textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+  button{font:inherit;font-weight:600;padding:11px 18px;border-radius:10px;border:0;
+    background:var(--accent);color:#fff;cursor:pointer}
+  button:disabled{opacity:.45;cursor:default}
+  .hint{max-width:860px;margin:7px auto 0;font-size:11.5px;color:var(--muted)}
+  .examples{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .ex{font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--muted);
+    border-radius:999px;padding:4px 11px;cursor:pointer}
+  .ex:hover{color:var(--ink);border-color:var(--accent)}
+  .typing{color:var(--muted);font-size:13px;font-style:italic}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Booking concierge</h1>
+    <div class="caps" id="caps"></div>
+  </header>
+
+  <div id="log"></div>
+
+  <div class="examples" id="examples"></div>
+</div>
+
+<div class="composer">
+  <div class="inner">
+    <textarea id="input" rows="1" placeholder="Ask for an appointment or send flowers…"></textarea>
+    <button id="send">Send</button>
+  </div>
+  <div class="hint">Enter to send · Shift+Enter for a new line · the trace under each reply shows what the intelligence layer decided</div>
+</div>
+
+<script>
+const log = document.getElementById("log");
+const input = document.getElementById("input");
+const sendBtn = document.getElementById("send");
+const threadId = crypto.randomUUID();
+let busy = false;
+
+const EXAMPLES = [
+  "I've had a toothache for three days, anyone in Pune?",
+  "Send a birthday bouquet to my mum at 411045 tomorrow",
+  "Something is blooming on my skin",
+  "Book me a skin doctor and send flowers to 411001 for my sister",
+];
+
+fetch("/api/info").then(r => r.json()).then(info => {
+  const caps = document.getElementById("caps");
+  caps.innerHTML = "";
+  for (const s of info.specialties) caps.appendChild(chip(s));
+  for (const p of info.pincodes) caps.appendChild(chip(p));
+}).catch(() => {});
+
+function chip(text){ const d=document.createElement("span"); d.className="cap"; d.textContent=text; return d; }
+
+const ex = document.getElementById("examples");
+for (const e of EXAMPLES) {
+  const b = document.createElement("button");
+  b.className = "ex"; b.textContent = e;
+  b.onclick = () => { input.value = e; input.focus(); };
+  ex.appendChild(b);
+}
+
+input.addEventListener("input", () => {
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 150) + "px";
+});
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+});
+sendBtn.onclick = send;
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+function scroll(){ window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }); }
+
+async function send() {
+  const text = input.value.trim();
+  if (!text || busy) return;
+  busy = true; sendBtn.disabled = true;
+  input.value = ""; input.style.height = "auto";
+
+  const turn = el("div", "turn");
+  const mine = el("div", "me-wrap");
+  mine.appendChild(el("div", "who", "you"));
+  mine.appendChild(el("div", "bubble me", text));
+  turn.appendChild(mine);
+  log.appendChild(turn);
+
+  const botTurn = el("div", "turn");
+  log.appendChild(botTurn);
+  const thinking = el("div", "typing", "thinking…");
+  botTurn.appendChild(thinking);
+  scroll();
+
+  let trace = null, body = null;
+
+  function ensureTrace() {
+    if (trace) return;
+    trace = el("details", "trace"); trace.open = true;
+    trace.appendChild(el("summary"));
+    body = el("div", "body");
+    trace.appendChild(body);
+    botTurn.insertBefore(trace, thinking);
+  }
+  function row(k, v) {
+    const r = el("div", "row");
+    r.appendChild(el("div", "k", k));
+    r.appendChild(el("div", "v", v));
+    body.appendChild(r);
+  }
+
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text, threadId }),
+    });
+    if (!res.ok || !res.body) throw new Error("HTTP " + res.status);
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        const ev = JSON.parse(line);
+
+        // User-facing, always shown — this is help, not diagnostics.
+        if (ev.type === "safety") {
+          const a = el("div", "alert");
+          a.appendChild(el("b", null,
+            ev.flag === "self_harm" ? "Support is available right now" : "This may need urgent care"));
+          a.appendChild(el("span", null, ev.flag === "self_harm"
+            ? "Tele-MANAS 14416 is free and open 24×7, or call 112 in an emergency."
+            : "If this is severe or sudden, call 112 now rather than waiting for an appointment."));
+          botTurn.insertBefore(a, thinking);
+        }
+
+        // Developer trace — only sent when the server runs with UI_TRACE=on.
+        if (ev.type === "route") {
+          ensureTrace();
+          const sum = trace.querySelector("summary");
+          sum.innerHTML = "";
+          sum.appendChild(el("span", null, "intelligence"));
+          const p = el("span", "pill", ev.domain);
+          sum.appendChild(p);
+          sum.appendChild(el("span", "pill" + (ev.confidence < 0.6 ? " warn" : ""),
+            ev.confidence.toFixed(2)));
+          if (ev.downgraded) sum.appendChild(el("span", "pill warn", "→ " + ev.acting + " (below gate)"));
+          if (ev.reasoning) row("because", ev.reasoning);
+          if (ev.signals?.length) row("signals", ev.signals.map(s => '"' + s + '"').join(", "));
+          row("tools", ev.tools.length ? ev.tools.join(", ") : "(none — conversation only)");
+          scroll();
+        }
+
+        if (ev.type === "tool_call") {
+          ensureTrace();
+          const s = el("div", "step");
+          s.appendChild(el("span", "arrow", "→ "));
+          s.appendChild(el("span", null, ev.name + " "));
+          s.appendChild(el("span", "dim", JSON.stringify(ev.args)));
+          body.appendChild(s); scroll();
+        }
+
+        if (ev.type === "tool_result") {
+          ensureTrace();
+          const s = el("div", "step" + (ev.blocked ? " blocked" : ""));
+          s.appendChild(el("span", "arrow", ev.blocked ? "⨯ " : "← "));
+          if (ev.blocked) {
+            s.appendChild(el("span", null, "BLOCKED " + ev.blocked + " "));
+            s.appendChild(el("span", "dim", ev.text));
+          } else {
+            s.appendChild(el("span", "dim", ev.text.replace(/\s+/g, " ")));
+          }
+          body.appendChild(s); scroll();
+        }
+
+        if (ev.type === "reply") {
+          thinking.remove();
+          botTurn.appendChild(el("div", "who", "agent"));
+          botTurn.appendChild(el("div", "bubble bot", ev.text));
+          if (trace) trace.open = false;
+          scroll();
+        }
+
+        if (ev.type === "error") {
+          thinking.remove();
+          const a = el("div", "alert");
+          a.appendChild(el("b", null, "Something went wrong"));
+          a.appendChild(el("span", null, ev.message));
+          botTurn.appendChild(a); scroll();
+        }
+      }
+    }
+  } catch (err) {
+    thinking.remove();
+    const a = el("div", "alert");
+    a.appendChild(el("b", null, "Could not reach the agent"));
+    a.appendChild(el("span", null, String(err)));
+    botTurn.appendChild(a);
+  } finally {
+    busy = false; sendBtn.disabled = false; input.focus();
+  }
+}
+input.focus();
+</script>
+</body>
+</html>

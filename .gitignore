@@ -1,0 +1,42 @@
+# ── Secrets — never commit ───────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.json
+
+# ── Real booking data ────────────────────────────────────────────────────────
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# ── Dependencies & build output ──────────────────────────────────────────────
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# ── Logs & runtime junk ──────────────────────────────────────────────────────
+*.log
+npm-debug.log*
+yarn-error.log*
+.npm/
+coverage/
+.nyc_output/
+*.pid
+
+# ── Editor / OS ──────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+*.swo
+.vscode/*
+!.vscode/extensions.json
+
+# ── Claude Code: share settings + skills, keep personal overrides local ──────
+.claude/settings.local.json
