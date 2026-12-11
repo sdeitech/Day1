@@ -1,0 +1,11 @@
+[project]
+name = "agent"
+version = "0.1.0"
+description = "Starter AI agent built on the Claude Agent SDK"
+authors = [
+    { name = "Joginder17", email = "jogindersharma@smartdatainc.net" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "claude-agent-sdk>=0.2.191",
+]
