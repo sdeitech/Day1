@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medicine Image Agent</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #f4f7fb; margin: 0; color: #1f2937; }
+    .wrap { max-width: 760px; margin: 40px auto; padding: 0 16px; }
+    h1 { margin: 0 0 4px; }
+    .sub { color: #6b7280; margin: 0 0 24px; }
+    .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin-bottom: 16px; }
+    .drop { border: 2px dashed #93c5fd; border-radius: 12px; padding: 28px; text-align: center; cursor: pointer; }
+    .drop img { max-width: 100%; max-height: 260px; margin-top: 12px; border-radius: 8px; }
+    button { background: #2563eb; color: #fff; border: 0; border-radius: 8px; padding: 12px 20px; font-size: 16px; cursor: pointer; width: 100%; margin-top: 12px; }
+    button:disabled { background: #9ca3af; cursor: wait; }
+    .med h3 { margin: 0 0 8px; color: #1d4ed8; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+    .grid div span { display: block; font-size: 12px; color: #6b7280; }
+    .tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 99px; background: #dbeafe; margin-left: 6px; }
+    .warn { background: #fef3c7; border-radius: 8px; padding: 10px 14px; margin-top: 12px; }
+    .warn ul { margin: 4px 0 0; padding-left: 18px; }
+    .disclaimer { font-size: 13px; color: #991b1b; background: #fee2e2; padding: 10px 14px; border-radius: 8px; }
+    .error { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Medicine Image Agent</h1>
+    <p class="sub">Upload a photo of a medicine strip, bottle or prescription. Get the dose, timing and quantity.</p>
+
+    <div class="card">
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept="image/*" hidden />
+        <div id="dropText">Click to choose an image</div>
+        <img id="preview" hidden />
+      </label>
+      <button id="btn" disabled>Analyze</button>
+    </div>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById("file");
+    const preview = document.getElementById("preview");
+    const btn = document.getElementById("btn");
+    const result = document.getElementById("result");
+
+    fileInput.addEventListener("change", () => {
+      const f = fileInput.files[0];
+      if (!f) return;
+      preview.src = URL.createObjectURL(f);
+      preview.hidden = false;
+      document.getElementById("dropText").textContent = f.name;
+      btn.disabled = false;
+      result.innerHTML = "";
+    });
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    btn.addEventListener("click", async () => {
+      const f = fileInput.files[0];
+      if (!f) return;
+      btn.disabled = true;
+      btn.textContent = "Analyzing...";
+      result.innerHTML = "";
+
+      const form = new FormData();
+      form.append("file", f);
+      try {
+        const res = await fetch("/api/analyze", { method: "POST", body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Something went wrong");
+        render(data);
+      } catch (e) {
+        result.innerHTML = `<div class="card error">${esc(e.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Analyze";
+      }
+    });
+
+    function render(d) {
+      if (!d.is_medical_image) {
+        result.innerHTML = `<div class="card">This does not look like a medical image. ${esc(d.notes)}</div>`;
+        return;
+      }
+      const meds = d.medicines.map((m) => `
+        <div class="card med">
+          <h3>${esc(m.name)} ${esc(m.strength)}
+            <span class="tag">${m.source === "prescription" ? "From prescription" : "Standard dose"}</span>
+          </h3>
+          <p>${esc(m.used_for)}</p>
+          <div class="grid">
+            <div><span>Dose each time</span>${esc(m.dose_per_intake)}</div>
+            <div><span>How often</span>${esc(m.times_per_day)}</div>
+            <div><span>When</span>${esc(m.timing)}</div>
+            <div><span>For how long</span>${esc(m.duration)}</div>
+            <div><span>Total quantity</span>${esc(m.total_quantity)}</div>
+          </div>
+          ${m.warnings.length ? `<div class="warn"><b>Warnings</b><ul>${m.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul></div>` : ""}
+        </div>`).join("");
+
+      result.innerHTML = `
+        <div class="card"><b>Detected:</b> ${esc(d.image_type)}${d.notes ? `<br/><small>${esc(d.notes)}</small>` : ""}</div>
+        ${meds}
+        <div class="disclaimer">${esc(d.disclaimer)}</div>`;
+    }
+  </script>
+</body>
+</html>
