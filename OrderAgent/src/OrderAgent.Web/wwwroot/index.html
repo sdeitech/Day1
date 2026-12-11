@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Order Agent</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><path d='M9 12h14l-1.5 10h-11z' fill='white'/><path d='M12 12a4 4 0 0 1 8 0' stroke='white' stroke-width='2' fill='none'/></svg>" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 8h14l-1.4 11H6.4z" fill="currentColor"/><path d="M8.5 8a3.5 3.5 0 0 1 7 0" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>
+      </div>
+      <div>
+        <h1>Order Agent</h1>
+        <p class="subtitle">AI assistant for products &amp; orders</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="pill" id="model-pill">…</span>
+      <span class="status" id="ai-status"><span class="dot"></span><span class="label">Checking…</span></span>
+      <button class="btn btn-ghost" id="new-chat" type="button" title="Start a new conversation">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        New chat
+      </button>
+    </div>
+  </header>
+
+
+  <main class="layout">
+    <!-- ================= Chat ================= -->
+    <section class="chat" aria-label="Chat with the order agent">
+      <div class="messages" id="messages" aria-live="polite">
+        <div class="welcome" id="welcome">
+          <div class="welcome-icon">
+            <svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z" fill="currentColor"/><path d="M18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9z" fill="currentColor" opacity=".6"/></svg>
+          </div>
+          <h2>What can I do for you?</h2>
+          <p>Ask in English, Hindi or Hinglish. I'll look things up, and ask for your approval before placing or cancelling any order.</p>
+          <div class="suggestions">
+            <button class="suggestion" type="button" data-prompt="Saare products aur unka stock dikhao">
+              <span class="s-title">Check stock</span><span class="s-text">Saare products aur unka stock dikhao</span>
+            </button>
+            <button class="suggestion" type="button" data-prompt="CUST-1 ke liye 2 Mechanical Keyboard order karo, address 12 MG Road, Indore">
+              <span class="s-title">Place an order</span><span class="s-text">CUST-1 ke liye 2 Mechanical Keyboard order karo…</span>
+            </button>
+            <button class="suggestion" type="button" data-prompt="ORD-1000 ka status kya hai?">
+              <span class="s-title">Track an order</span><span class="s-text">ORD-1000 ka status kya hai?</span>
+            </button>
+            <button class="suggestion" type="button" data-prompt="ORD-1001 cancel kar do, customer ne mana kar diya">
+              <span class="s-title">Cancel an order</span><span class="s-text">ORD-1001 cancel kar do…</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <form class="composer" id="composer" autocomplete="off">
+        <textarea id="input" rows="1" placeholder="Message the order agent…  (Enter to send, Shift+Enter for a new line)" aria-label="Message" maxlength="4000"></textarea>
+        <button class="btn btn-primary send" id="send" type="submit" aria-label="Send">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="currentColor"/></svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- ================= Side panel ================= -->
+    <aside class="panel" aria-label="Orders and products">
+      <div class="tabs" role="tablist">
+        <button class="tab active" role="tab" aria-selected="true" data-tab="orders" type="button">Orders <span class="count" id="orders-count">0</span></button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="products" type="button">Products <span class="count" id="products-count">0</span></button>
+        <button class="icon-btn" id="refresh" type="button" title="Refresh" aria-label="Refresh">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div class="tab-body" id="tab-orders">
+        <input class="filter" id="orders-filter" type="search" placeholder="Filter by customer or order id" aria-label="Filter orders" />
+        <div class="list" id="orders-list"></div>
+      </div>
+      <div class="tab-body hidden" id="tab-products">
+        <input class="filter" id="products-filter" type="search" placeholder="Filter products" aria-label="Filter products" />
+        <div class="list" id="products-list"></div>
+      </div>
+    </aside>
+  </main>
+
+  <template id="tpl-approval">
+    <div class="approval">
+      <div class="approval-head">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3l9 16H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4M12 17v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="approval-title"></span>
+        <span class="approval-state">Needs your approval</span>
+      </div>
+      <p class="approval-summary"></p>
+      <div class="approval-actions">
+        <button class="btn btn-success approve" type="button">Approve</button>
+        <button class="btn btn-outline reject" type="button">Reject</button>
+      </div>
+    </div>
+  </template>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
