@@ -9,9 +9,13 @@ _DATA_DIR = Path(os.environ.get("AGENT_DATA_DIR", Path(__file__).resolve().paren
 _lock = threading.Lock()
 
 
-def _path(name: str) -> Path:
+def data_dir() -> Path:
     _DATA_DIR.mkdir(parents=True, exist_ok=True)
-    return _DATA_DIR / f"{name}.json"
+    return _DATA_DIR
+
+
+def _path(name: str) -> Path:
+    return data_dir() / f"{name}.json"
 
 
 def load(name: str) -> list[dict]:

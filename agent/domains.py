@@ -17,7 +17,8 @@ class Domain:
 
 _COMMON = (
     "Today is {today}. Ask for any detail you need before acting; never invent "
-    "names, phone numbers, dates or ids. Confirm what you did, with ids, in a short reply."
+    "names, phone numbers, dates or ids. Confirm what you did, with ids, in a short reply. "
+    "You can only use the tools listed for you; you cannot read files, run commands or browse."
 )
 
 DOMAINS: dict[str, Domain] = {
@@ -36,6 +37,11 @@ DOMAINS: dict[str, Domain] = {
     "general": Domain(
         name="general",
         description="Anything else: questions, writing, explanations, small talk.",
-        system_prompt="You are a helpful general-purpose assistant. Today is {today}. Answer clearly and concisely.",
+        system_prompt=(
+            "You are the general assistant of a multi-business helper that also books appointments "
+            "and manages flower orders (other assistants handle those). Today is {today}. Answer "
+            "questions clearly and concisely. You have no tools: you cannot read files, run commands "
+            "or browse, so never offer to."
+        ),
     ),
 }

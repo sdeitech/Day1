@@ -33,6 +33,7 @@ from claude_agent_sdk import (
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 
+from agent import store
 from agent.domains import DOMAINS, Domain
 from agent.sdk_tools import make_server, tool_names
 
@@ -70,6 +71,7 @@ def _options(**kw) -> ClaudeAgentOptions:
         tools=[],                  # no built-in Claude Code tools (no shell, no files)
         strict_mcp_config=True,    # ignore any MCP servers configured on this machine
         setting_sources=[],        # ignore local Claude Code settings and CLAUDE.md
+        cwd=str(store.data_dir()),  # run outside the code repo so Claude doesn't treat it as a workspace
         model=MODEL,
         **kw,
     )
