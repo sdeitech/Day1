@@ -1,0 +1,91 @@
+<header class="app-header">
+  <div class="container-fluid px-3 px-lg-4">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+            <path d="M12 3 4.5 7.2v9.6L12 21l7.5-4.2V7.2L12 3Z" stroke="currentColor" stroke-width="2"/>
+            <path d="m8.5 12 2.2 2.2 4.8-5" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </div>
+        <div>
+          <strong>AI UI/UX Review Agent</strong>
+          <span>Evidence-based website analysis</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="agent-status" [class.is-active]="isAnalyzing()">
+          <span class="status-dot"></span>
+          {{ isAnalyzing() ? 'Agent analyzing' : 'Agent ready' }}
+        </div>
+        @if (report()) {
+          <button class="btn btn-outline-primary download-button" type="button" (click)="downloadReport()">
+            Download JSON
+          </button>
+          <button class="btn btn-outline-primary download-button" type="button" (click)="downloadPdf()">
+            Download PDF
+          </button>
+        }
+        <button class="icon-button" type="button" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.09A1.7 1.7 0 0 0 9 19.35a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.63 15a1.7 1.7 0 0 0-1.56-1.03H3v-4h.09A1.7 1.7 0 0 0 4.65 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.63a1.7 1.7 0 0 0 1.03-1.56V3h4v.09A1.7 1.7 0 0 0 15 4.65a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.37 9a1.7 1.7 0 0 0 1.56 1.03H21v4h-.09A1.7 1.7 0 0 0 19.4 15Z" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="dashboard-main">
+  <div class="container-fluid px-3 px-lg-4">
+    <section class="hero-card">
+      <div class="hero-copy">
+        <span class="eyebrow">AI-powered UI/UX review</span>
+        <h1>See your website through an expert reviewer’s eyes.</h1>
+        <p>
+          The agent opens your website, inspects real page structure, checks
+          accessibility and responsive behavior, then produces prioritized recommendations.
+        </p>
+      </div>
+
+      <app-website-analyzer
+        [isAnalyzing]="isAnalyzing()"
+        (analyze)="analyze($event)"
+      />
+
+      @if (isAnalyzing()) {
+        <div class="analysis-progress">
+          <div class="progress-copy">
+            <span>{{ currentStatus() }}</span>
+            <strong>{{ progress() }}%</strong>
+          </div>
+          <div class="progress" role="progressbar" [attr.aria-valuenow]="progress()" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar" [style.width.%]="progress()"></div>
+          </div>
+        </div>
+      }
+
+      @if (error()) {
+        <div class="alert alert-danger mt-3 mb-0" role="alert">
+          <strong>Analysis could not complete.</strong>
+          <span>{{ error() }}</span>
+        </div>
+      }
+    </section>
+
+    <div class="row g-3 mt-1">
+      <div class="col-lg-4">
+        <app-agent-activity [events]="activityEvents()" />
+      </div>
+      <div class="col-lg-8">
+        <app-analysis-results [report]="report()" />
+      </div>
+    </div>
+
+    @if (report()) {
+      <app-recommendation-list [findings]="report()!.findings" />
+    }
+  </div>
+</main>

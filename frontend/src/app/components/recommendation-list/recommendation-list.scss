@@ -1,0 +1,131 @@
+.recommendations {
+  margin-top: 1.25rem;
+  padding: 1.35rem;
+  background: #fff;
+  border: 1px solid #e9e7f2;
+  border-radius: 1rem;
+  box-shadow: 0 10px 30px rgba(41, 33, 79, 0.06);
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.15rem;
+}
+
+.section-heading h2 {
+  margin: 0.15rem 0 0;
+  font-size: 1.18rem;
+  font-weight: 700;
+}
+
+.eyebrow {
+  color: #7565c8;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.finding-count {
+  padding: 0.35rem 0.65rem;
+  color: #6d5bd0;
+  background: #f2efff;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.recommendation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.recommendation-card {
+  padding: 1.15rem;
+  border: 1px solid #ebe9f1;
+  border-radius: 0.85rem;
+}
+
+.card-topline {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.severity-badge {
+  padding: 0.28rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.severity-critical {
+  color: #b42318;
+  background: #fee4e2;
+}
+
+.severity-medium {
+  color: #b54708;
+  background: #fef0c7;
+}
+
+.severity-minor {
+  color: #5145cd;
+  background: #e9e7ff;
+}
+
+.category {
+  color: #8a8896;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.recommendation-card h3 {
+  margin: 0.85rem 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.recommendation-card p {
+  margin: 0;
+  color: #706d7c;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.solution {
+  margin-top: 0.85rem;
+  padding: 0.8rem;
+  background: #faf9fd;
+  border-radius: 0.65rem;
+}
+
+.solution span {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: #6d5bd0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.empty-card {
+  grid-column: 1 / -1;
+  padding: 1.25rem;
+  color: #706d7c;
+  background: #faf9fd;
+  border-radius: 0.75rem;
+  text-align: center;
+}
+
+@media (max-width: 767.98px) {
+  .recommendation-grid {
+    grid-template-columns: 1fr;
+  }
+}

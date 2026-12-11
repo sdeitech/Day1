@@ -1,0 +1,98 @@
+<section class="panel-card h-100">
+  @if (report; as reportData) {
+    <div class="panel-heading">
+      <div>
+        <span class="eyebrow">Evidence-based review</span>
+        <h2>UI/UX analysis results</h2>
+      </div>
+      <span class="report-date">
+        {{ reportData.generatedAt | date: 'MMM d, y, h:mm a' }}
+      </span>
+    </div>
+
+    <div class="score-grid">
+      <div class="score-card" [class]="scoreClass()">
+        <span class="score-value">{{ reportData.overallScore }}</span>
+        <span class="score-label">Overall score</span>
+      </div>
+      <div class="summary-copy">
+        <h3>{{ reportData.website.title || 'Website review' }}</h3>
+        <p>{{ reportData.summary }}</p>
+        <a [href]="reportData.website.finalUrl" target="_blank" rel="noopener noreferrer">
+          {{ reportData.website.finalUrl }}
+        </a>
+      </div>
+    </div>
+
+    <div class="row g-3 mt-1">
+      <div class="col-sm-4">
+        <div class="metric-card critical">
+          <span>Critical</span>
+          <strong>{{ reportData.issueBreakdown.critical }}</strong>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="metric-card medium">
+          <span>Medium</span>
+          <strong>{{ reportData.issueBreakdown.medium }}</strong>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="metric-card minor">
+          <span>Minor</span>
+          <strong>{{ reportData.issueBreakdown.minor }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="report-grid mt-4">
+      <div class="report-block">
+        <h3>Accessibility observations</h3>
+        @for (item of reportData.accessibility.observations; track item) {
+          <p>{{ item }}</p>
+        } @empty {
+          <p>No accessibility observations were collected.</p>
+        }
+      </div>
+      <div class="report-block">
+        <h3>Responsive design observations</h3>
+        @for (item of reportData.responsive.observations; track item) {
+          <p>{{ item }}</p>
+        } @empty {
+          <p>No responsive observations were collected.</p>
+        }
+      </div>
+    </div>
+
+    <div class="final-report mt-4">
+      <div>
+        <span class="eyebrow">Final report</span>
+        <h3>{{ reportData.totalIssues }} issues found</h3>
+      </div>
+      <div class="report-counts">
+        <span>Critical {{ reportData.issueBreakdown.critical }}</span>
+        <span>Medium {{ reportData.issueBreakdown.medium }}</span>
+        <span>Minor {{ reportData.issueBreakdown.minor }}</span>
+      </div>
+    </div>
+
+    @if (reportData.website.screenshotUrl) {
+      <div class="screenshot-preview mt-4">
+        <img
+          [src]="reportData.website.screenshotUrl"
+          [alt]="'Captured screenshot of ' + reportData.website.title"
+        />
+      </div>
+    }
+  } @else {
+    <div class="empty-results">
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" aria-hidden="true">
+          <path d="M4 19V5m0 14h16M7 15l3-4 3 2 5-7" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </div>
+      <h2>Analysis results will appear here</h2>
+      <p>Enter a public website URL to begin the AI-powered review.</p>
+    </div>
+  }
+</section>

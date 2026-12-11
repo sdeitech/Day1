@@ -1,0 +1,44 @@
+.analyzer-form {
+  max-width: 860px;
+}
+
+.input-group-text {
+  color: #6d5bd0;
+  background: #f8f7ff;
+  border-color: #dedbea;
+}
+
+.form-control {
+  min-width: 0;
+  border-color: #dedbea;
+}
+
+.form-control:focus {
+  border-color: #6d5bd0;
+  box-shadow: 0 0 0 0.2rem rgba(109, 91, 208, 0.14);
+}
+
+.analyze-button {
+  min-width: 174px;
+  padding-inline: 1.25rem;
+}
+
+@media (max-width: 575.98px) {
+  .input-group {
+    display: grid;
+  }
+
+  .input-group-text {
+    display: none;
+  }
+
+  .form-control,
+  .analyze-button {
+    width: 100%;
+    border-radius: 0.5rem !important;
+  }
+
+  .analyze-button {
+    margin-top: 0.75rem;
+  }
+}

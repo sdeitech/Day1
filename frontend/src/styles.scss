@@ -1,0 +1,32 @@
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: #302c3d;
+  background: #f7f6fb;
+  font-family: Montserrat, sans-serif;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+.btn-primary {
+  --bs-btn-bg: #6d5bd0;
+  --bs-btn-border-color: #6d5bd0;
+  --bs-btn-hover-bg: #5947bc;
+  --bs-btn-hover-border-color: #5947bc;
+  --bs-btn-active-bg: #4f3cbd;
+  --bs-btn-active-border-color: #4f3cbd;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: #6d5bd0;
+  --bs-btn-border-color: #c8c1ed;
+  --bs-btn-hover-bg: #6d5bd0;
+  --bs-btn-hover-border-color: #6d5bd0;
+}

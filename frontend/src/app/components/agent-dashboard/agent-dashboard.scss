@@ -1,0 +1,179 @@
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid #eceaf2;
+}
+
+.header-inner {
+  display: flex;
+  min-height: 74px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.brand-mark {
+  display: grid;
+  width: 2.55rem;
+  height: 2.55rem;
+  place-content: center;
+  color: #fff;
+  background: #6d5bd0;
+  border-radius: 0.75rem;
+  box-shadow: 0 7px 18px rgba(109, 91, 208, 0.25);
+}
+
+.brand strong,
+.brand span {
+  display: block;
+}
+
+.brand strong {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.brand span {
+  margin-top: 0.1rem;
+  color: #85818f;
+  font-size: 0.72rem;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.agent-status {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.75rem;
+  color: #595668;
+  background: #f7f6fa;
+  border: 1px solid #ebe9f1;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.status-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  background: #22c55e;
+  border-radius: 50%;
+}
+
+.agent-status.is-active .status-dot {
+  background: #6d5bd0;
+  box-shadow: 0 0 0 4px rgba(109, 91, 208, 0.12);
+}
+
+.icon-button {
+  display: grid;
+  width: 2.35rem;
+  height: 2.35rem;
+  place-content: center;
+  color: #6d5bd0;
+  background: #f7f6fa;
+  border: 1px solid #ebe9f1;
+  border-radius: 0.65rem;
+}
+
+.download-button {
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.dashboard-main {
+  padding: 1.35rem 0 2.5rem;
+}
+
+.hero-card {
+  padding: clamp(1.35rem, 3vw, 2.25rem);
+  background:
+    radial-gradient(circle at 92% 12%, rgba(109, 91, 208, 0.12), transparent 26%),
+    #fff;
+  border: 1px solid #e9e7f2;
+  border-radius: 1.15rem;
+  box-shadow: 0 12px 36px rgba(41, 33, 79, 0.07);
+}
+
+.hero-copy {
+  max-width: 790px;
+  margin-bottom: 1.35rem;
+}
+
+.eyebrow {
+  color: #7565c8;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hero-copy h1 {
+  max-width: 720px;
+  margin: 0.25rem 0 0.65rem;
+  color: #28243a;
+  font-size: clamp(1.8rem, 3.2vw, 2.85rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+.hero-copy p {
+  max-width: 730px;
+  margin: 0;
+  color: #706d7c;
+  line-height: 1.65;
+}
+
+.analysis-progress {
+  max-width: 860px;
+  margin-top: 1.15rem;
+}
+
+.progress-copy {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.45rem;
+  color: #706d7c;
+  font-size: 0.76rem;
+}
+
+.progress {
+  height: 0.42rem;
+  background: #eae7f4;
+  border-radius: 999px;
+}
+
+.progress-bar {
+  background: #6d5bd0;
+  border-radius: 999px;
+}
+
+@media (max-width: 767.98px) {
+  .header-inner {
+    min-height: 68px;
+  }
+
+  .brand span,
+  .agent-status,
+  .download-button {
+    display: none;
+  }
+
+  .dashboard-main {
+    padding-top: 1rem;
+  }
+}

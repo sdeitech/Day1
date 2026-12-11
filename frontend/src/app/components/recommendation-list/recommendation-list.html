@@ -1,0 +1,30 @@
+<section class="recommendations">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">Improvement recommendations</span>
+      <h2>Prioritized findings</h2>
+    </div>
+    <span class="finding-count">{{ findings.length }} findings</span>
+  </div>
+
+  <div class="recommendation-grid">
+    @for (finding of findings; track finding.id) {
+      <article class="recommendation-card">
+        <div class="card-topline">
+          <span class="severity-badge" [class]="severityClass(finding.severity)">
+            {{ finding.severity }}
+          </span>
+          <span class="category">{{ finding.category }}</span>
+        </div>
+        <h3>{{ finding.title }}</h3>
+        <p>{{ finding.description }}</p>
+        <div class="solution">
+          <span>Suggested solution</span>
+          <p>{{ finding.suggestedSolution }}</p>
+        </div>
+      </article>
+    } @empty {
+      <div class="empty-card">No findings were returned by the agent.</div>
+    }
+  </div>
+</section>

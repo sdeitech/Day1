@@ -1,0 +1,40 @@
+<section class="panel-card h-100">
+  <div class="panel-heading">
+    <div>
+      <span class="eyebrow">Live execution</span>
+      <h2>Agent activity</h2>
+    </div>
+    <span class="live-dot" aria-label="Live activity"></span>
+  </div>
+
+  <div class="activity-list">
+    @for (step of steps; track step.phase) {
+      <div
+        class="activity-step"
+        [class.is-running]="statusFor(step.phase) === 'running'"
+        [class.is-complete]="statusFor(step.phase) === 'completed'"
+        [class.is-error]="statusFor(step.phase) === 'error'"
+      >
+        <div class="step-marker">
+          @if (statusFor(step.phase) === 'completed') {
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+              <path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2.5"/>
+            </svg>
+          } @else if (statusFor(step.phase) === 'running') {
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+          } @else if (statusFor(step.phase) === 'error') {
+            !
+          } @else {
+            <span class="pending-dot"></span>
+          }
+        </div>
+        <div class="step-copy">
+          <span class="step-label">{{ step.label }}</span>
+          @if (detailFor(step.phase)) {
+            <span class="step-detail">{{ detailFor(step.phase) }}</span>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</section>

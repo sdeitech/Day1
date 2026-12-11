@@ -1,0 +1,110 @@
+.panel-card {
+  padding: 1.35rem;
+  background: #fff;
+  border: 1px solid #e9e7f2;
+  border-radius: 1rem;
+  box-shadow: 0 10px 30px rgba(41, 33, 79, 0.06);
+}
+
+.panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 1.35rem;
+}
+
+.panel-heading h2 {
+  margin: 0.15rem 0 0;
+  font-size: 1.18rem;
+  font-weight: 700;
+}
+
+.eyebrow {
+  color: #7565c8;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.live-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-top: 0.35rem;
+  background: #22c55e;
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.12);
+}
+
+.activity-list {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.activity-step {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 0.65rem;
+  align-items: start;
+  color: #8a8896;
+}
+
+.step-marker {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  background: #f3f2f7;
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.activity-step.is-running {
+  color: #4f3cbd;
+}
+
+.activity-step.is-running .step-marker {
+  background: #f0edff;
+}
+
+.activity-step.is-complete {
+  color: #2f2b3e;
+}
+
+.activity-step.is-complete .step-marker {
+  color: #fff;
+  background: #6d5bd0;
+}
+
+.activity-step.is-error {
+  color: #c53030;
+}
+
+.activity-step.is-error .step-marker {
+  color: #fff;
+  background: #dc3545;
+}
+
+.step-copy {
+  display: grid;
+  padding-top: 0.15rem;
+}
+
+.step-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.step-detail {
+  margin-top: 0.15rem;
+  color: #8a8896;
+  font-size: 0.76rem;
+  overflow-wrap: anywhere;
+}
+
+.pending-dot {
+  width: 0.35rem;
+  height: 0.35rem;
+  background: #bbb8c4;
+  border-radius: 50%;
+}
