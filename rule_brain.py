@@ -29,11 +29,28 @@ SPECIALTY_WORDS = {
     "General Physician": ["fever", "cough", "cold", "headache", "checkup", "check-up", "general",
                           "physician", "flu", "sick", "body pain", "stomach", "allergy"],
 }
-UNWELL_WORDS = ["terrible", "awful", "unwell", "not well", "not feeling well", "feel bad", "feeling bad",
+UNWELL_WORDS = ["terrible", "awful", "unwell", "not well", "not feeling well",
                 "feel sick", "feeling sick", "ill", "dizzy", "nausea", "nauseous", "vomit", "vomiting",
                 "weak", "weakness", "tired", "fatigue", "body ache", "pain", "hurts", "hurting", "sore"]
 SPECIALTY_WORDS["General Physician"] += UNWELL_WORDS
 CLINIC_WORDS += [w for ws in SPECIALTY_WORDS.values() for w in ws]
+# Feelings, not symptoms: ask what would help (flowers or a doctor) instead of assuming.
+MOOD_WORDS = ["sad", "unhappy", "feeling low", "feel low", "feeling down", "feel down", "depressed", "lonely",
+              "stressed", "stress", "anxious", "anxiety", "upset", "heartbroken", "broken heart", "bored",
+              "crying", "blue", "gloomy", "miserable", "hopeless", "not happy", "feel bad", "feeling bad",
+              "bad day", "rough day", "low mood", "need cheering", "cheer me up", "cheer up"]
+MOOD_REPLY = ("I'm sorry you're feeling this way. Would some flowers help? I can send a cheerful bouquet, "
+              "to you or to someone you love, with a happy note on the card. Or, if it's been weighing on you "
+              "for a while, I can book a visit with our General Physician to talk it through. "
+              "Which would you like: flowers or a doctor?")
+MOOD_FLOWER_TIP = "Sunflowers and yellow tulips are lovely mood-lifters. "
+CHEER_CARD = "Sending you a little sunshine. Brighter days are coming, and you are loved!"
+# Self-harm: never book, point to help right away (deterministic, checked before the LLM).
+CRISIS_WORDS = ["suicide", "suicidal", "kill myself", "end my life", "want to die", "self harm", "self-harm",
+                "hurt myself", "no reason to live"]
+CRISIS_REPLY = ("I'm really sorry you're feeling this way, and I'm glad you told me. Please talk to someone "
+                "right now: Tele-MANAS (free, 24x7, India) on 14416, or call 112 if you're in danger. "
+                "You don't have to go through this alone.")
 EMERGENCY_WORDS = ["chest pain", "can't breathe", "cant breathe", "cannot breathe", "difficulty breathing",
                    "not breathing", "unconscious", "fainted", "heavy bleeding", "bleeding a lot", "stroke",
                    "heart attack", "seizure", "overdose", "poisoned", "suicide", "kill myself", "end my life"]
@@ -317,6 +334,8 @@ class RuleBrain:
         self.options: list = []     # choices we just listed (times / delivery windows)
         self.last_question = None
         self._turn_start = "{}"
+        self.mood = False           # user is feeling low: suggest cheerful flowers and a card message
+        self.card_suggestion = None
 
     # -- tool helper: every data lookup / action goes through tools.py
     def tool(self, name: str, **args):
@@ -341,6 +360,17 @@ class RuleBrain:
             self.last_understanding = {"source": "rules", "intent": "list bookings"}
             return self._list_bookings()
 
+        if _has_word(t, CRISIS_WORDS):
+            self.reset()
+            self.last_understanding = {"source": "rules", "intent": "crisis"}
+            return CRISIS_REPLY
+        if self.asked == "mood":
+            self._answer_mood(t)  # sets the business, then normal handling continues
+        if self.asked == "card" and self.card_suggestion and re.fullmatch(
+                r"(yes|yeah|yep|ok|okay|sure|use (it|that|this)|that'?s? (nice|good|lovely|perfect)|"
+                r"sounds good|love it|perfect|lovely|nice|please|yes please)[ .!]*", t):
+            self.s["card"] = self.card_suggestion
+            return self._next_step()
         if self.asked == "place" and self._places:  # "the second one", "Star dental", "demo"
             picked = self._pick_place(t)
             if picked:
@@ -376,6 +406,27 @@ class RuleBrain:
             lines.append(f"  - Order #{o['id']}: {items}{shop}, Rs {o['total']:.0f}, {when} {o['delivery_slot']}")
         tail = f"\n\nBack to your booking: {self.last_question}" if self.domain and self.last_question else ""
         return "Here's everything booked so far:\n" + "\n".join(lines) + tail
+
+    def _answer_mood(self, t: str) -> None:
+        """After 'flowers or a doctor?': pick the business; the rest of the message is handled normally."""
+        flowers = (_has_word(t, FLORIST_WORDS + ["bouquet", "cheer", "happy"])
+                   or pick_option(t, ["flowers", "doctor"]) == "flowers")
+        doctor = (_has_word(t, ["doctor", "dr", "physician", "clinic", "appointment", "talk", "consult"])
+                  or pick_option(t, ["flowers", "doctor"]) == "doctor")
+        if flowers == doctor:  # neither or both: let normal understanding decide
+            return
+        self.asked, self.options = None, []
+        if flowers:
+            self.domain, self.mood = "florist", True
+        else:
+            self.domain = "clinic"
+            gp = next(d for d in self.tool("list_doctors")[0]["doctors"] if d["specialty"] == "General Physician")
+            self.s.setdefault("doctor", gp)
+            self.s.setdefault("reason", "feeling low")
+
+    def _mood_question(self) -> str:
+        self.mood = True
+        return self._ask("mood", MOOD_REPLY, options=["flowers", "doctor"])
 
     def _pop_place_note(self) -> str:
         note, self.place_note = getattr(self, "place_note", ""), ""
@@ -443,6 +494,11 @@ class RuleBrain:
                 self.reset()
             newly_clinic = intent == "clinic" and self.domain is None
             self.domain = intent
+        if intent == "feeling_low":
+            if not self.domain:
+                return self._mood_question()
+            self.mood = True
+            return f"I'm sorry you're feeling low. Back to your booking: {self.last_question or ''}".strip()
         if not self.domain:
             return {"greeting": GREETING_REPLY, "small_talk": IDENTITY_REPLY,
                     "off_topic": OFF_TOPIC_REPLY + " Would you like to book an appointment or order flowers?",
@@ -495,10 +551,11 @@ class RuleBrain:
                 catalog = self.tool("list_flowers")[0]["flowers"]
                 items = s.setdefault("items", {})
                 for f in e["flowers"]:
-                    name = (f.get("name") or "").lower().rstrip("s").replace("lilie", "lily")
-                    rows = [r for r in catalog if r["name"].lower() == name]
-                    if f.get("color"):
-                        rows = [r for r in rows if r["color"].lower() == f["color"].lower()] or rows
+                    name = (f.get("name") or "").lower().replace("lilies", "lily")  # "Yellow Sunflowers" too
+                    rows = [r for r in catalog if re.search(r"(?<![a-z])" + r["name"].lower() + r"(e?s)?(?![a-z])", name)]
+                    color = (f.get("color") or next((r["color"] for r in rows if r["color"].lower() in name), "")).lower()
+                    if color:
+                        rows = [r for r in rows if r["color"].lower() == color] or rows
                     if not rows:
                         continue
                     row = rows[0]
@@ -566,6 +623,10 @@ class RuleBrain:
                 self.reset()
             newly_clinic = new == "clinic" and self.domain is None
             self.domain = new
+        if _has_word(t, MOOD_WORDS):
+            self.mood = True
+            if not self.domain:
+                return self._mood_question()
         if not self.domain:
             if _has_word(t, ["hi", "hello", "hey", "help"]) and len(t.split()) <= 3:
                 return GREETING_REPLY
@@ -803,7 +864,8 @@ class RuleBrain:
         if not items:
             cat = self.tool("list_flowers")[0]["flowers"]
             lst = "\n".join(f"  - {f['color']} {f['name']} - Rs {f['price_per_stem']:.0f}/stem" for f in cat)
-            return self._ask("items", f"Lovely! Which flowers and how many?\n{lst}")
+            tip = MOOD_FLOWER_TIP if self.mood else ""
+            return self._ask("items", f"Lovely! {tip}Which flowers and how many?\n{lst}")
         missing = [it["flower"] for it in items.values() if not it["qty"]]
         if missing:
             f = missing[0]
@@ -825,6 +887,10 @@ class RuleBrain:
             need = " and ".join(x for x in ("name", "phone number") if x.split()[0] not in s)
             return self._ask("name_phone", f"And your {need}?")
         if "card" not in s:
+            if self.mood:
+                self.card_suggestion = CHEER_CARD
+                return self._ask("card", f"Would you like a message on the card? How about: \"{CHEER_CARD}\" "
+                                         "(say 'yes' to use it, type your own, or 'no')")
             return self._ask("card", "Would you like a message on the card? (type it, or say 'no')")
         total = sum(it["qty"] * it["flower"]["price_per_stem"] for it in items.values())
         lines = ", ".join(f"{it['qty']} {it['flower']['color']} {it['flower']['name']}" for it in items.values())

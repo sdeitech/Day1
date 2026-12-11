@@ -21,7 +21,7 @@ from datetime import date
 
 from db import BUSINESS_INFO, DELIVERY_SLOTS, DOCTORS, FLOWERS
 
-INTENTS = ["clinic", "florist", "question", "lookup", "greeting", "small_talk", "off_topic", "emergency", "unclear"]
+INTENTS = ["clinic", "florist", "feeling_low", "question", "lookup", "greeting", "small_talk", "off_topic", "emergency", "unclear"]
 SPECIALTIES = sorted({d[2] for d in DOCTORS})
 
 
@@ -91,8 +91,12 @@ You do not book anything: you describe what the message means. The one thing you
 "answer", for questions (see below).
 
 intent:
-- clinic: anything about health, symptoms, feeling unwell or low ("I feel terrible", "not well",
+- clinic: anything about physical health, symptoms, feeling unwell ("I feel terrible", "not well",
   "my head hurts"), doctors, appointments, check-ups, or answering a clinic question.
+- feeling_low: EMOTIONS, not illness: sad, down, lonely, stressed, anxious, upset, heartbroken, bored,
+  "bad day", "need cheering up". Do NOT treat these as clinic: the assistant will ask whether flowers or a
+  doctor would help. (If they also name a business, e.g. "I'm sad, send flowers to me", use that business.)
+  The user's answer "flowers" -> florist, "doctor" -> clinic.
 - florist: flowers, bouquets, gifts, occasions (birthday, anniversary, apology, sympathy), delivery,
   or answering a florist question.
 - question: asking for information about the clinic, the florist, the doctors or the flowers
