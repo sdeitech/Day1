@@ -1,0 +1,9 @@
+services:
+  assignment-writer:
+    build: .
+    ports:
+      - "8080:8080"
+    # The API key comes from this file; it is never copied into the image.
+    env_file:
+      - assignment_agent/.env
+    restart: unless-stopped

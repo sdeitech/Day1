@@ -1,14 +1,24 @@
 # Assignment Writer Agent
 
-A simple agent made with Google ADK and Gemini. You give it a topic and it writes an assignment with a title, introduction, explanation, key points, examples and conclusion. You can ask for a short or detailed version, in English or Hindi.
+A simple agent made with Google ADK and Gemini. It asks you a few quick questions (topic, class, length, language, extra points) and then writes an assignment with a title, introduction, explanation, key points, examples and conclusion. Works in English and Hindi, and comes with its own chat UI.
 
-## Setup
+## Run with Docker
+
+```bash
+cp assignment_agent/.env.example assignment_agent/.env   # put your Gemini API key in it
+docker compose up --build
+```
+
+Open http://localhost:8080. Stop it with `docker compose down`.
+
+## Run without Docker
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp assignment_agent/.env.example assignment_agent/.env
+uvicorn server:app --port 8080    # custom UI at http://localhost:8080
+adk web                           # or ADK's own dev UI at http://localhost:8000
 ```
 
-Put your Gemini API key in `assignment_agent/.env`, then run `adk web` from this folder and open http://localhost:8000.
+The free Gemini key has a small daily limit. If you hit it, set `GEMINI_MODEL=gemini-3.5-flash-lite` in `.env`.
