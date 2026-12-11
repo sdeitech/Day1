@@ -1,0 +1,8 @@
+.env
+__pycache__/
+.venv/
+appointments.json
+node_modules/
+dist/
+.adk/
+*.bak
