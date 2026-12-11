@@ -1,0 +1,159 @@
+{
+  "template": {
+    "title": "Restaurant / Cafe table booking",
+    "category": "appointments",
+    "description": "Table reservations with party size and per-slot capacity."
+  },
+  "type": "appointments",
+  "key": "restaurant",
+  "name": "Spice Garden",
+  "business_kind": "restaurant",
+  "timezone": "Asia/Kolkata",
+  "address": "8 Example Lane, Your City",
+  "phone": "+91 00000 00000",
+  "labels": {
+    "resource": "seating area",
+    "resources": "seating areas",
+    "customer": "guest",
+    "booking": "reservation",
+    "bookings": "reservations"
+  },
+  "ask_party_size": true,
+  "max_party_size": 12,
+  "booking_window_days": 30,
+  "min_notice_minutes": 60,
+  "extra_instructions": "Tables are held for 15 minutes after the booking time. For groups above 12 or private events, give the phone number. Ask about special occasions (birthday, anniversary) and note them.",
+  "resources": [
+    {
+      "id": "indoor",
+      "name": "Indoor dining",
+      "description": "Air-conditioned hall",
+      "slot_minutes": 30,
+      "capacity": 8,
+      "schedule": {
+        "mon": [
+          [
+            "12:00",
+            "15:30"
+          ],
+          [
+            "19:00",
+            "23:00"
+          ]
+        ],
+        "tue": [
+          [
+            "12:00",
+            "15:30"
+          ],
+          [
+            "19:00",
+            "23:00"
+          ]
+        ],
+        "wed": [
+          [
+            "12:00",
+            "15:30"
+          ],
+          [
+            "19:00",
+            "23:00"
+          ]
+        ],
+        "thu": [
+          [
+            "12:00",
+            "15:30"
+          ],
+          [
+            "19:00",
+            "23:00"
+          ]
+        ],
+        "fri": [
+          [
+            "12:00",
+            "15:30"
+          ],
+          [
+            "19:00",
+            "23:00"
+          ]
+        ],
+        "sat": [
+          [
+            "12:00",
+            "15:30"
+          ],
+          [
+            "19:00",
+            "23:00"
+          ]
+        ],
+        "sun": [
+          [
+            "12:00",
+            "15:30"
+          ],
+          [
+            "19:00",
+            "23:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rooftop",
+      "name": "Rooftop",
+      "description": "Open-air, evenings only",
+      "slot_minutes": 30,
+      "capacity": 4,
+      "schedule": {
+        "mon": [
+          [
+            "19:00",
+            "23:00"
+          ]
+        ],
+        "tue": [
+          [
+            "19:00",
+            "23:00"
+          ]
+        ],
+        "wed": [
+          [
+            "19:00",
+            "23:00"
+          ]
+        ],
+        "thu": [
+          [
+            "19:00",
+            "23:00"
+          ]
+        ],
+        "fri": [
+          [
+            "19:00",
+            "23:00"
+          ]
+        ],
+        "sat": [
+          [
+            "19:00",
+            "23:00"
+          ]
+        ],
+        "sun": [
+          [
+            "19:00",
+            "23:00"
+          ]
+        ]
+      }
+    }
+  ],
+  "holidays": []
+}

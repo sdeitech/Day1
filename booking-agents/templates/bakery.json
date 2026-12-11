@@ -1,0 +1,83 @@
+{
+  "template": {
+    "title": "Bakery / Cake shop",
+    "category": "orders",
+    "description": "Cake and bakery orders with flavours, weights, message on cake and lead time."
+  },
+  "type": "orders",
+  "key": "bakery",
+  "name": "Sweet Crumbs Bakery",
+  "business_kind": "bakery and cake shop",
+  "timezone": "Asia/Kolkata",
+  "address": "21 Example Road, Your City",
+  "phone": "+91 00000 00000",
+  "currency": "INR",
+  "min_lead_hours": 6,
+  "order_window_days": 30,
+  "fulfilment": [
+    "delivery",
+    "pickup"
+  ],
+  "payment_methods": [
+    "upi_on_delivery",
+    "cash_on_delivery",
+    "pay_at_shop"
+  ],
+  "time_slots": [
+    "10:00-13:00",
+    "13:00-16:00",
+    "16:00-19:00",
+    "19:00-21:00"
+  ],
+  "delivery_areas": [
+    {
+      "area": "Within 3 km",
+      "fee": 50
+    },
+    {
+      "area": "3 to 8 km",
+      "fee": 120
+    }
+  ],
+  "ask_message": true,
+  "message_label": "Message on the cake",
+  "extra_instructions": "Ask if they want eggless. Note eggless and any allergy in the order notes.",
+  "products": [
+    {
+      "id": "choco-truffle-1kg",
+      "name": "Chocolate Truffle Cake 1 kg",
+      "price": 1100,
+      "description": "Rich dark chocolate, eggless available"
+    },
+    {
+      "id": "black-forest-1kg",
+      "name": "Black Forest Cake 1 kg",
+      "price": 950,
+      "description": "Cherries and cream"
+    },
+    {
+      "id": "red-velvet-1kg",
+      "name": "Red Velvet Cake 1 kg",
+      "price": 1300,
+      "description": "Cream cheese frosting"
+    },
+    {
+      "id": "cupcakes-6",
+      "name": "Assorted Cupcakes (6)",
+      "price": 450,
+      "description": "Mixed flavours"
+    }
+  ],
+  "add_ons": [
+    {
+      "id": "candles",
+      "name": "Candles and knife",
+      "price": 50
+    },
+    {
+      "id": "topper",
+      "name": "Happy Birthday topper",
+      "price": 150
+    }
+  ]
+}

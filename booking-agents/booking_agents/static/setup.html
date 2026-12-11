@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up your booking agent</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #eef1f4; color: #1d2329; }
+  header { background: #1d2329; color: #fff; padding: 14px 20px; display: flex; align-items: center; gap: 12px; }
+  header h1 { font-size: 18px; margin: 0; flex: 1; }
+  header a { color: #cfe3ff; text-decoration: none; font-size: 14px; }
+  main { max-width: 980px; margin: 20px auto; padding: 0 16px; }
+  .card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 20px; margin-bottom: 16px; }
+  h2 { margin: 0 0 4px; font-size: 20px; } .sub { color: #5b6670; margin: 0 0 16px; }
+  .steps { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .steps span { padding: 4px 12px; border-radius: 14px; background: #dde3e8; font-size: 13px; color: #4a555f; }
+  .steps span.on { background: #1565c0; color: #fff; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  .tpl { border: 2px solid #e2e5e8; border-radius: 10px; padding: 14px; cursor: pointer; background: #fafbfc; text-align: left; font: inherit; }
+  .tpl:hover, .tpl.on { border-color: #1565c0; background: #f2f7fd; }
+  .tpl b { display: block; margin-bottom: 4px; } .tpl small { color: #5b6670; }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 8px; background: #e8eef5; color: #31597f; margin-top: 8px; }
+  label { display: block; font-weight: 600; margin: 12px 0 4px; font-size: 14px; }
+  input, textarea { width: 100%; padding: 10px; border: 1px solid #cfd5db; border-radius: 8px; font: inherit; }
+  textarea { min-height: 130px; } textarea.code { font: 12.5px/1.4 ui-monospace, Menlo, Consolas, monospace; min-height: 320px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; } @media (max-width: 700px) { .row3 { grid-template-columns: 1fr; } }
+  button.btn { border: 0; border-radius: 8px; padding: 10px 16px; font: inherit; cursor: pointer; background: #e2e7ec; }
+  button.primary { background: #1565c0; color: #fff; } button.danger { background: #fdecea; color: #b00020; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .msg { padding: 10px 12px; border-radius: 8px; margin-top: 12px; display: none; white-space: pre-wrap; }
+  .msg.err { display: block; background: #fdecea; color: #8a1c14; } .msg.ok { display: block; background: #e8f5e9; color: #1b5e20; }
+  .summary ul { margin: 6px 0 0 18px; padding: 0; } .summary li { margin: 2px 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } @media (max-width: 800px) { .two { grid-template-columns: 1fr; } }
+  pre { background: #f5f6f7; padding: 10px; border-radius: 8px; overflow-x: auto; font-size: 12.5px; }
+  .biz { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee; gap: 8px; flex-wrap: wrap; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header><h1>Booking agent setup</h1><a href="/demo" id="demoLink" class="hidden">Open demo chat</a></header>
+<main>
+  <div class="card hidden" id="auth">
+    <h2>Owner login</h2><p class="sub">Enter the ADMIN_TOKEN from the server settings.</p>
+    <input id="token" type="password" placeholder="Admin token"><div class="row"><button class="btn primary" id="login">Continue</button></div>
+  </div>
+
+  <div class="steps" id="steps"><span data-s="1">1. Where will you use it?</span><span data-s="2">2. Your business</span><span data-s="3">3. Review</span><span data-s="4">4. Go live</span></div>
+
+  <!-- step 1 -->
+  <section id="s1" class="hidden">
+    <div class="card">
+      <h2>Where do you want to use this agent?</h2>
+      <p class="sub">Pick the closest kind of business. You can change everything in the next step.</p>
+      <div class="grid" id="tpls"></div>
+    </div>
+    <div class="card" id="existingCard"><h2>Your agents</h2><p class="sub">Agents that are already live.</p><div id="existing"></div></div>
+  </section>
+
+  <!-- step 2 -->
+  <section id="s2" class="hidden">
+    <div class="card">
+      <h2 id="s2title">Tell us about your business</h2>
+      <p class="sub">Write it the way you'd tell a new employee. The AI turns it into the agent's setup.</p>
+      <div class="row3">
+        <div><label>Business name</label><input id="bname" placeholder="e.g. Glow Salon"></div>
+        <div><label>Phone</label><input id="bphone" placeholder="+91 ..."></div>
+        <div><label>Address</label><input id="baddr" placeholder="Street, city"></div>
+      </div>
+      <label>Describe what customers book or order, your timings, staff, prices and rules</label>
+      <textarea id="bdesc"></textarea>
+      <div class="row">
+        <button class="btn primary" id="build">Build my agent with AI</button>
+        <button class="btn" id="useSample">Skip: use the sample setup</button>
+        <button class="btn" id="back1">Back</button>
+      </div>
+      <div class="msg" id="m2"></div>
+    </div>
+  </section>
+
+  <!-- step 3 -->
+  <section id="s3" class="hidden">
+    <div class="card">
+      <h2>Review your agent</h2>
+      <p class="sub">Check the details. Ask the AI for changes in plain words, or edit the settings directly.</p>
+      <div class="two">
+        <div class="summary" id="summary"></div>
+        <div>
+          <label>Ask for a change</label>
+          <textarea id="change" style="min-height:80px" placeholder="e.g. Closed on Mondays. Add a 'Beard trim' service for Rs 150. Delivery to Sector 21 costs Rs 60."></textarea>
+          <div class="row"><button class="btn" id="applyChange">Apply change</button></div>
+        </div>
+      </div>
+      <label>Settings (advanced)</label>
+      <textarea class="code" id="json"></textarea>
+      <div class="row">
+        <button class="btn primary" id="save">Save and go live</button>
+        <button class="btn" id="check">Check settings</button>
+        <button class="btn" id="back2">Back</button>
+      </div>
+      <div class="msg" id="m3"></div>
+    </div>
+  </section>
+
+  <!-- step 4 -->
+  <section id="s4" class="hidden">
+    <div class="card">
+      <h2>Your agent is live</h2>
+      <p class="sub" id="liveName"></p>
+      <div class="row" id="tryRow"><a id="tryLink" href="#"><button class="btn primary">Chat with it now</button></a><button class="btn" id="another">Set up another business</button></div>
+      <label>Add it to any website (paste before &lt;/body&gt;)</label><pre id="snipWeb"></pre>
+      <label>API for WhatsApp providers, apps and other channels</label><pre id="snipApi"></pre>
+      <label>WhatsApp Cloud API webhook URL</label><pre id="snipWa"></pre>
+    </div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let state = { templates: [], businesses: [], demo: false }, tpl = null, cfg = null;
+const token = () => sessionStorage.getItem("adminToken") || "";
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { ...opts, headers: { "Content-Type": "application/json", ...(token() ? { Authorization: "Bearer " + token() } : {}) } });
+  if (r.status === 401 || r.status === 403) { show("auth"); throw new Error("Please log in."); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.detail || "Something went wrong.");
+  return d;
+}
+function step(n) {
+  ["s1", "s2", "s3", "s4"].forEach((s, i) => $(s).classList.toggle("hidden", i + 1 !== n));
+  document.querySelectorAll("#steps span").forEach(s => s.classList.toggle("on", +s.dataset.s === n));
+  window.scrollTo(0, 0);
+}
+function show(id) { $(id).classList.remove("hidden"); }
+function msg(id, text, ok) { const m = $(id); m.className = "msg " + (ok ? "ok" : "err"); m.textContent = text; }
+function clearMsg(id) { $(id).className = "msg"; }
+function busy(btn, on, label) { btn.disabled = on; if (label) { btn.dataset.l = btn.dataset.l || btn.textContent; btn.textContent = on ? label : btn.dataset.l; } }
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+const HINTS = {
+  clinic: "e.g. 2 doctors. Dr. Sharma, general physician, Mon-Sat 10am-1pm and 5-8pm, 15 min slots, fee Rs 500. Dr. Mehta, child specialist, Mon/Wed/Fri 11am-2pm, fee Rs 700. Closed Sundays.",
+  salon: "e.g. 3 stylists, open Tue-Sun 10am-8pm, closed Monday. Haircut Rs 300 (men) / Rs 600 (women), colour Rs 2500, facial Rs 1200. 30 minute slots.",
+  restaurant: "e.g. 60-seat restaurant, lunch 12-3:30, dinner 7-11, every day. Max 10 people per booking. Rooftop only in the evening.",
+  consultant: "e.g. Maths and science tuition, classes 6-12. Mon-Sat 4-8pm, 1 hour sessions, Rs 800 per session, online or at our centre.",
+  florist: "e.g. Bouquets: 12 roses Rs 799, mixed Rs 999... Delivery to 4 areas (fees), slots 9-12, 12-3, 3-6, 6-9. Cash or UPI on delivery. 3 hours notice.",
+  bakery: "e.g. Cakes 1 kg: chocolate Rs 1100, black forest Rs 950. Eggless available. 6 hours notice. Delivery within 3 km Rs 50.",
+  food: "e.g. North Indian menu with prices... Delivery within 5 km Rs 40, min order Rs 300. Lunch 12-3, dinner 7-11.",
+  other: "Describe what customers book or order, when you're open, who or what they book (staff, rooms, tables...), prices, delivery and any rules.",
+};
+
+function renderTemplates() {
+  const g = $("tpls"); g.innerHTML = "";
+  [...state.templates, { id: "other", title: "Something else", description: "Any other business: gym, car service, hotel rooms, events, rentals, grocery... Describe it and the AI sets it up.", category: "any" }]
+    .forEach(t => {
+      const b = document.createElement("button"); b.className = "tpl";
+      b.innerHTML = `<b>${esc(t.title)}</b><small>${esc(t.description)}</small><br><span class="tag">${t.category === "appointments" ? "Bookings by time slot" : t.category === "orders" ? "Orders from a menu or catalog" : "You describe it"}</span>`;
+      b.onclick = () => pick(t); g.appendChild(b);
+    });
+  const ex = $("existing"); ex.innerHTML = state.businesses.length ? "" : '<p class="sub">None yet.</p>';
+  state.businesses.forEach(b => {
+    const d = document.createElement("div"); d.className = "biz";
+    d.innerHTML = `<div><b>${esc(b.name)}</b> <small>(${esc(b.key)}, ${b.type})</small></div>`;
+    const acts = document.createElement("div"); acts.className = "row"; acts.style.marginTop = 0;
+    const edit = document.createElement("button"); edit.className = "btn"; edit.textContent = "Edit";
+    edit.onclick = async () => { cfg = await api("/setup/api/config/" + b.key); tpl = null; review(); };
+    acts.appendChild(edit);
+    if (state.demo) { const t = document.createElement("a"); t.href = "/demo?business=" + b.key; t.innerHTML = '<button class="btn">Chat</button>'; acts.appendChild(t); }
+    const del = document.createElement("button"); del.className = "btn danger"; del.textContent = "Remove";
+    del.onclick = async () => { if (confirm(`Remove the agent for ${b.name}? Its past bookings stay in the database.`)) { await api("/setup/api/config/" + b.key, { method: "DELETE" }); load(); } };
+    acts.appendChild(del); d.appendChild(acts); ex.appendChild(d);
+  });
+}
+
+function pick(t) {
+  tpl = t; clearMsg("m2");
+  $("s2title").textContent = t.id === "other" ? "Tell us about your business" : `Tell us about your ${t.title.toLowerCase()}`;
+  $("bdesc").placeholder = HINTS[t.id] || HINTS.other; $("bdesc").value = "";
+  $("useSample").classList.toggle("hidden", t.id === "other");
+  step(2);
+}
+
+function slug(s) { return (s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "my-business"; }
+
+$("build").onclick = async () => {
+  const name = $("bname").value.trim(), desc = $("bdesc").value.trim();
+  if (!desc && !name) return msg("m2", "Please write a few lines about your business first.");
+  const facts = [name && `Business name: ${name}`, $("bphone").value && `Phone: ${$("bphone").value}`, $("baddr").value && `Address: ${$("baddr").value}`,
+    tpl && tpl.id !== "other" && `Business type: ${tpl.title}`, desc].filter(Boolean).join("\n");
+  busy($("build"), true, "Building... (up to a minute)"); clearMsg("m2");
+  try { const d = await api("/setup/api/draft", { method: "POST", body: JSON.stringify({ description: facts, template_id: tpl && tpl.id !== "other" ? tpl.id : null }) }); cfg = d.config; review(); }
+  catch (e) { msg("m2", e.message); }
+  busy($("build"), false, "x");
+};
+$("useSample").onclick = () => {
+  cfg = JSON.parse(JSON.stringify(tpl.config));
+  if ($("bname").value.trim()) { cfg.name = $("bname").value.trim(); cfg.key = slug(cfg.name); }
+  if ($("bphone").value.trim()) cfg.phone = $("bphone").value.trim();
+  if ($("baddr").value.trim()) cfg.address = $("baddr").value.trim();
+  review();
+};
+
+function summary(c) {
+  const L = c.labels || {}; let h = `<h3 style="margin:0">${esc(c.name)}</h3><small>${esc(c.business_kind || "")} · ${esc(c.address || "")} · ${esc(c.phone || "")}</small>`;
+  if (c.type === "appointments") {
+    h += `<p><b>Customers book:</b> ${esc(L.bookings || "appointments")} with ${esc(L.resources || "staff")}</p><ul>`;
+    (c.resources || []).forEach(r => { const days = Object.entries(r.schedule || {}).map(([d, rs]) => `${d} ${rs.map(x => x.join("-")).join(", ")}`).join("; ");
+      h += `<li><b>${esc(r.name)}</b>${r.price ? " · ₹" + r.price : ""} · ${r.slot_minutes || 30} min slots${(r.capacity || 1) > 1 ? " · " + r.capacity + " per slot" : ""}<br><small>${esc(days)}</small></li>`; });
+    h += "</ul>";
+    if (c.services) h += `<p><b>Services:</b> ${c.services.map(s => esc(s.name) + (s.price ? " ₹" + s.price : "")).join(", ")}</p>`;
+    if (c.medical) h += `<p>🩺 Medical safety guardrails on</p>`;
+    if (c.ask_party_size) h += `<p>👥 Asks number of people (max ${c.max_party_size || 20})</p>`;
+  } else {
+    h += `<p><b>Customers order:</b> ${(c.fulfilment || []).join(" or ")}</p><ul>`;
+    (c.products || []).forEach(p => h += `<li>${esc(p.name)} · ₹${p.price}</li>`); h += "</ul>";
+    if ((c.add_ons || []).length) h += `<p><b>Add-ons:</b> ${c.add_ons.map(a => esc(a.name) + " ₹" + a.price).join(", ")}</p>`;
+    if ((c.delivery_areas || []).length) h += `<p><b>Delivery:</b> ${c.delivery_areas.map(a => esc(a.area) + " ₹" + (a.fee || 0)).join(", ")}</p>`;
+    h += `<p><b>Slots:</b> ${(c.time_slots || c.delivery_slots || []).join(", ")} · ${c.min_lead_hours ?? 2} h notice</p>`;
+  }
+  if (c.extra_instructions) h += `<p><b>Notes:</b> ${esc(c.extra_instructions)}</p>`;
+  return h;
+}
+function review() { $("json").value = JSON.stringify(cfg, null, 2); $("summary").innerHTML = summary(cfg); clearMsg("m3"); step(3); }
+function readJson() { try { cfg = JSON.parse($("json").value); $("summary").innerHTML = summary(cfg); return true; } catch (e) { msg("m3", "The settings text is not valid JSON: " + e.message); return false; } }
+$("json").oninput = () => { try { $("summary").innerHTML = summary(JSON.parse($("json").value)); } catch (e) {} };
+
+$("applyChange").onclick = async () => {
+  if (!readJson() || !$("change").value.trim()) return;
+  busy($("applyChange"), true, "Applying..."); clearMsg("m3");
+  try { const d = await api("/setup/api/draft", { method: "POST", body: JSON.stringify({ description: $("change").value.trim(), base: cfg }) }); cfg = d.config; $("change").value = ""; review(); msg("m3", "Change applied. Review and save.", true); }
+  catch (e) { msg("m3", e.message); }
+  busy($("applyChange"), false, "x");
+};
+$("check").onclick = async () => { if (!readJson()) return; try { await api("/setup/api/validate", { method: "POST", body: JSON.stringify(cfg) }); msg("m3", "Settings look good.", true); } catch (e) { msg("m3", e.message); } };
+$("save").onclick = async () => {
+  if (!readJson()) return;
+  const exists = state.businesses.some(b => b.key === cfg.key);
+  if (exists && !confirm(`An agent with key "${cfg.key}" exists. Replace its settings?`)) return;
+  busy($("save"), true, "Saving...");
+  try { await api("/setup/api/save", { method: "POST", body: JSON.stringify(cfg) }); live(cfg); load(false); }
+  catch (e) { msg("m3", e.message); }
+  busy($("save"), false, "x");
+};
+function live(c) {
+  const base = location.origin;
+  $("liveName").textContent = `${c.name} is ready at /${c.key}.`;
+  $("tryRow").firstElementChild.classList.toggle("hidden", !state.demo);
+  $("tryLink").href = "/demo?business=" + c.key;
+  $("snipWeb").textContent = `<script src="${base}/widget.js" data-business="${c.key}" data-title="Chat with ${c.name}"><\/script>`;
+  $("snipApi").textContent = `POST ${base}/v1/${c.key}/chat\n{"session_id": "whatsapp:<customer number>", "message": "<text>"}\n→ {"reply": "..."}`;
+  $("snipWa").textContent = `${base}/whatsapp/${c.key}/webhook`;
+  step(4);
+}
+$("another").onclick = () => { load(); };
+$("back1").onclick = () => step(1); $("back2").onclick = () => step(tpl ? 2 : 1);
+$("login").onclick = () => { sessionStorage.setItem("adminToken", $("token").value.trim()); $("auth").classList.add("hidden"); load(); };
+
+async function load(go = true) {
+  try { state = await api("/setup/api/state"); } catch (e) { return; }
+  $("demoLink").classList.toggle("hidden", !state.demo || !state.businesses.length);
+  renderTemplates(); if (go) step(1);
+}
+load();
+</script>
+</body>
+</html>

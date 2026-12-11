@@ -1,0 +1,107 @@
+{
+  "template": {
+    "title": "Florist / Gift shop",
+    "category": "orders",
+    "description": "Bouquet and gift orders with delivery areas, slots and card messages."
+  },
+  "type": "orders",
+  "key": "flowers",
+  "name": "Flourished",
+  "business_kind": "flower shop",
+  "timezone": "Asia/Kolkata",
+  "address": "34 Example Market, Your City",
+  "phone": "+91 00000 00000",
+  "currency": "INR",
+  "min_lead_hours": 3,
+  "order_window_days": 30,
+  "fulfilment": [
+    "delivery",
+    "pickup"
+  ],
+  "payment_methods": [
+    "cash_on_delivery",
+    "upi_on_delivery",
+    "pay_at_shop"
+  ],
+  "time_slots": [
+    "09:00-12:00",
+    "12:00-15:00",
+    "15:00-18:00",
+    "18:00-21:00"
+  ],
+  "delivery_areas": [
+    {
+      "area": "City Centre",
+      "fee": 0
+    },
+    {
+      "area": "North Zone",
+      "fee": 100
+    },
+    {
+      "area": "South Zone",
+      "fee": 100
+    },
+    {
+      "area": "Airport Road",
+      "fee": 200
+    }
+  ],
+  "ask_message": true,
+  "message_label": "Card message",
+  "products": [
+    {
+      "id": "red-roses-12",
+      "name": "12 Red Roses Bouquet",
+      "price": 799,
+      "description": "Classic hand-tied bouquet of 12 red roses."
+    },
+    {
+      "id": "red-roses-24",
+      "name": "24 Red Roses Bouquet",
+      "price": 1399,
+      "description": "Two dozen red roses with fillers."
+    },
+    {
+      "id": "mixed-seasonal",
+      "name": "Seasonal Mixed Bouquet",
+      "price": 999,
+      "description": "Florist's choice of fresh seasonal flowers."
+    },
+    {
+      "id": "lily-basket",
+      "name": "White Lily Basket",
+      "price": 1299,
+      "description": "Oriental lilies arranged in a cane basket."
+    },
+    {
+      "id": "orchid-vase",
+      "name": "Purple Orchids in Vase",
+      "price": 1599,
+      "description": "Orchid stems in a glass vase."
+    },
+    {
+      "id": "marigold-garland",
+      "name": "Marigold Garland (per metre)",
+      "price": 150,
+      "description": "Fresh genda garland for pooja and decoration."
+    }
+  ],
+  "add_ons": [
+    {
+      "id": "chocolates",
+      "name": "Box of Chocolates",
+      "price": 349
+    },
+    {
+      "id": "teddy",
+      "name": "Small Teddy Bear",
+      "price": 399
+    },
+    {
+      "id": "cake-half-kg",
+      "name": "Half kg Chocolate Cake",
+      "price": 599
+    }
+  ]
+}

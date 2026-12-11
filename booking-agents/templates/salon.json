@@ -1,0 +1,195 @@
+{
+  "template": {
+    "title": "Salon / Spa / Beauty",
+    "category": "appointments",
+    "description": "Stylist or therapist bookings with a service menu."
+  },
+  "type": "appointments",
+  "key": "salon",
+  "name": "Glow Salon & Spa",
+  "business_kind": "salon and spa",
+  "timezone": "Asia/Kolkata",
+  "address": "5 Example Street, Your City",
+  "phone": "+91 00000 00000",
+  "labels": {
+    "resource": "stylist",
+    "resources": "stylists",
+    "customer": "client",
+    "booking": "appointment",
+    "bookings": "appointments"
+  },
+  "booking_window_days": 21,
+  "min_notice_minutes": 60,
+  "services": [
+    {
+      "name": "Haircut (women)",
+      "price": 600,
+      "minutes": 45
+    },
+    {
+      "name": "Haircut (men)",
+      "price": 300,
+      "minutes": 30
+    },
+    {
+      "name": "Hair colour",
+      "price": 2500,
+      "minutes": 120
+    },
+    {
+      "name": "Facial",
+      "price": 1200,
+      "minutes": 60
+    },
+    {
+      "name": "Full body massage",
+      "price": 2000,
+      "minutes": 60
+    }
+  ],
+  "extra_instructions": "Ask which service they want and note it. Services longer than one slot are fine: book the start time, the stylist plans the rest. Late arrivals over 15 minutes may need to reschedule.",
+  "resources": [
+    {
+      "id": "priya",
+      "name": "Priya (senior stylist)",
+      "description": "Hair cuts, colour, styling",
+      "slot_minutes": 30,
+      "capacity": 1,
+      "schedule": {
+        "tue": [
+          [
+            "10:00",
+            "19:00"
+          ]
+        ],
+        "wed": [
+          [
+            "10:00",
+            "19:00"
+          ]
+        ],
+        "thu": [
+          [
+            "10:00",
+            "19:00"
+          ]
+        ],
+        "fri": [
+          [
+            "10:00",
+            "19:00"
+          ]
+        ],
+        "sat": [
+          [
+            "10:00",
+            "19:00"
+          ]
+        ],
+        "sun": [
+          [
+            "10:00",
+            "19:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "arjun",
+      "name": "Arjun (stylist)",
+      "description": "Men's grooming, haircuts",
+      "slot_minutes": 30,
+      "capacity": 1,
+      "schedule": {
+        "tue": [
+          [
+            "11:00",
+            "20:00"
+          ]
+        ],
+        "wed": [
+          [
+            "11:00",
+            "20:00"
+          ]
+        ],
+        "thu": [
+          [
+            "11:00",
+            "20:00"
+          ]
+        ],
+        "fri": [
+          [
+            "11:00",
+            "20:00"
+          ]
+        ],
+        "sat": [
+          [
+            "11:00",
+            "20:00"
+          ]
+        ],
+        "sun": [
+          [
+            "11:00",
+            "20:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "spa",
+      "name": "Spa therapist",
+      "description": "Facials and massages",
+      "slot_minutes": 60,
+      "capacity": 2,
+      "schedule": {
+        "mon": [
+          [
+            "10:00",
+            "19:00"
+          ]
+        ],
+        "tue": [
+          [
+            "10:00",
+            "19:00"
+          ]
+        ],
+        "wed": [
+          [
+            "10:00",
+            "19:00"
+          ]
+        ],
+        "thu": [
+          [
+            "10:00",
+            "19:00"
+          ]
+        ],
+        "fri": [
+          [
+            "10:00",
+            "19:00"
+          ]
+        ],
+        "sat": [
+          [
+            "10:00",
+            "19:00"
+          ]
+        ],
+        "sun": [
+          [
+            "10:00",
+            "19:00"
+          ]
+        ]
+      }
+    }
+  ],
+  "holidays": []
+}

@@ -1,0 +1,29 @@
+# Production-style setup: PostgreSQL + the agent API with 4 worker processes.
+# Usage: cp .env.example .env  (fill it in)  then  docker compose up -d --build
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: booking
+      POSTGRES_PASSWORD: booking
+      POSTGRES_DB: booking
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://booking:booking@db:5432/booking
+    command: uvicorn booking_agents.server:app --host 0.0.0.0 --port 8000 --workers 4
+    volumes:
+      - ./config:/app/config        # businesses saved by /setup survive restarts and are shared by all workers
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    restart: unless-stopped
+
+volumes:
+  pgdata:

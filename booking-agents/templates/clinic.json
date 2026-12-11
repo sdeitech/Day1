@@ -1,0 +1,132 @@
+{
+  "template": {
+    "title": "Clinic / Doctor",
+    "category": "appointments",
+    "description": "Doctor appointments with timings, fees, emergency and no-medical-advice guardrails."
+  },
+  "type": "appointments",
+  "key": "clinic",
+  "name": "City Care Clinic",
+  "business_kind": "medical clinic",
+  "timezone": "Asia/Kolkata",
+  "address": "12 Example Road, Your City",
+  "phone": "+91 00000 00000",
+  "labels": {
+    "resource": "doctor",
+    "resources": "doctors",
+    "customer": "patient",
+    "booking": "appointment",
+    "bookings": "appointments"
+  },
+  "medical": true,
+  "emergency_note": "For emergencies, call 108 or go to the nearest hospital emergency department.",
+  "booking_window_days": 14,
+  "min_notice_minutes": 30,
+  "extra_instructions": "If the patient is a child or someone else, take the patient's name and the contact person's number. Ask patients to arrive 10 minutes early.",
+  "resources": [
+    {
+      "id": "dr-sharma",
+      "name": "Dr. A. Sharma",
+      "description": "General Physician",
+      "price": 500,
+      "slot_minutes": 15,
+      "capacity": 1,
+      "schedule": {
+        "mon": [
+          [
+            "10:00",
+            "13:00"
+          ],
+          [
+            "17:00",
+            "20:00"
+          ]
+        ],
+        "tue": [
+          [
+            "10:00",
+            "13:00"
+          ],
+          [
+            "17:00",
+            "20:00"
+          ]
+        ],
+        "wed": [
+          [
+            "10:00",
+            "13:00"
+          ],
+          [
+            "17:00",
+            "20:00"
+          ]
+        ],
+        "thu": [
+          [
+            "10:00",
+            "13:00"
+          ],
+          [
+            "17:00",
+            "20:00"
+          ]
+        ],
+        "fri": [
+          [
+            "10:00",
+            "13:00"
+          ],
+          [
+            "17:00",
+            "20:00"
+          ]
+        ],
+        "sat": [
+          [
+            "10:00",
+            "14:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "dr-mehta",
+      "name": "Dr. R. Mehta",
+      "description": "Paediatrician (children)",
+      "price": 700,
+      "slot_minutes": 20,
+      "capacity": 1,
+      "schedule": {
+        "mon": [
+          [
+            "11:00",
+            "14:00"
+          ]
+        ],
+        "wed": [
+          [
+            "11:00",
+            "14:00"
+          ]
+        ],
+        "fri": [
+          [
+            "16:00",
+            "19:00"
+          ]
+        ],
+        "sat": [
+          [
+            "11:00",
+            "14:00"
+          ]
+        ]
+      }
+    }
+  ],
+  "holidays": [
+    "2026-12-25",
+    "2027-01-01"
+  ]
+}

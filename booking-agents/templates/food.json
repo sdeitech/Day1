@@ -1,0 +1,76 @@
+{
+  "template": {
+    "title": "Restaurant / Cloud kitchen orders",
+    "category": "orders",
+    "description": "Food delivery and takeaway orders from a menu."
+  },
+  "type": "orders",
+  "key": "food",
+  "name": "Tandoor Express",
+  "business_kind": "restaurant (delivery and takeaway)",
+  "timezone": "Asia/Kolkata",
+  "address": "17 Example Market, Your City",
+  "phone": "+91 00000 00000",
+  "currency": "INR",
+  "min_lead_hours": 0.75,
+  "order_window_days": 2,
+  "min_order_value": 300,
+  "fulfilment": [
+    "delivery",
+    "pickup"
+  ],
+  "payment_methods": [
+    "upi_on_delivery",
+    "cash_on_delivery"
+  ],
+  "time_slots": [
+    "12:00-13:00",
+    "13:00-14:00",
+    "14:00-15:00",
+    "19:00-20:00",
+    "20:00-21:00",
+    "21:00-22:00",
+    "22:00-23:00"
+  ],
+  "delivery_areas": [
+    {
+      "area": "Within 5 km",
+      "fee": 40
+    }
+  ],
+  "ask_message": false,
+  "extra_instructions": "Ask about spice level and note it. Mention which dishes are vegetarian when suggesting.",
+  "products": [
+    {
+      "id": "paneer-tikka",
+      "name": "Paneer Tikka (veg)",
+      "price": 280
+    },
+    {
+      "id": "butter-chicken",
+      "name": "Butter Chicken",
+      "price": 340
+    },
+    {
+      "id": "dal-makhani",
+      "name": "Dal Makhani (veg)",
+      "price": 220
+    },
+    {
+      "id": "butter-naan",
+      "name": "Butter Naan",
+      "price": 50
+    },
+    {
+      "id": "jeera-rice",
+      "name": "Jeera Rice (veg)",
+      "price": 160
+    },
+    {
+      "id": "gulab-jamun",
+      "name": "Gulab Jamun (2 pcs)",
+      "price": 90
+    }
+  ],
+  "add_ons": []
+}

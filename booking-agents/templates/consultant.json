@@ -1,0 +1,113 @@
+{
+  "template": {
+    "title": "Consultant / Tutor / Coach",
+    "category": "appointments",
+    "description": "One-to-one sessions: tutors, lawyers, CAs, coaches, counsellors, photographers."
+  },
+  "type": "appointments",
+  "key": "consultant",
+  "name": "Bright Minds Tutoring",
+  "business_kind": "tutoring centre",
+  "timezone": "Asia/Kolkata",
+  "address": "Online and 3 Example Road, Your City",
+  "phone": "+91 00000 00000",
+  "labels": {
+    "resource": "tutor",
+    "resources": "tutors",
+    "customer": "student",
+    "booking": "session",
+    "bookings": "sessions"
+  },
+  "booking_window_days": 30,
+  "min_notice_minutes": 180,
+  "extra_instructions": "Ask the subject, class or grade, and whether they want online or in-person, and put that in the notes.",
+  "resources": [
+    {
+      "id": "math",
+      "name": "Mr. Rao (Maths)",
+      "description": "Maths, classes 6-12",
+      "price": 800,
+      "slot_minutes": 60,
+      "capacity": 1,
+      "schedule": {
+        "mon": [
+          [
+            "16:00",
+            "20:00"
+          ]
+        ],
+        "tue": [
+          [
+            "16:00",
+            "20:00"
+          ]
+        ],
+        "wed": [
+          [
+            "16:00",
+            "20:00"
+          ]
+        ],
+        "thu": [
+          [
+            "16:00",
+            "20:00"
+          ]
+        ],
+        "fri": [
+          [
+            "16:00",
+            "20:00"
+          ]
+        ],
+        "sat": [
+          [
+            "16:00",
+            "20:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "science",
+      "name": "Ms. Iyer (Science)",
+      "description": "Physics and Chemistry, classes 8-12",
+      "price": 900,
+      "slot_minutes": 60,
+      "capacity": 1,
+      "schedule": {
+        "mon": [
+          [
+            "17:00",
+            "21:00"
+          ]
+        ],
+        "tue": [
+          [
+            "17:00",
+            "21:00"
+          ]
+        ],
+        "wed": [
+          [
+            "17:00",
+            "21:00"
+          ]
+        ],
+        "thu": [
+          [
+            "17:00",
+            "21:00"
+          ]
+        ],
+        "fri": [
+          [
+            "17:00",
+            "21:00"
+          ]
+        ]
+      }
+    }
+  ],
+  "holidays": []
+}
