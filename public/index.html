@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>City Care Clinic · Book an appointment</title>
+<style>
+  :root {
+    --bg: #f3f6f8;
+    --panel: #ffffff;
+    --ink: #1c2b36;
+    --muted: #5f6f7a;
+    --line: #dde5ea;
+    --brand: #0f766e;
+    --brand-ink: #ffffff;
+    --brand-soft: #e6f4f2;
+    --user: #0f766e;
+    --danger: #b42318;
+    --danger-soft: #fdecea;
+    --radius: 14px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; }
+
+  header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 24px; background: var(--panel); border-bottom: 1px solid var(--line);
+  }
+  .logo {
+    width: 36px; height: 36px; border-radius: 10px; background: var(--brand);
+    display: grid; place-items: center; color: var(--brand-ink); font-weight: 700; font-size: 20px;
+  }
+  header h1 { font-size: 17px; margin: 0; }
+  header p { margin: 0; font-size: 13px; color: var(--muted); }
+  .emergency {
+    margin-left: auto; font-size: 13px; color: var(--danger); background: var(--danger-soft);
+    padding: 6px 12px; border-radius: 999px; white-space: nowrap;
+  }
+
+  main { flex: 1; display: grid; grid-template-columns: 300px 1fr; gap: 20px; padding: 20px 24px; min-height: 0; }
+
+  aside {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px; overflow-y: auto;
+  }
+  aside h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 12px; }
+  .doctor { padding: 12px 0; border-top: 1px solid var(--line); }
+  .doctor:first-of-type { border-top: 0; padding-top: 0; }
+  .doctor b { display: block; font-size: 15px; }
+  .doctor .spec { color: var(--brand); font-size: 13px; font-weight: 600; }
+  .doctor .when { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  .chat {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  #log { flex: 1; overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { max-width: 72%; padding: 11px 15px; border-radius: 16px; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word; }
+  .msg.bot { background: var(--brand-soft); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .msg.user { background: var(--user); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .msg.error { background: var(--danger-soft); color: var(--danger); align-self: flex-start; }
+  .msg.note { align-self: center; background: none; color: var(--muted); font-size: 13px; padding: 2px; }
+
+  .typing { align-self: flex-start; display: flex; gap: 4px; padding: 14px 16px; background: var(--brand-soft); border-radius: 16px; }
+  .typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); opacity: .4; animation: blink 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: .2s; }
+  .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 50% { opacity: 1; } }
+
+  .confirm {
+    align-self: flex-start; width: min(380px, 90%); border: 2px solid var(--brand); border-radius: var(--radius);
+    padding: 16px; background: #fff;
+  }
+  .confirm h3 { margin: 0 0 10px; font-size: 15px; }
+  .confirm dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 0 14px; font-size: 14px; }
+  .confirm dt { color: var(--muted); }
+  .confirm dd { margin: 0; font-weight: 600; }
+  .confirm .buttons { display: flex; gap: 8px; }
+
+  button {
+    font: inherit; border: 0; border-radius: 10px; padding: 9px 16px; cursor: pointer; font-weight: 600;
+  }
+  button.primary { background: var(--brand); color: var(--brand-ink); }
+  button.secondary { background: #eef2f4; color: var(--ink); }
+  button:disabled { opacity: .5; cursor: default; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 22px 12px; }
+  .chips button { background: #fff; border: 1px solid var(--line); color: var(--brand); font-weight: 500; font-size: 14px; padding: 7px 12px; }
+
+  form { display: flex; gap: 10px; padding: 14px; border-top: 1px solid var(--line); }
+  #input {
+    flex: 1; font: inherit; padding: 11px 14px; border: 1px solid var(--line); border-radius: 10px; outline: none;
+  }
+  #input:focus { border-color: var(--brand); }
+
+  @media (max-width: 800px) {
+    main { grid-template-columns: 1fr; padding: 12px; }
+    aside { display: none; }
+    .msg { max-width: 88%; }
+    .emergency { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">+</div>
+  <div>
+    <h1>City Care Clinic</h1>
+    <p>Appointment assistant</p>
+  </div>
+  <div class="emergency">Emergency? Call 112 / 911 now</div>
+</header>
+
+<main>
+  <aside>
+    <h2>Our doctors</h2>
+    <div id="doctors"><p class="when">Loading…</p></div>
+  </aside>
+
+  <section class="chat">
+    <div id="log" aria-live="polite"></div>
+    <div class="chips" id="chips">
+      <button type="button">Book an appointment</button>
+      <button type="button">See my appointments</button>
+      <button type="button">Reschedule an appointment</button>
+      <button type="button">Cancel an appointment</button>
+    </div>
+    <form id="form">
+      <input id="input" autocomplete="off" placeholder="Type your message…" maxlength="2000">
+      <button class="primary" id="send">Send</button>
+    </form>
+  </section>
+</main>
+
+<script>
+  const log = document.getElementById("log");
+  const input = document.getElementById("input");
+  const sendBtn = document.getElementById("send");
+  const chips = document.getElementById("chips");
+  let sessionId = sessionStorage.getItem("clinicSession") || null;
+  let busy = false;
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  // Assistant text is escaped first, then only **bold** is turned into markup.
+  function addMessage(kind, text) {
+    const div = document.createElement("div");
+    div.className = "msg " + kind;
+    if (kind === "bot") div.innerHTML = escapeHtml(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    else div.textContent = text;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+    return div;
+  }
+
+  function showTyping() {
+    const t = document.createElement("div");
+    t.className = "typing";
+    t.innerHTML = "<span></span><span></span><span></span>";
+    log.appendChild(t);
+    log.scrollTop = log.scrollHeight;
+    return t;
+  }
+
+  function setBusy(b) {
+    busy = b;
+    sendBtn.disabled = b;
+    input.disabled = b;
+    if (!b) input.focus();
+  }
+
+  async function post(path, body) {
+    const typing = showTyping();
+    try {
+      const res = await fetch(path, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...body, sessionId }),
+      });
+      const data = await res.json();
+      if (!res.ok) return addMessage("error", data.error || "Something went wrong.");
+      sessionId = data.sessionId;
+      sessionStorage.setItem("clinicSession", sessionId);
+      handleEvent(data.event);
+    } catch {
+      addMessage("error", "Can't reach the clinic server. Is it running?");
+      setBusy(false);
+    } finally {
+      typing.remove();
+    }
+  }
+
+  function handleEvent(event) {
+    if (event.type === "reply") {
+      addMessage("bot", event.text);
+      setBusy(false);
+    } else if (event.type === "error") {
+      addMessage("error", event.message);
+      setBusy(false);
+    } else if (event.type === "approval") {
+      showConfirm(event.action);
+    }
+  }
+
+  function showConfirm(action) {
+    const card = document.createElement("div");
+    card.className = "confirm";
+    const h = document.createElement("h3");
+    h.textContent = action.title + "?";
+    const dl = document.createElement("dl");
+    for (const [k, v] of action.details) {
+      const dt = document.createElement("dt"); dt.textContent = k;
+      const dd = document.createElement("dd"); dd.textContent = v;
+      dl.append(dt, dd);
+    }
+    const buttons = document.createElement("div");
+    buttons.className = "buttons";
+    const yes = document.createElement("button");
+    yes.className = "primary"; yes.textContent = "Confirm";
+    const no = document.createElement("button");
+    no.className = "secondary"; no.textContent = "Cancel";
+    buttons.append(yes, no);
+    card.append(h, dl, buttons);
+    log.appendChild(card);
+    log.scrollTop = log.scrollHeight;
+
+    const answer = (allow) => {
+      yes.disabled = no.disabled = true;
+      buttons.replaceWith(Object.assign(document.createElement("p"), {
+        textContent: allow ? "✓ Confirmed" : "✗ Not confirmed",
+        style: "margin:0;color:var(--muted);font-size:14px",
+      }));
+      post("/api/approve", { allow });
+    };
+    yes.onclick = () => answer(true);
+    no.onclick = () => answer(false);
+  }
+
+  function sendText(text) {
+    text = text.trim();
+    if (!text || busy) return;
+    chips.style.display = "none";
+    addMessage("user", text);
+    setBusy(true);
+    post("/api/chat", { text });
+  }
+
+  document.getElementById("form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = input.value;
+    input.value = "";
+    sendText(text);
+  });
+  chips.addEventListener("click", (e) => {
+    if (e.target.tagName === "BUTTON") sendText(e.target.textContent);
+  });
+
+  async function loadDoctors() {
+    const box = document.getElementById("doctors");
+    try {
+      const doctors = await (await fetch("/api/doctors")).json();
+      box.innerHTML = "";
+      for (const d of doctors) {
+        const div = document.createElement("div");
+        div.className = "doctor";
+        div.innerHTML = "<b></b><div class='spec'></div><div class='when'></div>";
+        div.querySelector("b").textContent = d.name;
+        div.querySelector(".spec").textContent = d.specialty;
+        div.querySelector(".when").textContent = d.days + " · " + d.hours;
+        box.appendChild(div);
+      }
+    } catch {
+      box.textContent = "Couldn't load doctors.";
+    }
+  }
+
+  addMessage("bot", "Hello! I'm the City Care Clinic assistant. I can book, change or cancel appointments. How can I help you today?");
+  addMessage("note", "This assistant books appointments only. It can't give medical advice.");
+  loadDoctors();
+  input.focus();
+</script>
+</body>
+</html>

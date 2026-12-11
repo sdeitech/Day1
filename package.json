@@ -1,0 +1,22 @@
+{
+  "name": "clinic-booking-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.2"
+  },
+  "scripts": {
+    "start": "node server.ts",
+    "test": "node --test clinic.test.ts",
+    "typecheck": "tsc",
+    "cli": "node agent.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}
