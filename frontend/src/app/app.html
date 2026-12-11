@@ -1,0 +1,81 @@
+<div class="chat-shell">
+  <main class="chat-main" aria-label="Hotel Booking Chat">
+    <div #chatScroll class="messages-scroll" aria-live="polite">
+      @if (messages().length === 0) {
+        <section class="empty-state">
+          <h1>Hotel Room Booking Agent</h1>
+          <p>Ask to check availability or book a room — e.g. "I want to book a room".</p>
+        </section>
+      } @else {
+        <h1 class="visually-hidden">Hotel Room Booking Agent</h1>
+        <div class="messages-list">
+          @for (msg of messages(); track msg.id) {
+            <article class="message-row" [class.is-user]="msg.role === 'user'">
+              <div class="message-bubble">
+                {{ msg.text }}
+              </div>
+            </article>
+          }
+
+          @if (isSending()) {
+            <div class="message-row">
+              <div class="message-bubble thinking" role="status">
+                Checking hotel database...
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="composer-wrap">
+      @if (statusNote()) {
+        <p class="status-note" role="status">{{ statusNote() }}</p>
+      }
+
+      <form class="composer-form" (ngSubmit)="sendMessage()">
+        <label for="chat-input" class="visually-hidden">Message hotel booking agent</label>
+        <textarea
+          #promptBox
+          id="chat-input"
+          name="message"
+          rows="1"
+          enterkeyhint="send"
+          placeholder="Message..."
+          [ngModel]="promptText()"
+          (ngModelChange)="onPromptInput($event)"
+          (keydown)="onTextareaKeydown($event)"
+        ></textarea>
+
+        <div class="composer-actions">
+          <button
+            type="button"
+            class="icon-btn mic-btn"
+            [class.listening]="isListening()"
+            [attr.aria-pressed]="isListening()"
+            [attr.aria-label]="isListening() ? 'Stop voice input' : 'Start voice input'"
+            (click)="toggleMic()"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" x2="12" y1="19" y2="22"/>
+            </svg>
+          </button>
+
+          <button
+            type="submit"
+            class="icon-btn send-btn"
+            [disabled]="isSending()"
+            aria-label="Send message"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 19V5"/>
+              <path d="m5 12 7-7 7 7"/>
+            </svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>

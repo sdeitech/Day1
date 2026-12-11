@@ -1,0 +1,17 @@
+# Visual Studio / .NET build & IDE artifacts
+.vs/
+**/bin/
+**/obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
