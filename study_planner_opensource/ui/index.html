@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Planner Agent</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1f2328; --muted:#6b7280; --line:#e5e7eb;
+          --accent:#4f46e5; --accent-bg:#eef2ff; --tool:#0f766e; --tool-bg:#ecfdf5;
+          --high:#b91c1c; --high-bg:#fef2f2; --med:#a16207; --med-bg:#fefce8; --low:#4b5563; --low-bg:#f3f4f6; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:14px 24px; background:var(--card); border-bottom:1px solid var(--line); display:flex; align-items:center; gap:12px; }
+  header h1 { font-size:18px; font-weight:600; margin:0; }
+  .pill { font-size:12px; padding:3px 10px; border-radius:999px; background:var(--accent-bg); color:var(--accent); }
+  main { display:grid; grid-template-columns: minmax(0,1fr) 340px; gap:16px; padding:16px 24px; height: calc(100vh - 58px); }
+  .chat { background:var(--card); border:1px solid var(--line); border-radius:12px; display:flex; flex-direction:column; min-height:0; }
+  #log { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; }
+  .msg { max-width:80%; padding:10px 14px; border-radius:12px; line-height:1.5; white-space:pre-wrap; font-size:14px; }
+  .you { align-self:flex-end; background:var(--accent); color:#fff; border-bottom-right-radius:4px; }
+  .agent { align-self:flex-start; background:var(--bg); border:1px solid var(--line); border-bottom-left-radius:4px; }
+  .step { align-self:flex-start; font-family: Consolas, monospace; font-size:12px; color:var(--tool);
+          background:var(--tool-bg); border-radius:8px; padding:6px 10px; max-width:90%; }
+  .step.result { color:var(--muted); background:transparent; padding:0 10px; }
+  .error { align-self:flex-start; background:var(--high-bg); color:var(--high); }
+  .thinking { align-self:flex-start; color:var(--muted); font-size:13px; font-style:italic; }
+  form { display:flex; gap:8px; padding:12px; border-top:1px solid var(--line); }
+  input { flex:1; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font-size:14px; }
+  input:focus { outline:2px solid var(--accent-bg); border-color:var(--accent); }
+  button { padding:10px 16px; border:0; border-radius:8px; background:var(--accent); color:#fff; font-size:14px; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:wait; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; padding:0 12px 12px; }
+  .chip { background:var(--bg); color:var(--text); border:1px solid var(--line); font-size:12px; padding:6px 10px; }
+  aside { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; overflow-y:auto; }
+  aside h2 { font-size:15px; margin:0 0 4px; }
+  aside p.hint { font-size:12px; color:var(--muted); margin:0 0 12px; }
+  .task { border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:8px; }
+  .task.done { opacity:.55; }
+  .task.done .title { text-decoration: line-through; }
+  .title { font-weight:600; font-size:14px; }
+  .meta { font-size:12px; color:var(--muted); margin-top:4px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .prio { font-size:11px; padding:2px 8px; border-radius:999px; }
+  .prio.high { background:var(--high-bg); color:var(--high); }
+  .prio.medium { background:var(--med-bg); color:var(--med); }
+  .prio.low { background:var(--low-bg); color:var(--low); }
+  .empty { color:var(--muted); font-size:13px; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; height:auto; } .chat { height:70vh; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Study Planner Agent</h1>
+  <span class="pill" id="model">loading...</span>
+  <span class="pill">LangGraph + Ollama, runs on your computer</span>
+</header>
+<main>
+  <section class="chat">
+    <div id="log">
+      <div class="msg agent">Hi! Tell me what you need to study and when it's due, and I'll save it and plan your week.</div>
+    </div>
+    <div class="chips">
+      <button class="chip" type="button">I have a DBMS exam on Friday, high priority, about 6 hours</button>
+      <button class="chip" type="button">Also an OS assignment due next Monday, 3 hours</button>
+      <button class="chip" type="button">Plan my week</button>
+      <button class="chip" type="button">I finished task 1</button>
+    </div>
+    <form id="form">
+      <input id="input" autocomplete="off" placeholder="I have a DBMS exam on Friday, about 6 hours">
+      <button id="send">Send</button>
+    </form>
+  </section>
+  <aside>
+    <h2>Your tasks</h2>
+    <p class="hint">Saved in tasks.json, updated by the agent's tools</p>
+    <div id="tasks"><p class="empty">No tasks yet.</p></div>
+  </aside>
+</main>
+<script>
+const log = document.getElementById('log');
+const input = document.getElementById('input');
+const send = document.getElementById('send');
+
+function add(cls, text) {
+  const d = document.createElement('div');
+  d.className = cls;
+  d.textContent = text;            // textContent: never run model output as HTML
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight;
+  return d;
+}
+
+// Show **bold** from the model as real bold, still using textContent (safe).
+function addAnswer(text) {
+  const d = add('msg agent', '');
+  text.split(/\*\*(.+?)\*\*/g).forEach((part, i) => {
+    const el = document.createElement(i % 2 ? 'b' : 'span');
+    el.textContent = part;
+    d.appendChild(el);
+  });
+  log.scrollTop = log.scrollHeight;
+}
+
+function renderTasks(tasks) {
+  const box = document.getElementById('tasks');
+  box.innerHTML = '';
+  if (!tasks.length) { box.innerHTML = '<p class="empty">No tasks yet.</p>'; return; }
+  for (const t of tasks) {
+    const card = document.createElement('div');
+    card.className = 'task' + (t.done ? ' done' : '');
+    const title = document.createElement('div');
+    title.className = 'title';
+    title.textContent = `#${t.id} ${t.title}`;
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    const p = document.createElement('span');
+    const prio = ['high','medium','low'].includes(t.priority) ? t.priority : 'low';
+    p.className = 'prio ' + prio;
+    p.textContent = t.priority;
+    const info = document.createElement('span');
+    info.textContent = `due ${t.due} · ${t.hours}h${t.done ? ' · done' : ''}`;
+    meta.append(p, info);
+    card.append(title, meta);
+    box.appendChild(card);
+  }
+}
+
+async function ask(text) {
+  add('msg you', text);
+  send.disabled = true; input.disabled = true;
+  const wait = add('thinking', 'Agent is thinking... (a local model can take 10–60 seconds)');
+  try {
+    const r = await fetch('/api/chat', { method: 'POST', headers: {'Content-Type': 'application/json'},
+                                         body: JSON.stringify({ message: text }) });
+    const data = await r.json();
+    wait.remove();
+    if (data.error) add('msg error', data.error);
+    for (const ev of data.events || []) {
+      if (ev.type === 'tool') add('step', `🔧 ${ev.name}(${JSON.stringify(ev.args)})`);
+      else if (ev.type === 'result') add('step result', `↳ ${ev.text.slice(0, 160)}`);
+      else addAnswer(ev.text);
+    }
+    if (data.tasks) renderTasks(data.tasks);
+  } catch (e) {
+    wait.remove();
+    add('msg error', "Can't reach the server. Is `python web.py` still running?");
+  }
+  send.disabled = false; input.disabled = false; input.focus();
+}
+
+document.getElementById('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (!text || send.disabled) return;
+  input.value = '';
+  ask(text);
+});
+document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+  if (!send.disabled) ask(c.textContent);
+}));
+
+fetch('/api/tasks').then(r => r.json()).then(d => {
+  document.getElementById('model').textContent = 'Model: ' + d.model;
+  renderTasks(d.tasks);
+});
+</script>
+</body>
+</html>
