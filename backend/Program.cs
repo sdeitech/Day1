@@ -1,0 +1,50 @@
+using Backend.Data;
+using Backend.Services;
+using Backend.Services.Llm;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+builder.Services.AddDbContext<AppDbContext>(o =>
+    o.UseSqlite(builder.Configuration.GetConnectionString("Default") ?? "Data Source=bookings.db"));
+
+builder.Services.Configure<LlmOptions>(builder.Configuration.GetSection("Llm"));
+// LLM_API_KEY environment variable overrides Llm:ApiKey from appsettings.json     
+builder.Services.PostConfigure<LlmOptions>(o =>
+{
+    var env = Environment.GetEnvironmentVariable("LLM_API_KEY");
+    if (!string.IsNullOrWhiteSpace(env)) o.ApiKey = env;
+});
+
+builder.Services.AddSingleton<SessionStore>();
+builder.Services.AddScoped<ToolExecutor>();
+builder.Services.AddScoped<MockLlmProvider>();
+builder.Services.AddHttpClient<AnthropicProvider>(c => c.Timeout = TimeSpan.FromSeconds(90));
+builder.Services.AddHttpClient<OpenAiProvider>(c => c.Timeout = TimeSpan.FromSeconds(90));
+builder.Services.AddScoped<ChatService>();
+builder.Services.AddHttpClient<AnthropicExtractor>(c => c.Timeout = TimeSpan.FromSeconds(120));
+builder.Services.AddHttpClient<OpenAiExtractor>(c => c.Timeout = TimeSpan.FromSeconds(120));
+builder.Services.AddScoped<ConsultationService>();
+builder.Services.AddScoped<ShipmentService>();
+
+builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
+    .SetIsOriginAllowed(origin => new Uri(origin).IsLoopback)
+    .AllowAnyHeader().AllowAnyMethod()));
+
+var app = builder.Build();
+
+// Create + seed the SQLite database on startup
+using (var scope = app.Services.CreateScope())
+    SeedData.Initialize(scope.ServiceProvider.GetRequiredService<AppDbContext>());
+
+app.UseSwagger();
+app.UseSwaggerUI();
+app.UseCors();
+app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
+app.MapControllers();
+
+app.Run();

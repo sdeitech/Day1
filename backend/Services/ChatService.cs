@@ -1,0 +1,94 @@
+using System.Globalization;
+using System.Text;
+using Backend.Data;
+using Backend.Models;
+using Backend.Services.Llm;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+
+namespace Backend.Services;
+
+public class ChatService(
+    AppDbContext db,
+    SessionStore sessions,
+    ToolExecutor tools,
+    MockLlmProvider mock,
+    AnthropicProvider anthropic,
+    OpenAiProvider openai,
+    IOptions<LlmOptions> options,
+    ILogger<ChatService> log)
+{
+    public async Task<ChatResponse?> HandleAsync(ChatRequest req, CancellationToken ct)
+    {
+        var domain = await db.BusinessDomains.FindAsync(new object[] { req.DomainId }, ct);
+        if (domain is null) return null;
+
+        var state = sessions.Get(req.SessionId, domain.Id);
+        if (state.BookingDone) state.ResetBookingProgress(); // previous booking finished: start fresh
+
+        state.History.Add(new ChatTurn("user", req.Message));
+        var ctx = new ToolContext { State = state };
+
+        var o = options.Value;
+        var useMock = o.UseMockLlm;
+        if (!useMock && string.IsNullOrWhiteSpace(o.ApiKey))
+        {
+            log.LogWarning("Llm:UseMockLlm is false but no API key is configured - falling back to the mock LLM.");
+            useMock = true;
+        }
+        ILlmProvider provider = useMock ? mock
+            : o.UsesOpenAiProtocol ? openai : anthropic;
+
+        var run = new LlmRun
+        {
+            SystemPrompt = BuildSystemPrompt(domain),
+            Domain = domain,
+            History = state.History.ToList(),
+            Context = ctx,
+            Tools = tools,
+        };
+
+        string reply;
+        try { reply = await provider.RunAsync(run, ct); }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogError(ex, "LLM call failed");
+            reply = $"Sorry, I couldn't reach the AI service ({ex.Message}). Check Llm settings in appsettings.json, or set Llm:UseMockLlm to true.";
+        }
+        if (string.IsNullOrWhiteSpace(reply)) reply = "Sorry, I didn't catch that. Could you rephrase?";
+
+        state.History.Add(new ChatTurn("assistant", reply));
+        if (state.History.Count > 40) state.History.RemoveRange(0, state.History.Count - 40);
+
+        var required = ToolExecutor.RequiredFields(domain);
+        var missing = required.Where(r => !state.Fields.ContainsKey(r.Key)).Select(r => r.Key).ToList();
+        return new ChatResponse(reply,
+            ctx.ChangedBooking is null ? null : BookingDto.From(ctx.ChangedBooking),
+            new Dictionary<string, string>(state.Fields), missing, ctx.Traces, provider.Name);
+    }
+
+    static string BuildSystemPrompt(BusinessDomain d)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine($"You are a polite, concise booking assistant for \"{d.Name}\" (category: {d.Category}). The domainId for all tool calls is {d.Id}.");
+        sb.AppendLine($"Today is {DateTime.Today.ToString("dddd, yyyy-MM-dd", CultureInfo.InvariantCulture)}; the current time is {DateTime.Now:HH:mm}. Resolve relative dates such as \"tomorrow\" or \"Friday\" yourself and always use yyyy-MM-dd / HH:mm formats in tool calls.");
+        sb.AppendLine();
+        sb.AppendLine("Business instructions:");
+        sb.AppendLine(d.SystemInstructions);
+        sb.AppendLine();
+        sb.AppendLine("Fields required before a booking can be confirmed:");
+        foreach (var f in ToolExecutor.RequiredFields(d)) sb.AppendLine($"- {f.Key}: {f.Description}");
+        sb.AppendLine();
+        sb.AppendLine("""
+            Rules:
+            1. Every time the user gives new details, call ValidateBookingDetails with the fields you extracted (use the exact keys above). Never invent values the user did not give.
+            2. Ask only for missing fields, one or two at a time. Do not re-ask for things you already have.
+            3. Use GetDomainCatalogOrSlots to check real availability / prices before offering or accepting a time or item. Never claim availability without checking.
+            4. When all required fields are collected, summarise them clearly and ask the user to confirm. Call CreateBooking ONLY after the user explicitly confirms (e.g. "yes").
+            5. After CreateBooking succeeds, share the booking reference. If it fails (e.g. slot taken), explain and offer alternatives.
+            6. To cancel or change an existing booking, ask for its reference (e.g. BK-1042) if missing, then call CancelOrModifyBooking.
+            7. Keep replies short, friendly and plain text (no markdown tables).
+            """);
+        return sb.ToString();
+    }
+}
