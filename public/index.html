@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clinic appointments</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <main class="chat" aria-label="Appointment assistant">
+        <header class="chat-header">
+          <div class="avatar" aria-hidden="true">+</div>
+          <div>
+            <h1>Appointment assistant</h1>
+            <p id="signed-in" class="muted"></p>
+          </div>
+        </header>
+
+        <p id="setup" class="banner" hidden></p>
+
+        <div id="log" class="log" role="log" aria-live="polite"></div>
+
+        <div id="chips" class="chips">
+          <button type="button" class="chip">Book a GP appointment this week</button>
+          <button type="button" class="chip">I need a physio for knee pain</button>
+          <button type="button" class="chip">What appointments do I have?</button>
+        </div>
+
+        <form id="composer" class="composer">
+          <label class="visually-hidden" for="input">Message</label>
+          <textarea
+            id="input"
+            rows="1"
+            maxlength="2000"
+            placeholder="Ask to book, move or cancel an appointment"
+          ></textarea>
+          <button id="send" type="submit">Send</button>
+        </form>
+        <p class="disclaimer muted">
+          Scheduling help only, not medical advice. In an emergency call 000.
+        </p>
+      </main>
+
+      <aside class="side" aria-label="Your upcoming appointments">
+        <h2>Upcoming appointments</h2>
+        <ul id="appointments" class="appointments"></ul>
+        <p id="no-appointments" class="muted">Nothing booked yet.</p>
+      </aside>
+    </div>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
