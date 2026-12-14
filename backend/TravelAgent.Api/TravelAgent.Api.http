@@ -1,0 +1,54 @@
+@api = http://localhost:5080
+
+### Health
+GET {{api}}/api/health
+
+### Form metadata (airports, destinations, AI on/off)
+GET {{api}}/api/meta
+
+### Smart recommendations: beach trip from Mumbai, 2 people, ₹1.2 lakh
+POST {{api}}/api/recommendations
+Content-Type: application/json
+
+{
+  "originCode": "BOM",
+  "departureDate": "2027-01-20",
+  "returnDate": "2027-01-25",
+  "travelers": 2,
+  "totalBudget": 120000,
+  "weather": "beach",
+  "includeInternational": true,
+  "maxResults": 5
+}
+
+### Snow trip with a temperature range
+POST {{api}}/api/recommendations
+Content-Type: application/json
+
+{
+  "originCode": "DEL",
+  "departureDate": "2027-01-10",
+  "returnDate": "2027-01-15",
+  "travelers": 2,
+  "totalBudget": 90000,
+  "weather": "snow"
+}
+
+### Flights
+GET {{api}}/api/flights?from=DEL&to=GOI&date=2027-01-20&travelers=2
+
+### Hotels
+GET {{api}}/api/hotels?destination=GOI&checkIn=2027-01-20&checkOut=2027-01-25&guests=2
+
+### Weather
+GET {{api}}/api/weather?destination=IXL&start=2027-01-20&end=2027-01-25
+
+### Chat with the AI agent (needs Anthropic:ApiKey)
+POST {{api}}/api/agent/chat
+Content-Type: application/json
+
+{
+  "messages": [
+    { "role": "user", "content": "We're 2 people from Bengaluru, budget 80k, want somewhere cool and pleasant in February for 4 nights" }
+  ]
+}

@@ -1,0 +1,39 @@
+<header class="hero">
+  <div class="container">
+    <div class="brand">
+      <span class="logo">✈</span>
+      <div>
+        <h1>Yatra AI</h1>
+        <p>Best destinations for your weather, temperature &amp; budget — with flights and hotels.</p>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button [class.active]="tab() === 'search'" (click)="tab.set('search')">🔎 Smart Search</button>
+      <button [class.active]="tab() === 'agent'" (click)="tab.set('agent')">
+        🤖 Ask the Agent
+        @if (meta() && !meta()!.aiEnabled) { <small class="off">key needed</small> }
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  @if (apiDown()) {
+    <div class="alert">
+      Can't reach the API. Start the backend with <code>dotnet run</code> in <code>backend/TravelAgent.Api</code>
+      (it listens on http://localhost:5080), then refresh.
+    </div>
+  }
+
+  <!-- Keep both mounted so results / chat history survive tab switches -->
+  <div [hidden]="tab() !== 'search'">
+    <app-search-panel [origins]="meta()?.origins ?? []" />
+  </div>
+  <div [hidden]="tab() !== 'agent'">
+    <app-agent-chat [aiEnabled]="meta()?.aiEnabled ?? true" />
+  </div>
+</main>
+
+<footer class="container footer">
+  Prices are sample estimates from mock providers · Weather: Open-Meteo forecast or climate averages · Booking coming soon
+</footer>

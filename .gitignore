@@ -1,0 +1,11 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+appsettings.Development.json
+
+# Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
