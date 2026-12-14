@@ -1,0 +1,123 @@
+<div class="page-wrapper">
+  <header class="header">
+    <h1>Clinical Consultation AI Agent</h1>
+    <p>
+      100% browser-only Angular 19 assistant. Separates every clinical field into
+      <strong>Extracted</strong>, <strong>Inferred</strong>, and <strong>Missing</strong>.
+    </p>
+  </header>
+
+  <!-- Settings: Consultation Date & AI Provider -->
+  <section class="card">
+    <h2>1. Consultation Settings</h2>
+    <div class="settings-row">
+      <label>
+        Consultation Date:
+        <input type="date" [(ngModel)]="consultationDate" />
+      </label>
+
+      <label>
+        AI Provider:
+        <select [(ngModel)]="providerMode">
+          <option value="mock">Mock AI (Offline Rule Engine - No API Key)</option>
+          <option value="gemini">Google Gemini (Browser API Key)</option>
+          <option value="openai">OpenAI (Browser API Key)</option>
+        </select>
+      </label>
+
+      @if (providerMode !== 'mock') {
+        <label>
+          API Key:
+          <input
+            type="password"
+            [(ngModel)]="apiKey"
+            placeholder="Paste temporary test API key"
+          />
+        </label>
+      }
+    </div>
+
+    @if (providerMode !== 'mock') {
+      <p class="security-note">
+        Note: Direct browser API integration is only suitable for experimentation with non-sensitive
+        sample data. Never put private API keys in frontend source code.
+      </p>
+    }
+  </section>
+
+  <!-- Sample Conversations -->
+  <section class="card">
+    <h2>2. Sample Conversations (Quick Test)</h2>
+    <div class="sample-buttons">
+      @for (sample of sampleConversations; track sample.title) {
+        <button type="button" class="secondary-btn" (click)="loadSample(sample)">
+          {{ sample.title }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- Input Mode Tabs (Text / Voice) -->
+  <section class="card">
+    <h2>3. Conversation Input</h2>
+    <div class="tab-bar">
+      <button
+        type="button"
+        [class.active]="inputMode === 'text'"
+        (click)="inputMode = 'text'"
+      >
+        Text Input
+      </button>
+      <button
+        type="button"
+        [class.active]="inputMode === 'voice'"
+        (click)="inputMode = 'voice'"
+      >
+        Voice Input
+      </button>
+    </div>
+
+    @if (inputMode === 'text') {
+      <div class="input-section">
+        <label for="conversationTextarea">Doctor-Patient Conversation:</label>
+        <textarea
+          id="conversationTextarea"
+          rows="6"
+          [(ngModel)]="conversationText"
+          placeholder="Example:&#10;Patient: My name is Rahul. I am 35 years old. I have a headache for three days.&#10;Doctor: Start Paracetamol 500 mg twice daily. Visit me next week."
+        ></textarea>
+
+        <div class="actions">
+          <button
+            type="button"
+            class="primary-btn"
+            [disabled]="isProcessing"
+            (click)="analyzeConversation()"
+          >
+            {{ isProcessing ? 'Extracting...' : 'Extract Clinical JSON' }}
+          </button>
+        </div>
+      </div>
+    } @else {
+      <app-voice-input
+        [isProcessing]="isProcessing"
+        (extractTranscript)="analyzeConversation($event)"
+      />
+    }
+
+    @if (errorMessage) {
+      <div class="error-box">{{ errorMessage }}</div>
+    }
+  </section>
+
+  <!-- Results & Doctor Review -->
+  @if (extractionResult) {
+    <app-extraction-result
+      [extraction]="extractionResult"
+      [validation]="validationResult"
+      [reviewState]="reviewState"
+      (extractionChange)="onExtractionEdited($event)"
+      (approveConsultation)="onApproveConsultation()"
+    />
+  }
+</div>

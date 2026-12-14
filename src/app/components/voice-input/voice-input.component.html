@@ -1,0 +1,67 @@
+<div class="voice-box">
+  @if (!isSpeechSupported) {
+    <div class="warning-box">
+      Your browser does not support the Web Speech API. Please use Google Chrome or Microsoft Edge,
+      or switch to the Text Input tab.
+    </div>
+  }
+
+  <div class="controls">
+    <button
+      type="button"
+      class="record-btn"
+      [disabled]="!isSpeechSupported || isRecording"
+      (click)="startRecording()"
+    >
+      {{ isRecording ? 'Recording...' : 'Start Recording' }}
+    </button>
+
+    <button
+      type="button"
+      class="stop-btn"
+      [disabled]="!isRecording"
+      (click)="stopRecording()"
+    >
+      Stop Recording
+    </button>
+
+    <button type="button" class="clear-btn" (click)="clearTranscript()">
+      Clear
+    </button>
+  </div>
+
+  @if (isRecording) {
+    <p class="listening-status">Listening... Speak the doctor-patient conversation clearly.</p>
+  }
+
+  @if (interimTranscript) {
+    <div class="interim-preview">
+      <strong>Live speech preview:</strong> {{ interimTranscript }}
+    </div>
+  }
+
+  <div class="transcript-editor">
+    <label for="voiceTranscript">Transcription (Editable before sending to AI):</label>
+    <textarea
+      id="voiceTranscript"
+      rows="6"
+      [(ngModel)]="transcriptText"
+      placeholder="Recorded speech will appear here. You can edit any words before extracting."
+    ></textarea>
+  </div>
+
+  @if (speechError) {
+    <div class="error-box">{{ speechError }}</div>
+  }
+
+  <div class="actions">
+    <button
+      type="button"
+      class="primary-btn"
+      [disabled]="isProcessing"
+      (click)="submitTranscript()"
+    >
+      {{ isProcessing ? 'Extracting...' : 'Extract Clinical JSON from Voice' }}
+    </button>
+  </div>
+</div>
