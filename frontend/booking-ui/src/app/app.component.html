@@ -1,0 +1,140 @@
+<div class="layout">
+  <header class="topbar">
+    <div>
+      <h1>Booking Agent</h1>
+      <p class="subtitle">.NET 9 Web API + Angular + SQLite</p>
+    </div>
+    <div class="context-bar">
+      <label for="ctx">Context:</label>
+      <select id="ctx" [(ngModel)]="context" (change)="onContextChange()">
+        <option value="clinic">Clinic Appointment</option>
+        <option value="flower">Flower Shop</option>
+        <option value="both">Both (Auto-route)</option>
+      </select>
+      <span *ngIf="demoMode" class="badge-demo">Demo Mode (No GEMINI_API_KEY)</span>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- Chat Panel -->
+    <section class="card chat-panel">
+      <div class="card-header">
+        <h2>Agent Chat</h2>
+        <span class="pill">{{ contextLabel }}</span>
+      </div>
+
+      <div class="messages">
+        <div
+          *ngFor="let m of messages"
+          class="msg"
+          [class.user]="m.sender === 'user'"
+          [class.agent]="m.sender === 'agent'"
+        >
+          <div class="msg-meta">{{ m.sender === 'user' ? 'You' : 'Agent' }}</div>
+          <div class="msg-body">{{ m.text }}</div>
+          <div *ngIf="m.toolCalls && m.toolCalls.length > 0" class="tools">
+            Tools: {{ m.toolCalls.join(', ') }}
+          </div>
+        </div>
+        <div *ngIf="loading" class="msg agent">
+          <div class="msg-body">Thinking...</div>
+        </div>
+      </div>
+
+      <form class="chat-input" (ngSubmit)="sendMessage()">
+        <input
+          type="text"
+          [(ngModel)]="userInput"
+          name="userInput"
+          placeholder="e.g. Check clinic slots for 2026-12-12 or order 2 red roses..."
+          [disabled]="loading"
+        />
+        <button type="submit" [disabled]="loading || !userInput.trim()">Send</button>
+      </form>
+    </section>
+
+    <!-- Live Dashboard Panel -->
+    <section class="dashboard">
+      <div class="card">
+        <div class="card-header">
+          <h2>Clinic Appointments</h2>
+          <button class="btn-secondary" (click)="refreshDashboard()">Refresh</button>
+        </div>
+        <p *ngIf="appointments.length === 0" class="empty">No confirmed appointments yet.</p>
+        <table *ngIf="appointments.length > 0">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Patient</th>
+              <th>Date & Time</th>
+              <th>Reason</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let a of appointments">
+              <td>{{ a.id }}</td>
+              <td>{{ a.patientName }}</td>
+              <td>{{ a.date }} {{ a.time }}</td>
+              <td>{{ a.reason }}</td>
+              <td>
+                <button class="btn-danger" (click)="cancelAppointment(a.id)">Cancel</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Flower Inventory</h2>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Price</th>
+              <th>Stock</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let f of flowers">
+              <td>{{ f.name }}</td>
+              <td>${{ f.price }}</td>
+              <td>{{ f.stock }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Flower Orders</h2>
+        </div>
+        <p *ngIf="orders.length === 0" class="empty">No confirmed orders yet.</p>
+        <table *ngIf="orders.length > 0">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Customer</th>
+              <th>Item</th>
+              <th>Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let o of orders">
+              <td>{{ o.id }}</td>
+              <td>{{ o.customerName }}</td>
+              <td>{{ o.quantity }}x {{ o.itemName }} ({{ o.deliveryDate }})</td>
+              <td>${{ o.totalPrice }}</td>
+              <td>
+                <button class="btn-danger" (click)="cancelOrder(o.id)">Cancel</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>

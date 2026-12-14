@@ -1,0 +1,19 @@
+# Secrets & local DB
+appsettings.Development.json
+*.db
+.env
+
+# .NET
+bin/
+obj/
+.vs/
+*.user
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Python
+.venv/
+__pycache__/
