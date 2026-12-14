@@ -1,0 +1,86 @@
+<div class="voice-card">
+  <div class="voice-header">
+    <h3>Voice Consultation Input (Web Speech API)</h3>
+    <label class="lang-picker">
+      Language:
+      <select [(ngModel)]="selectedLanguage" [disabled]="speechService.isRecording()">
+        <option value="en-US">English (US)</option>
+        <option value="en-IN">English (India)</option>
+        <option value="en-GB">English (UK)</option>
+      </select>
+    </label>
+  </div>
+
+  @if (!speechService.isSupported()) {
+    <div class="alert alert-warning">
+      Web Speech API is not supported in this browser. Please use Google Chrome or Microsoft Edge, or switch to Text Input.
+    </div>
+  }
+
+  <div class="controls">
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="start()"
+      [disabled]="!speechService.isSupported() || speechService.isRecording() || isAnalyzing"
+    >
+      Start Recording
+    </button>
+
+    <button
+      type="button"
+      class="btn btn-danger"
+      (click)="stop()"
+      [disabled]="!speechService.isRecording()"
+    >
+      Stop Recording
+    </button>
+
+    <button
+      type="button"
+      class="btn btn-secondary"
+      (click)="clear()"
+      [disabled]="speechService.isRecording() || isAnalyzing"
+    >
+      Clear
+    </button>
+
+    @if (speechService.isRecording()) {
+      <span class="recording-badge">Recording... Speak now</span>
+    }
+  </div>
+
+  @if (speechService.errorMessage(); as error) {
+    <div class="alert alert-error">
+      {{ error }}
+    </div>
+  }
+
+  @if (speechService.interimTranscript()) {
+    <div class="interim-box">
+      <strong>Listening:</strong> {{ speechService.interimTranscript() }}
+    </div>
+  }
+
+  <label class="transcript-label" for="voiceTranscript">
+    Transcribed Text (editable before submitting):
+  </label>
+  <textarea
+    id="voiceTranscript"
+    rows="5"
+    [ngModel]="speechService.finalTranscript()"
+    (ngModelChange)="onTranscriptEdit($event)"
+    placeholder="Click 'Start Recording' and speak the consultation, or edit the transcription here..."
+  ></textarea>
+
+  <div class="submit-row">
+    <button
+      type="button"
+      class="btn btn-success"
+      (click)="analyzeTranscript()"
+      [disabled]="isAnalyzing || !speechService.finalTranscript().trim()"
+    >
+      {{ isAnalyzing ? 'Analyzing...' : 'Extract from Voice Transcript' }}
+    </button>
+  </div>
+</div>

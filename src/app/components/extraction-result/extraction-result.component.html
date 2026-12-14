@@ -1,0 +1,702 @@
+<div class="result-container">
+  <!-- Classification Summary Board -->
+  <section class="summary-board">
+    <h2>Consultation Extraction &amp; Doctor Review</h2>
+    <p class="subtitle">
+      Consultation Date: <strong>{{ consultationDate }}</strong>
+      @if (reviewState.approved) {
+        <span class="badge badge-approved">APPROVED BY DOCTOR ({{ reviewState.approvedAt | date:'short' }})</span>
+      } @else {
+        <span class="badge badge-pending">PENDING DOCTOR REVIEW</span>
+      }
+    </p>
+
+    @if (missingRequiredFields.length > 0) {
+      <div class="alert alert-missing">
+        <strong>Missing Required Fields ({{ missingRequiredFields.length }}):</strong>
+        {{ missingRequiredFields.join(', ') }}
+      </div>
+    }
+
+    @if (getUnconfirmedInferredCount() > 0) {
+      <div class="alert alert-inferred">
+        <strong>Doctor Confirmation Required:</strong>
+        {{ getUnconfirmedInferredCount() }} inferred item(s) must be reviewed and confirmed before approving this consultation.
+      </div>
+    }
+
+    <div class="summary-columns">
+      <div class="summary-col col-extracted">
+        <h3>Extracted ({{ extraction.extraction_summary.extracted.length }})</h3>
+        <ul>
+          @for (item of extraction.extraction_summary.extracted; track item) {
+            <li>{{ item }}</li>
+          } @empty {
+            <li class="empty-note">None</li>
+          }
+        </ul>
+      </div>
+
+      <div class="summary-col col-inferred">
+        <h3>Inferred ({{ extraction.extraction_summary.inferred.length }})</h3>
+        <ul>
+          @for (item of extraction.extraction_summary.inferred; track item) {
+            <li>{{ item }}</li>
+          } @empty {
+            <li class="empty-note">None</li>
+          }
+        </ul>
+      </div>
+
+      <div class="summary-col col-missing">
+        <h3>Missing ({{ extraction.extraction_summary.missing.length }})</h3>
+        <ul>
+          @for (item of extraction.extraction_summary.missing; track item) {
+            <li>{{ item }}</li>
+          } @empty {
+            <li class="empty-note">None</li>
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. Patient Information -->
+  <section class="section-card">
+    <h3>1. Patient Information</h3>
+    <div class="fields-grid">
+      <!-- patient_name -->
+      <div class="field-box" [ngClass]="'status-' + extraction.patient_name.status">
+        <div class="field-header">
+          <label>Patient Name <span class="req-tag">Required</span></label>
+          <span class="status-pill">{{ extraction.patient_name.status | uppercase }}</span>
+        </div>
+        @if (extraction.patient_name.status === 'missing' || isEditing('patient_name')) {
+          <input
+            type="text"
+            #nameInput
+            [value]="extraction.patient_name.value ?? ''"
+            placeholder="Enter missing patient name"
+            [disabled]="reviewState.approved"
+          />
+          <button
+            type="button"
+            class="btn-sm"
+            (click)="updateStringField(extraction.patient_name, nameInput.value, 'patient_name')"
+            [disabled]="reviewState.approved"
+          >
+            Save
+          </button>
+        } @else {
+          <div class="field-value">
+            <span>{{ extraction.patient_name.value }}</span>
+            <button type="button" class="btn-link" (click)="toggleEdit('patient_name')" [disabled]="reviewState.approved">
+              Edit
+            </button>
+          </div>
+          @if (extraction.patient_name.source) {
+            <small class="source-text">Source: {{ extraction.patient_name.source }}</small>
+          }
+        }
+      </div>
+
+      <!-- patient_id -->
+      <div class="field-box" [ngClass]="'status-' + extraction.patient_id.status">
+        <div class="field-header">
+          <label>Patient ID <span class="req-tag">Required</span></label>
+          <span class="status-pill">{{ extraction.patient_id.status | uppercase }}</span>
+        </div>
+        @if (extraction.patient_id.status === 'missing' || isEditing('patient_id')) {
+          <input
+            type="text"
+            #idInput
+            [value]="extraction.patient_id.value ?? ''"
+            placeholder="Enter missing patient ID"
+            [disabled]="reviewState.approved"
+          />
+          <button
+            type="button"
+            class="btn-sm"
+            (click)="updateStringField(extraction.patient_id, idInput.value, 'patient_id')"
+            [disabled]="reviewState.approved"
+          >
+            Save
+          </button>
+        } @else {
+          <div class="field-value">
+            <span>{{ extraction.patient_id.value }}</span>
+            <button type="button" class="btn-link" (click)="toggleEdit('patient_id')" [disabled]="reviewState.approved">
+              Edit
+            </button>
+          </div>
+          @if (extraction.patient_id.source) {
+            <small class="source-text">Source: {{ extraction.patient_id.source }}</small>
+          }
+        }
+      </div>
+
+      <!-- age -->
+      <div class="field-box" [ngClass]="'status-' + extraction.age.status">
+        <div class="field-header">
+          <label>Age <span class="req-tag">Required</span></label>
+          <span class="status-pill">{{ extraction.age.status | uppercase }}</span>
+        </div>
+        @if (extraction.age.status === 'missing' || isEditing('age')) {
+          <input
+            type="number"
+            min="0"
+            max="130"
+            #ageInput
+            [value]="extraction.age.value ?? ''"
+            placeholder="Enter missing age"
+            [disabled]="reviewState.approved"
+          />
+          <button
+            type="button"
+            class="btn-sm"
+            (click)="updateNumberField(extraction.age, ageInput.value, 'age')"
+            [disabled]="reviewState.approved"
+          >
+            Save
+          </button>
+        } @else {
+          <div class="field-value">
+            <span>{{ extraction.age.value }}</span>
+            <button type="button" class="btn-link" (click)="toggleEdit('age')" [disabled]="reviewState.approved">
+              Edit
+            </button>
+          </div>
+          @if (extraction.age.source) {
+            <small class="source-text">Source: {{ extraction.age.source }}</small>
+          }
+        }
+      </div>
+
+      <!-- sex -->
+      <div class="field-box" [ngClass]="'status-' + extraction.sex.status">
+        <div class="field-header">
+          <label>Sex <span class="req-tag">Required</span></label>
+          <span class="status-pill">{{ extraction.sex.status | uppercase }}</span>
+        </div>
+        @if (extraction.sex.status === 'missing' || isEditing('sex')) {
+          <select #sexSelect [value]="extraction.sex.value ?? ''" [disabled]="reviewState.approved">
+            <option value="">-- Select --</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+          <button
+            type="button"
+            class="btn-sm"
+            (click)="updateStringField(extraction.sex, sexSelect.value, 'sex')"
+            [disabled]="reviewState.approved"
+          >
+            Save
+          </button>
+        } @else {
+          <div class="field-value">
+            <span>{{ extraction.sex.value }}</span>
+            <button type="button" class="btn-link" (click)="toggleEdit('sex')" [disabled]="reviewState.approved">
+              Edit
+            </button>
+          </div>
+          @if (extraction.sex.source) {
+            <small class="source-text">Source: {{ extraction.sex.source }}</small>
+          }
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Clinical Details -->
+  <section class="section-card">
+    <h3>2. Clinical Details</h3>
+    <div class="fields-grid">
+      <div class="field-box" [ngClass]="'status-' + extraction.chief_complaint.status">
+        <div class="field-header">
+          <label>Chief Complaint <span class="req-tag">Required</span></label>
+          <span class="status-pill">{{ extraction.chief_complaint.status | uppercase }}</span>
+        </div>
+        @if (extraction.chief_complaint.status === 'missing' || isEditing('chief_complaint')) {
+          <input
+            type="text"
+            #complaintInput
+            [value]="extraction.chief_complaint.value ?? ''"
+            placeholder="Enter chief complaint"
+            [disabled]="reviewState.approved"
+          />
+          <button
+            type="button"
+            class="btn-sm"
+            (click)="updateStringField(extraction.chief_complaint, complaintInput.value, 'chief_complaint')"
+            [disabled]="reviewState.approved"
+          >
+            Save
+          </button>
+        } @else {
+          <div class="field-value">
+            <span>{{ extraction.chief_complaint.value }}</span>
+            <button type="button" class="btn-link" (click)="toggleEdit('chief_complaint')" [disabled]="reviewState.approved">
+              Edit
+            </button>
+          </div>
+          @if (extraction.chief_complaint.source) {
+            <small class="source-text">Source: {{ extraction.chief_complaint.source }}</small>
+          }
+        }
+      </div>
+
+      <div class="field-box" [ngClass]="'status-' + extraction.duration.status">
+        <div class="field-header">
+          <label>Duration <span class="req-tag">Required</span></label>
+          <span class="status-pill">{{ extraction.duration.status | uppercase }}</span>
+        </div>
+        @if (extraction.duration.status === 'missing' || isEditing('duration')) {
+          <input
+            type="text"
+            #durationInput
+            [value]="extraction.duration.value ?? ''"
+            placeholder="e.g. 3 days"
+            [disabled]="reviewState.approved"
+          />
+          <button
+            type="button"
+            class="btn-sm"
+            (click)="updateStringField(extraction.duration, durationInput.value, 'duration')"
+            [disabled]="reviewState.approved"
+          >
+            Save
+          </button>
+        } @else {
+          <div class="field-value">
+            <span>{{ extraction.duration.value }}</span>
+            <button type="button" class="btn-link" (click)="toggleEdit('duration')" [disabled]="reviewState.approved">
+              Edit
+            </button>
+          </div>
+          @if (extraction.duration.source) {
+            <small class="source-text">Source: {{ extraction.duration.source }}</small>
+          }
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Vitals -->
+  <section class="section-card">
+    <h3>3. Vitals</h3>
+    <div class="fields-grid">
+      <div class="field-box" [ngClass]="'status-' + extraction.vitals.bp_systolic.status">
+        <div class="field-header">
+          <label>BP Systolic (mmHg)</label>
+          <span class="status-pill">{{ extraction.vitals.bp_systolic.status | uppercase }}</span>
+        </div>
+        @if (extraction.vitals.bp_systolic.status === 'missing' || isEditing('bp_systolic')) {
+          <input
+            type="number"
+            #sysInput
+            [value]="extraction.vitals.bp_systolic.value ?? ''"
+            placeholder="e.g. 120"
+            [disabled]="reviewState.approved"
+          />
+          <button
+            type="button"
+            class="btn-sm"
+            (click)="updateNumberField(extraction.vitals.bp_systolic, sysInput.value, 'bp_systolic')"
+            [disabled]="reviewState.approved"
+          >
+            Save
+          </button>
+        } @else {
+          <div class="field-value">
+            <span>{{ extraction.vitals.bp_systolic.value }}</span>
+            <button type="button" class="btn-link" (click)="toggleEdit('bp_systolic')" [disabled]="reviewState.approved">
+              Edit
+            </button>
+          </div>
+          @if (extraction.vitals.bp_systolic.ambiguous) {
+            <small class="review-flag">Flagged: {{ extraction.vitals.bp_systolic.review_note }}</small>
+          }
+        }
+      </div>
+
+      <div class="field-box" [ngClass]="'status-' + extraction.vitals.bp_diastolic.status">
+        <div class="field-header">
+          <label>BP Diastolic (mmHg)</label>
+          <span class="status-pill">{{ extraction.vitals.bp_diastolic.status | uppercase }}</span>
+        </div>
+        @if (extraction.vitals.bp_diastolic.status === 'missing' || isEditing('bp_diastolic')) {
+          <input
+            type="number"
+            #diaInput
+            [value]="extraction.vitals.bp_diastolic.value ?? ''"
+            placeholder="e.g. 80"
+            [disabled]="reviewState.approved"
+          />
+          <button
+            type="button"
+            class="btn-sm"
+            (click)="updateNumberField(extraction.vitals.bp_diastolic, diaInput.value, 'bp_diastolic')"
+            [disabled]="reviewState.approved"
+          >
+            Save
+          </button>
+        } @else {
+          <div class="field-value">
+            <span>{{ extraction.vitals.bp_diastolic.value }}</span>
+            <button type="button" class="btn-link" (click)="toggleEdit('bp_diastolic')" [disabled]="reviewState.approved">
+              Edit
+            </button>
+          </div>
+          @if (extraction.vitals.bp_diastolic.ambiguous) {
+            <small class="review-flag">Flagged: {{ extraction.vitals.bp_diastolic.review_note }}</small>
+          }
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Medical History -->
+  <section class="section-card">
+    <h3>4. Medical History</h3>
+    @if (extraction.history.length === 0) {
+      <p class="empty-note">No medical history mentioned in the conversation.</p>
+    } @else {
+      <ul class="item-list">
+        @for (item of extraction.history; track $index) {
+          <li [ngClass]="'status-' + item.status">
+            <strong>{{ item.value }}</strong>
+            <span class="status-pill">{{ item.status | uppercase }}</span>
+            @if (item.source) {
+              <small class="source-text">({{ item.source }})</small>
+            }
+            @if (item.status === 'inferred' && !item.confirmed) {
+              <button type="button" class="btn-confirm" (click)="confirmInferredField(item)" [disabled]="reviewState.approved">
+                Confirm
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    }
+    <div class="inline-add">
+      <input type="text" #newHistoryInput placeholder="Add medical history..." [disabled]="reviewState.approved" />
+      <button
+        type="button"
+        class="btn-sm"
+        (click)="addHistoryItem(newHistoryInput.value); newHistoryInput.value = ''"
+        [disabled]="reviewState.approved"
+      >
+        Add History
+      </button>
+    </div>
+  </section>
+
+  <!-- 5. Medications -->
+  <section class="section-card">
+    <div class="section-header-row">
+      <h3>5. Medications</h3>
+      <button type="button" class="btn-sm" (click)="addBlankMedication()" [disabled]="reviewState.approved">
+        + Add Medication
+      </button>
+    </div>
+
+    @if (extraction.medications.length === 0) {
+      <p class="empty-note">No medications mentioned in the conversation.</p>
+    } @else {
+      @for (med of extraction.medications; track $index; let idx = $index) {
+        <div class="med-card">
+          <h4>Medication #{{ idx + 1 }}</h4>
+          <div class="fields-grid">
+            <!-- Name -->
+            <div class="field-box" [ngClass]="'status-' + med.name.status">
+              <div class="field-header">
+                <label>Medication Name <span class="req-tag">Required</span></label>
+                <span class="status-pill">{{ med.name.status | uppercase }}</span>
+              </div>
+              @if (med.name.status === 'missing' || isEditing('med_name_' + idx)) {
+                <input type="text" #medNameInput [value]="med.name.value ?? ''" placeholder="Enter medication name" [disabled]="reviewState.approved" />
+                <button type="button" class="btn-sm" (click)="updateStringField(med.name, medNameInput.value, 'med_name_' + idx)" [disabled]="reviewState.approved">Save</button>
+              } @else {
+                <div class="field-value">
+                  <span>{{ med.name.value }}</span>
+                  <button type="button" class="btn-link" (click)="toggleEdit('med_name_' + idx)" [disabled]="reviewState.approved">Edit</button>
+                </div>
+              }
+            </div>
+
+            <!-- Dose -->
+            <div class="field-box" [ngClass]="'status-' + med.dose.status">
+              <div class="field-header">
+                <label>Dose <span class="req-tag">Required</span></label>
+                <span class="status-pill">{{ med.dose.status | uppercase }}</span>
+              </div>
+              @if (med.dose.status === 'missing' || isEditing('med_dose_' + idx)) {
+                <input type="text" #medDoseInput [value]="med.dose.value ?? ''" placeholder="e.g. 500 mg" [disabled]="reviewState.approved" />
+                <button type="button" class="btn-sm" (click)="updateStringField(med.dose, medDoseInput.value, 'med_dose_' + idx)" [disabled]="reviewState.approved">Save</button>
+              } @else {
+                <div class="field-value">
+                  <span>{{ med.dose.value }}</span>
+                  <button type="button" class="btn-link" (click)="toggleEdit('med_dose_' + idx)" [disabled]="reviewState.approved">Edit</button>
+                </div>
+              }
+            </div>
+
+            <!-- Frequency -->
+            <div class="field-box" [ngClass]="'status-' + med.frequency.status">
+              <div class="field-header">
+                <label>Frequency <span class="req-tag">Required</span></label>
+                <span class="status-pill">{{ med.frequency.status | uppercase }}</span>
+              </div>
+              @if (med.frequency.status === 'missing' || isEditing('med_freq_' + idx)) {
+                <input type="text" #medFreqInput [value]="med.frequency.value ?? ''" placeholder="e.g. twice daily" [disabled]="reviewState.approved" />
+                <button type="button" class="btn-sm" (click)="updateStringField(med.frequency, medFreqInput.value, 'med_freq_' + idx)" [disabled]="reviewState.approved">Save</button>
+              } @else {
+                <div class="field-value">
+                  <span>{{ med.frequency.value }}</span>
+                  <button type="button" class="btn-link" (click)="toggleEdit('med_freq_' + idx)" [disabled]="reviewState.approved">Edit</button>
+                </div>
+              }
+            </div>
+
+            <!-- Action -->
+            <div class="field-box" [ngClass]="'status-' + med.action.status">
+              <div class="field-header">
+                <label>Action</label>
+                <span class="status-pill">{{ med.action.status | uppercase }}</span>
+              </div>
+              @if (med.action.status === 'missing' || isEditing('med_action_' + idx)) {
+                <select #medActionSelect [value]="med.action.value ?? ''" [disabled]="reviewState.approved">
+                  <option value="">-- Select --</option>
+                  <option value="start">start</option>
+                  <option value="continue">continue</option>
+                  <option value="stop">stop</option>
+                </select>
+                <button type="button" class="btn-sm" (click)="updateMedicationAction(med.action, medActionSelect.value, 'med_action_' + idx)" [disabled]="reviewState.approved">Save</button>
+              } @else {
+                <div class="field-value">
+                  <span>{{ med.action.value }}</span>
+                  <button type="button" class="btn-link" (click)="toggleEdit('med_action_' + idx)" [disabled]="reviewState.approved">Edit</button>
+                </div>
+                @if (med.action.source) {
+                  <small class="source-text">Source: {{ med.action.source }}</small>
+                }
+              }
+            </div>
+          </div>
+        </div>
+      }
+    }
+  </section>
+
+  <!-- 6. Investigations -->
+  <section class="section-card">
+    <h3>6. Investigations</h3>
+    @if (extraction.investigations.length === 0) {
+      <p class="empty-note">No investigations advised in the conversation.</p>
+    } @else {
+      <ul class="item-list">
+        @for (inv of extraction.investigations; track $index) {
+          <li [ngClass]="'status-' + inv.status">
+            <strong>{{ inv.value }}</strong>
+            <span class="status-pill">{{ inv.status | uppercase }}</span>
+            @if (inv.source) {
+              <small class="source-text">({{ inv.source }})</small>
+            }
+            @if (inv.status === 'inferred' && !inv.confirmed) {
+              <button type="button" class="btn-confirm" (click)="confirmInferredField(inv)" [disabled]="reviewState.approved">
+                Confirm
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    }
+    <div class="inline-add">
+      <input type="text" #newInvInput placeholder="Add investigation (e.g. CBC)..." [disabled]="reviewState.approved" />
+      <button
+        type="button"
+        class="btn-sm"
+        (click)="addInvestigationItem(newInvInput.value); newInvInput.value = ''"
+        [disabled]="reviewState.approved"
+      >
+        Add Investigation
+      </button>
+    </div>
+  </section>
+
+  <!-- 7. Diagnosis -->
+  <section class="section-card">
+    <h3>7. Diagnosis (Suspected vs. Confirmed)</h3>
+    @if (extraction.diagnosis.length === 0) {
+      <p class="empty-note">No diagnosis mentioned in the conversation.</p>
+    } @else {
+      <ul class="item-list">
+        @for (diag of extraction.diagnosis; track $index; let idx = $index) {
+          <li [ngClass]="'status-' + diag.name.status">
+            <strong>{{ diag.name.value }}</strong>
+            <span class="certainty-badge" [ngClass]="'certainty-' + diag.certainty">
+              {{ diag.certainty | uppercase }}
+            </span>
+            <span class="status-pill">{{ diag.name.status | uppercase }}</span>
+            @if (diag.name.review_note) {
+              <small class="review-flag">{{ diag.name.review_note }}</small>
+            }
+            @if (diag.name.status === 'inferred' && !diag.name.confirmed) {
+              <button type="button" class="btn-confirm" (click)="confirmInferredField(diag.name)" [disabled]="reviewState.approved">
+                Confirm Diagnosis
+              </button>
+            }
+            <select
+              [value]="diag.certainty"
+              (change)="updateDiagnosisCertainty(idx, $any($event.target).value)"
+              [disabled]="reviewState.approved"
+            >
+              <option value="suspected">suspected</option>
+              <option value="confirmed">confirmed</option>
+            </select>
+          </li>
+        }
+      </ul>
+    }
+    <div class="inline-add">
+      <input type="text" #newDiagInput placeholder="Add diagnosis..." [disabled]="reviewState.approved" />
+      <select #newDiagCertainty [disabled]="reviewState.approved">
+        <option value="suspected">suspected</option>
+        <option value="confirmed">confirmed</option>
+      </select>
+      <button
+        type="button"
+        class="btn-sm"
+        (click)="addDiagnosisItem(newDiagInput.value, $any(newDiagCertainty.value)); newDiagInput.value = ''"
+        [disabled]="reviewState.approved"
+      >
+        Add Diagnosis
+      </button>
+    </div>
+  </section>
+
+  <!-- 8. Follow-up Date -->
+  <section class="section-card">
+    <h3>8. Follow-up Date</h3>
+    <div class="field-box" [ngClass]="'status-' + extraction.follow_up_date.status">
+      <div class="field-header">
+        <label>Follow-up Appointment</label>
+        <span class="status-pill">{{ extraction.follow_up_date.status | uppercase }}</span>
+      </div>
+
+      @if (extraction.follow_up_date.status === 'missing') {
+        <p class="empty-note">No follow-up date mentioned. Set a date if needed:</p>
+        <div class="inline-add">
+          <input type="date" #missingFollowUpInput [disabled]="reviewState.approved" />
+          <button
+            type="button"
+            class="btn-sm"
+            (click)="updateFollowUpActualDate(missingFollowUpInput.value)"
+            [disabled]="reviewState.approved"
+          >
+            Set Date
+          </button>
+        </div>
+      } @else {
+        <div class="followup-details">
+          <div><strong>Original Phrase:</strong> {{ extraction.follow_up_date.original_phrase ?? 'N/A' }}</div>
+          @if (extraction.follow_up_date.start_date && extraction.follow_up_date.end_date) {
+            <div>
+              <strong>Inferred Date Range:</strong>
+              {{ extraction.follow_up_date.start_date }} to {{ extraction.follow_up_date.end_date }}
+            </div>
+          }
+          <div>
+            <strong>Actual Appointment Date:</strong>
+            {{ extraction.follow_up_date.actual_date ?? 'null (range not converted automatically)' }}
+          </div>
+          @if (extraction.follow_up_date.source) {
+            <small class="source-text">Source: {{ extraction.follow_up_date.source }}</small>
+          }
+          @if (extraction.follow_up_date.review_note) {
+            <div class="review-flag">{{ extraction.follow_up_date.review_note }}</div>
+          }
+
+          <div class="followup-actions">
+            @if (extraction.follow_up_date.status === 'inferred') {
+              @if (extraction.follow_up_date.confirmed) {
+                <span class="confirmed-tag">Confirmed by Doctor</span>
+              } @else {
+                <button
+                  type="button"
+                  class="btn-confirm"
+                  (click)="confirmFollowUpDate()"
+                  [disabled]="reviewState.approved"
+                >
+                  Confirm Inferred Follow-up
+                </button>
+              }
+            }
+            <input
+              type="date"
+              #exactFollowUpInput
+              [value]="extraction.follow_up_date.actual_date ?? ''"
+              [disabled]="reviewState.approved"
+            />
+            <button
+              type="button"
+              class="btn-sm"
+              (click)="updateFollowUpActualDate(exactFollowUpInput.value)"
+              [disabled]="reviewState.approved"
+            >
+              Set Exact Date
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Doctor Final Approval -->
+  <section class="section-card approval-card">
+    <h3>Doctor Review &amp; Approval</h3>
+    <label for="doctorNotes">Doctor Review Notes (optional):</label>
+    <textarea
+      id="doctorNotes"
+      rows="2"
+      [ngModel]="reviewState.doctorNotes"
+      (ngModelChange)="updateDoctorNotes($event)"
+      [disabled]="reviewState.approved"
+      placeholder="Add clinical review notes or clarifications..."
+    ></textarea>
+
+    <div class="approval-actions">
+      @if (!reviewState.approved) {
+        <button
+          type="button"
+          class="btn-approve"
+          (click)="approveConsultation()"
+          [disabled]="getUnconfirmedInferredCount() > 0"
+        >
+          Approve Consultation
+        </button>
+        @if (getUnconfirmedInferredCount() > 0) {
+          <span class="review-flag">
+            Confirm all {{ getUnconfirmedInferredCount() }} inferred item(s) before approving.
+          </span>
+        }
+      } @else {
+        <button type="button" class="btn-secondary" (click)="reopenForEditing()">
+          Reopen for Editing
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- Structured JSON Output -->
+  <section class="section-card">
+    <div class="section-header-row">
+      <h3>Structured JSON Output</h3>
+      <button type="button" class="btn-sm" (click)="copyJson()">
+        {{ copiedJson ? 'Copied!' : 'Copy JSON' }}
+      </button>
+    </div>
+    <pre class="json-preview">{{ getFormattedJson() }}</pre>
+  </section>
+</div>

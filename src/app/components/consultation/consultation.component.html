@@ -1,0 +1,151 @@
+<div class="page-wrapper">
+  <header class="app-header">
+    <h1>Clinical Consultation AI Agent</h1>
+    <p>
+      100% frontend-only Angular 19 assistant. Extracts clinical fields, classifies each as
+      <strong>Extracted</strong>, <strong>Inferred</strong>, or <strong>Missing</strong>, and requires doctor approval.
+    </p>
+  </header>
+
+  <!-- Configuration & Consultation Date -->
+  <section class="card config-card">
+    <h2>1. Consultation &amp; AI Configuration</h2>
+    <div class="config-grid">
+      <div>
+        <label for="consultationDate">Consultation Date:</label>
+        <input
+          id="consultationDate"
+          type="date"
+          [(ngModel)]="consultationDate"
+        />
+      </div>
+
+      <div>
+        <label for="providerMode">AI Provider Mode:</label>
+        <select
+          id="providerMode"
+          [ngModel]="aiConfig.mode"
+          (ngModelChange)="onProviderModeChange($event)"
+        >
+          <option value="mock">Mock Mode (Offline Sample NLP - No Key Needed)</option>
+          <option value="openai">OpenAI API (Browser Experimentation)</option>
+          <option value="gemini">Google Gemini API (Browser Experimentation)</option>
+        </select>
+      </div>
+
+      @if (aiConfig.mode !== 'mock') {
+        <div>
+          <label for="aiModel">Model:</label>
+          <input id="aiModel" type="text" [(ngModel)]="aiConfig.model" />
+        </div>
+
+        <div>
+          <label for="aiKey">API Key (never stored in source):</label>
+          <input
+            id="aiKey"
+            type="password"
+            [(ngModel)]="aiConfig.apiKey"
+            placeholder="Paste key for local test only"
+          />
+        </div>
+      }
+    </div>
+
+    @if (aiConfig.mode !== 'mock') {
+      <div class="security-note">
+        <strong>Security Warning:</strong> Direct browser API calls with an API key are only suitable for experimentation with non-sensitive sample data. Never use real patient data or embed private keys in frontend code.
+      </div>
+    }
+  </section>
+
+  <!-- Sample Conversations -->
+  <section class="card">
+    <h2>2. Sample Test Conversations</h2>
+    <div class="sample-buttons">
+      @for (sample of sampleConversations; track sample.label) {
+        <button type="button" class="btn-outline" (click)="loadSample(sample.text)">
+          {{ sample.label }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- Input Selection (Text or Voice) -->
+  <section class="card">
+    <div class="mode-tabs">
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="inputMode === 'text'"
+        (click)="inputMode = 'text'"
+      >
+        Text Input
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="inputMode === 'voice'"
+        (click)="inputMode = 'voice'"
+      >
+        Voice Input (Web Speech API)
+      </button>
+    </div>
+
+    @if (inputMode === 'text') {
+      <div class="text-input-panel">
+        <label for="conversationTextarea">Doctor-Patient Conversation:</label>
+        <textarea
+          id="conversationTextarea"
+          rows="6"
+          [(ngModel)]="conversationText"
+          placeholder="Paste or type the doctor-patient conversation here..."
+        ></textarea>
+        <div class="submit-actions">
+          <button
+            type="button"
+            class="btn-primary"
+            (click)="analyzeConversation()"
+            [disabled]="isAnalyzing || !conversationText.trim()"
+          >
+            {{ isAnalyzing ? 'Analyzing Conversation...' : 'Analyze Conversation' }}
+          </button>
+        </div>
+      </div>
+    } @else {
+      <app-voice-input
+        [isAnalyzing]="isAnalyzing"
+        (submitConversation)="analyzeConversation($event)"
+      ></app-voice-input>
+    }
+  </section>
+
+  <!-- Errors & Validation Warnings -->
+  @if (errorMessage) {
+    <div class="alert alert-error">
+      <strong>Extraction Error:</strong> {{ errorMessage }}
+    </div>
+  }
+
+  @if (warnings.length > 0) {
+    <div class="alert alert-warning">
+      <strong>Validation Warnings:</strong>
+      <ul>
+        @for (warning of warnings; track warning) {
+          <li>{{ warning }}</li>
+        }
+      </ul>
+    </div>
+  }
+
+  <!-- Structured Extraction & Doctor Review -->
+  @if (extractionResult) {
+    <app-extraction-result
+      [extraction]="extractionResult"
+      [missingRequiredFields]="missingRequiredFields"
+      [consultationDate]="consultationDate"
+      [reviewState]="reviewState"
+      (extractionChanged)="onExtractionChanged($event)"
+      (approvalChanged)="onApprovalChanged($event)"
+    ></app-extraction-result>
+  }
+</div>
