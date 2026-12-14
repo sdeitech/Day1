@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConciergeAI — Production Multi-Business Console</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 14px 24px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.2);
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand h1 { margin: 0; font-size: 1.3rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .brand p { margin: 2px 0 0; font-size: 0.82rem; color: #cbd5e1; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .engine-badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #e2e8f0;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .top-btn {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .top-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+    /* Layout */
+    .container {
+      max-width: 1320px;
+      margin: 20px auto 32px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 1.28fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 980px) { .container { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-header h2 { margin: 0; font-size: 1.04rem; font-weight: 700; }
+
+    /* Chat */
+    .chat-log {
+      height: 440px;
+      overflow-y: auto;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      max-width: 86%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      line-height: 1.5;
+      position: relative;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-meta {
+      font-size: 0.69rem;
+      opacity: 0.72;
+      margin-top: 5px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .typing {
+      align-self: flex-start;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-style: italic;
+      padding: 6px 10px;
+    }
+    .quick-prompts { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+    .quick-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .quick-btn:hover { background: var(--primary-soft); border-color: #bfdbfe; color: var(--primary); }
+
+    .input-row { display: flex; gap: 8px; }
+    .input-row input {
+      flex: 1;
+      padding: 10px 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: var(--surface-alt);
+    }
+    .input-row input:focus { outline: none; border-color: var(--primary); background: #fff; }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn.primary:hover { background: var(--primary-hover); }
+    .btn.recording { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* KPIs */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 680px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kpi-label { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 1.25rem; font-weight: 800; margin-top: 2px; }
+
+    /* Dashboard Tabs & Filters */
+    .dash-tabs {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+    .dash-tab {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .dash-tab.active { background: #fff; color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin: 12px 0;
+      flex-wrap: wrap;
+    }
+    .filter-bar input, .filter-bar select {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.83rem;
+      background: #fff;
+    }
+    .filter-bar input { flex: 1; min-width: 160px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: #f1f5f9; font-size: 0.74rem; text-transform: uppercase; color: var(--muted); }
+    .pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .pill-confirmed { background: #dcfce7; color: #166534; }
+    .pill-cancelled { background: #fee2e2; color: #991b1b; }
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe; }
+    .panel-hidden { display: none; }
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 600px) { .catalog-grid { grid-template-columns: 1fr; } }
+    .cat-card {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .cat-title { font-weight: 700; font-size: 0.88rem; }
+    .cat-sub { font-size: 0.76rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>✨ ConciergeAI</h1>
+        <p>Multi-Business Conversational Assistant · Evergreen Wellness Clinic &amp; Bloom &amp; Co. Florist</p>
+      </div>
+      <div class="top-actions">
+        <span id="engineBadge" class="engine-badge">Engine: Ready</span>
+        <button id="newChatBtn" class="top-btn" type="button">+ New Chat</button>
+        <button id="refreshBtn" class="top-btn" type="button">↻ Refresh</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Left: Interactive Chat -->
+    <section class="card">
+      <div class="card-header">
+        <h2>💬 Concierge Chat</h2>
+      </div>
+      <div id="chatLog" class="chat-log"></div>
+
+      <div class="quick-prompts">
+        <button class="quick-btn" data-q="What services does the wellness clinic offer?">🏥 Clinic Services</button>
+        <button class="quick-btn" data-q="Check available appointment slots for tomorrow.">📅 Check Slots</button>
+        <button class="quick-btn" data-q="Show me the florist catalog.">🌸 Florist Catalog</button>
+        <button class="quick-btn" data-q="Book a Dental Checkup for Kartik Chauhan (9876543210) on 2026-12-20 at 10:00">🗓️ Sample Booking</button>
+        <button class="quick-btn" data-q="Order 2 Classic Red Roses for Priya (9988776655) to 221 Baker Street on 2026-12-22">💐 Sample Order</button>
+      </div>
+
+      <div class="input-row">
+        <button id="micBtn" class="btn" type="button" title="Dictate message">🎙️</button>
+        <input id="chatInput" type="text" placeholder="Ask about services, slots, booking, or placing an order..." />
+        <button id="sendBtn" class="btn primary" type="button">Send</button>
+      </div>
+    </section>
+
+    <!-- Right: Production Dashboard -->
+    <section class="card">
+      <div class="card-header">
+        <h2>📊 Live Operations Dashboard</h2>
+        <div class="dash-tabs">
+          <button class="dash-tab active" data-tab="appointments" type="button">Appointments</button>
+          <button class="dash-tab" data-tab="orders" type="button">Orders</button>
+          <button class="dash-tab" data-tab="catalog" type="button">Services &amp; Catalog</button>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-label">Active Appointments</div>
+          <div id="kpiAppts" class="kpi-val">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Active Orders</div>
+          <div id="kpiOrders" class="kpi-val">0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Order Revenue</div>
+          <div id="kpiRevenue" class="kpi-val">$0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Offerings</div>
+          <div id="kpiItems" class="kpi-val">0</div>
+        </div>
+      </div>
+
+      <!-- Appointments Panel -->
+      <div id="panel-appointments">
+        <div class="filter-bar">
+          <input id="apptSearch" type="text" placeholder="Search by Ref ID, customer, or service..." />
+          <select id="apptStatus">
+            <option value="all">All Status</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <table>
+          <thead><tr><th>Ref ID</th><th>Customer</th><th>Service</th><th>Date &amp; Time</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="apptsBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Orders Panel -->
+      <div id="panel-orders" class="panel-hidden">
+        <div class="filter-bar">
+          <input id="orderSearch" type="text" placeholder="Search by Ref ID, customer, or item..." />
+          <select id="orderStatus">
+            <option value="all">All Status</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <table>
+          <thead><tr><th>Ref ID</th><th>Customer</th><th>Item</th><th>Delivery</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Catalog & Services Panel -->
+      <div id="panel-catalog" class="panel-hidden">
+        <div style="font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin: 8px 0;">Evergreen Wellness Clinic</div>
+        <div id="servicesGrid" class="catalog-grid"></div>
+        <div style="font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin: 14px 0 8px;">Bloom &amp; Co. Florist</div>
+        <div id="catalogGrid" class="catalog-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let sessionId = "sess-" + Math.random().toString(36).slice(2, 10);
+    let dashData = { appointments: [], orders: [], services: [], catalog: [] };
+
+    const chatLog = document.getElementById("chatLog");
+    const chatInput = document.getElementById("chatInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const micBtn = document.getElementById("micBtn");
+    const engineBadge = document.getElementById("engineBadge");
+
+    function initWelcome() {
+      chatLog.innerHTML = "";
+      appendMsg(
+        "Hello! I'm ConciergeAI. I can book/reschedule/cancel appointments at Evergreen Wellness Clinic or place/manage flower delivery orders at Bloom & Co. Florist.",
+        "bot"
+      );
+    }
+
+    function appendMsg(text, who, engine) {
+      const div = document.createElement("div");
+      div.className = "msg " + who;
+      div.textContent = text;
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      meta.innerHTML = `<span>${timeStr}</span>${engine ? `<span>Engine: ${engine}</span>` : ""}`;
+      div.appendChild(meta);
+      chatLog.appendChild(div);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    async function sendMessage(text) {
+      const msg = (text || chatInput.value).trim();
+      if (!msg) return;
+      appendMsg(msg, "user");
+      chatInput.value = "";
+      sendBtn.disabled = true;
+
+      const typing = document.createElement("div");
+      typing.className = "typing";
+      typing.textContent = "ConciergeAI is thinking...";
+      chatLog.appendChild(typing);
+      chatLog.scrollTop = chatLog.scrollHeight;
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: sessionId, message: msg }),
+        });
+        const data = await res.json();
+        typing.remove();
+        engineBadge.textContent = `Engine: ${data.engine}`;
+        appendMsg(data.reply, "bot", data.engine);
+        await refreshDashboard();
+      } catch (err) {
+        typing.remove();
+        appendMsg("Error: " + err.message, "bot");
+      } finally {
+        sendBtn.disabled = false;
+        chatInput.focus();
+      }
+    }
+
+    async function refreshDashboard() {
+      const res = await fetch("/api/dashboard");
+      dashData = await res.json();
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      const activeAppts = dashData.appointments.filter((a) => a.status === "confirmed").length;
+      const activeOrders = dashData.orders.filter((o) => o.status === "confirmed");
+      const revenue = activeOrders.reduce((acc, o) => acc + Number(o.total_price || 0), 0);
+
+      document.getElementById("kpiAppts").textContent = activeAppts;
+      document.getElementById("kpiOrders").textContent = activeOrders.length;
+      document.getElementById("kpiRevenue").textContent = "$" + revenue.toFixed(0);
+      document.getElementById("kpiItems").textContent = dashData.services.length + dashData.catalog.length;
+
+      // Filter appointments
+      const aSearch = document.getElementById("apptSearch").value.toLowerCase();
+      const aStatus = document.getElementById("apptStatus").value;
+      const filteredAppts = dashData.appointments.filter((a) => {
+        const matchStatus = aStatus === "all" || a.status === aStatus;
+        const matchText = !aSearch || `${a.ref_id} ${a.customer_name} ${a.service}`.toLowerCase().includes(aSearch);
+        return matchStatus && matchText;
+      });
+
+      document.getElementById("apptsBody").innerHTML = filteredAppts.length === 0
+        ? '<tr><td colspan="6" style="color:#94a3b8;text-align:center;">No matching appointments</td></tr>'
+        : filteredAppts.map((a) => `<tr>
+            <td><strong>${a.ref_id}</strong></td>
+            <td>${a.customer_name}<div style="font-size:0.72rem;color:#64748b;">${a.phone}</div></td>
+            <td>${a.service}</td>
+            <td>${a.appt_date} · ${a.time_slot}</td>
+            <td><span class="pill pill-${a.status}">${a.status}</span></td>
+            <td>${a.status === "confirmed"
+              ? `<button class="mini-btn" onclick="askCancel('${a.ref_id}')">Cancel</button>`
+              : "—"}</td>
+          </tr>`).join("");
+
+      // Filter orders
+      const oSearch = document.getElementById("orderSearch").value.toLowerCase();
+      const oStatus = document.getElementById("orderStatus").value;
+      const filteredOrders = dashData.orders.filter((o) => {
+        const matchStatus = oStatus === "all" || o.status === oStatus;
+        const matchText = !oSearch || `${o.ref_id} ${o.customer_name} ${o.item_name}`.toLowerCase().includes(oSearch);
+        return matchStatus && matchText;
+      });
+
+      document.getElementById("ordersBody").innerHTML = filteredOrders.length === 0
+        ? '<tr><td colspan="7" style="color:#94a3b8;text-align:center;">No matching orders</td></tr>'
+        : filteredOrders.map((o) => `<tr>
+            <td><strong>${o.ref_id}</strong></td>
+            <td>${o.customer_name}<div style="font-size:0.72rem;color:#64748b;">${o.phone}</div></td>
+            <td>${o.quantity}× ${o.item_name}</td>
+            <td>${o.delivery_date}</td>
+            <td>$${o.total_price}</td>
+            <td><span class="pill pill-${o.status}">${o.status}</span></td>
+            <td>${o.status === "confirmed"
+              ? `<button class="mini-btn" onclick="askCancel('${o.ref_id}')">Cancel</button>`
+              : "—"}</td>
+          </tr>`).join("");
+
+      document.getElementById("servicesGrid").innerHTML = dashData.services.map((s) => `
+        <div class="cat-card">
+          <div>
+            <div class="cat-title">${s.name}</div>
+            <div class="cat-sub">${s.provider} · ${s.duration_min} min · $${s.price}</div>
+          </div>
+          <button class="mini-btn" onclick="prefillChat('I want to book ${s.name}')">Book</button>
+        </div>
+      `).join("");
+
+      document.getElementById("catalogGrid").innerHTML = dashData.catalog.map((c) => `
+        <div class="cat-card">
+          <div>
+            <div class="cat-title">${c.name}</div>
+            <div class="cat-sub">${c.category} · $${c.price}</div>
+          </div>
+          <button class="mini-btn" onclick="prefillChat('I want to order ${c.name}')">Order</button>
+        </div>
+      `).join("");
+    }
+
+    window.askCancel = (refId) => sendMessage(`Cancel ${refId}`);
+    window.prefillChat = (text) => { chatInput.value = text; chatInput.focus(); };
+
+    // Dashboard tabs
+    document.querySelectorAll(".dash-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".dash-tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        const target = tab.dataset.tab;
+        ["appointments", "orders", "catalog"].forEach((p) => {
+          document.getElementById("panel-" + p).classList.toggle("panel-hidden", p !== target);
+        });
+      });
+    });
+
+    ["apptSearch", "apptStatus", "orderSearch", "orderStatus"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderDashboard);
+      document.getElementById(id).addEventListener("change", renderDashboard);
+    });
+
+    document.getElementById("newChatBtn").addEventListener("click", () => {
+      sessionId = "sess-" + Math.random().toString(36).slice(2, 10);
+      initWelcome();
+    });
+    document.getElementById("refreshBtn").addEventListener("click", refreshDashboard);
+
+    sendBtn.addEventListener("click", () => sendMessage());
+    chatInput.addEventListener("keydown", (e) => { if (e.key === "Enter") sendMessage(); });
+    document.querySelectorAll(".quick-btn").forEach((btn) => {
+      btn.addEventListener("click", () => sendMessage(btn.dataset.q));
+    });
+
+    // Free Web Speech API dictation
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecording = false;
+    micBtn.addEventListener("click", () => {
+      if (!SpeechRecognition) {
+        alert("Browser Web Speech API is not supported here. Try Chrome/Edge.");
+        return;
+      }
+      if (isRecording) { recognition.stop(); return; }
+      recognition = new SpeechRecognition();
+      recognition.lang = "en-US";
+      recognition.onstart = () => { isRecording = true; micBtn.classList.add("recording"); micBtn.textContent = "⏹️"; };
+      recognition.onresult = (e) => { chatInput.value = e.results[0][0].transcript; };
+      recognition.onend = () => { isRecording = false; micBtn.classList.remove("recording"); micBtn.textContent = "🎙️"; };
+      recognition.start();
+    });
+
+    initWelcome();
+    refreshDashboard();
+  </script>
+</body>
+</html>
