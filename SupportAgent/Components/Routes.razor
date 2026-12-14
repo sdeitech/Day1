@@ -1,0 +1,20 @@
+<Router AppAssembly="typeof(Program).Assembly">
+    <Found Context="routeData">
+        <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(MainLayout)">
+            <NotAuthorized>
+                <div class="auth-screen">
+                    <div class="auth-card">
+                        <div class="brand-mark">S</div>
+                        <h1>Welcome to SupportDesk AI</h1>
+                        <p>Sign in to securely access your support workspace.</p>
+                        <a class="primary-button" href="/login">Continue to sign in <span>→</span></a>
+                    </div>
+                </div>
+            </NotAuthorized>
+        </AuthorizeRouteView>
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <LayoutView Layout="typeof(MainLayout)"><div class="empty-state"><h1>Page not found</h1><a href="/">Return to dashboard</a></div></LayoutView>
+    </NotFound>
+</Router>

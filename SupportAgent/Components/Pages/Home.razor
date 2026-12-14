@@ -1,0 +1,173 @@
+@page "/"
+@attribute [Authorize]
+@implements IAsyncDisposable
+@inject AuthenticationStateProvider AuthStateProvider
+@inject AgentService Agent
+@inject ApprovalStore ApprovalStore
+@inject NavigationManager Navigation
+@inject IConfiguration Configuration
+
+<PageTitle>SupportDesk AI · Customer support</PageTitle>
+
+<div class="workspace">
+    <aside class="sidebar">
+        <div class="brand-row">
+            <div class="brand-mark">S</div>
+            <div><div class="brand-name">SupportDesk</div><div class="brand-caption">AI CUSTOMER CARE</div></div>
+        </div>
+        <button class="new-chat" @onclick="NewChat"><span class="plus">＋</span> New conversation</button>
+        <div class="side-label">WORKSPACE</div>
+        <div class="nav-item active"><span class="nav-icon">◈</span> AI Assistant <span class="nav-dot"></span></div>
+        <a class="nav-item" href="#approvals"><span class="nav-icon">▤</span> Refund requests</a>
+        <div class="sidebar-spacer"></div>
+        <div class="privacy-note"><span class="shield">✓</span><div><strong>Your data stays private</strong><small>Order tools are scoped to your signed-in account.</small></div></div>
+        <div class="profile-row">
+            <div class="avatar">@Initials</div>
+            <div class="profile-info"><strong>@DisplayName</strong><small>@(IsSupport ? "Support team" : "Customer account")</small></div>
+            <a class="logout" href="/logout" title="Sign out">↗</a>
+        </div>
+    </aside>
+
+    <main class="main-panel">
+        <header class="topbar">
+            <div><div class="breadcrumb">Workspace <span>/</span> <strong>AI Assistant</strong></div><div class="mobile-brand">SupportDesk AI</div></div>
+            <div class="topbar-right"><span class="secure-pill"><span></span> Secure session</span><span class="model-pill">◉ Ollama · @ModelName</span></div>
+        </header>
+
+        <section class="content-area">
+            <div class="hero-row">
+                <div><div class="eyebrow">YOUR SUPPORT COMPANION</div><h1>@(IsSupport ? "Support operations" : "How can we help today?")</h1><p class="hero-subtitle">Ask a question, check an order, or get help with a return.</p></div>
+                <div class="availability"><span class="pulse"></span> Assistant ready</div>
+            </div>
+
+            <div class="chat-layout">
+                <section class="chat-card">
+                    <div class="chat-header"><div class="assistant-avatar"><span>✳</span></div><div class="assistant-meta"><strong>SupportDesk Assistant</strong><small><span class="online-dot"></span> Online · Powered by local AI</small></div><div class="header-actions"><span class="private-label">PRIVATE CHAT</span><button class="icon-button" title="Start new conversation" @onclick="NewChat">＋</button></div></div>
+                    <div class="messages" @ref="_messagesElement">
+                        @if (_messages.Count == 0)
+                        {
+                            <div class="welcome-block">
+                                <div class="welcome-orb">✳</div>
+                                <h2>Hi @FirstName, what can I help with?</h2>
+                                <p>I can look up your orders and help submit refund requests. What would you like to know?</p>
+                                <div class="suggestion-grid">
+                                    <button class="suggestion" @onclick='() => SendSuggested("Show me my recent orders")'><span class="suggestion-icon lavender">▤</span><span><strong>Track an order</strong><small>View your recent orders and status</small></span><b>↗</b></button>
+                                    <button class="suggestion" @onclick='() => SendSuggested("What is the status of order 1002?")'><span class="suggestion-icon mint">⌁</span><span><strong>Order status</strong><small>Get an update on a specific order</small></span><b>↗</b></button>
+                                    <button class="suggestion" @onclick='() => SendSuggested("How do I request a refund?")'><span class="suggestion-icon peach">↶</span><span><strong>Refund help</strong><small>Understand the refund process</small></span><b>↗</b></button>
+                                    <button class="suggestion" @onclick='() => SendSuggested("What can you help me with?")'><span class="suggestion-icon blue">✧</span><span><strong>Explore support</strong><small>See what the assistant can do</small></span><b>↗</b></button>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            @foreach (var item in _messages)
+                            {
+                                <div class="message-row @(item.IsUser ? "user-row" : "assistant-row")">
+                                    @if (!item.IsUser) { <div class="message-avatar">✳</div> }
+                                    <div class="message-content"><div class="message-author">@(item.IsUser ? "You" : "SupportDesk Assistant") <span>@item.Time</span></div><div class="bubble">@item.Text</div></div>
+                                    @if (item.IsUser) { <div class="user-avatar">@Initials</div> }
+                                </div>
+                            }
+                        }
+                        @if (_isSending)
+                        {
+                            <div class="message-row assistant-row"><div class="message-avatar">✳</div><div class="message-content"><div class="message-author">SupportDesk Assistant <span>now</span></div><div class="bubble typing"><i></i><i></i><i></i><span>Thinking through your request…</span></div></div></div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(_error)) { <div class="inline-error">@_error</div> }
+                    </div>
+                    <div class="composer-wrap">
+                        <div class="composer"><textarea @bind="_draft" @bind:event="oninput" @onkeydown="HandleKeyDown" placeholder="Message SupportDesk…" rows="1" maxlength="4000" disabled="@_isSending"></textarea><button class="send-button" @onclick="SendMessage" disabled="@(_isSending || string.IsNullOrWhiteSpace(_draft))" title="Send message">↑</button></div>
+                        <div class="composer-footer"><span><kbd>Enter</kbd> to send · <kbd>Shift + Enter</kbd> for a new line</span><span>@_draft.Length / 4000</span></div>
+                    </div>
+                </section>
+
+                <aside class="right-rail">
+                    <div class="rail-card help-card"><div class="rail-heading"><span class="rail-icon">✧</span><strong>What I can do</strong></div><div class="capability"><span class="cap-icon">▤</span><div><strong>Order information</strong><small>Look up your orders and delivery status.</small></div></div><div class="capability"><span class="cap-icon">↶</span><div><strong>Refund requests</strong><small>Submit a refund request for eligible delivered orders.</small></div></div><div class="capability"><span class="cap-icon">⌁</span><div><strong>Guided support</strong><small>Get clear answers about the next steps.</small></div></div><div class="rail-divider"></div><div class="notice"><span>ⓘ</span><p>Refund requests are reviewed by a human support agent. The assistant cannot issue refunds.</p></div></div>
+                    <div class="rail-card approvals-card" id="approvals"><div class="rail-heading"><span class="rail-icon">▣</span><strong>@(IsSupport ? "Refund review queue" : "Your refund requests")</strong><span class="count-badge">@_approvals.Count(x => x.Status == "Pending")</span></div>
+                        @if (_approvals.Count == 0) { <div class="no-approvals">No refund requests yet.</div> }
+                        else
+                        {
+                            @foreach (var approval in _approvals.Take(5))
+                            {
+                                <div class="approval-item"><div class="approval-top"><strong>Order #@approval.OrderId</strong><span class="status @approval.Status.ToLowerInvariant()">@approval.Status</span></div><div class="approval-amount">@approval.Amount.ToString("N2") @approval.Currency</div><p>@approval.Reason</p>
+                                    @if (IsSupport && approval.Status == "Pending") { <div class="approval-actions"><button class="approve-button" @onclick="() => Review(approval.Id, true)">Approve</button><button class="reject-button" @onclick="() => Review(approval.Id, false)">Decline</button></div> }
+                                </div>
+                            }
+                        }
+                        <button class="text-link" @onclick="RefreshApprovals">Refresh requests <span>↻</span></button>
+                    </div>
+                    <div class="local-ai-note"><span>◉</span><div><strong>Local AI processing</strong><small>Your prompts are processed by the Ollama model configured for this server.</small></div></div>
+                </aside>
+            </div>
+            <footer class="page-footer">SupportDesk AI can make mistakes. Verify important account or refund information with support.</footer>
+        </section>
+    </main>
+</div>
+
+@code {
+    private readonly List<UiMessage> _messages = [];
+    private List<PendingActionView> _approvals = [];
+    private string _draft = "";
+    private string? _conversationId;
+    private string? _error;
+    private string _userId = "";
+    private string DisplayName = "Customer";
+    private string FirstName = "there";
+    private string Initials = "CU";
+    private bool IsSupport;
+    private bool _isSending;
+    private ElementReference _messagesElement;
+    private string ModelName => Configuration["Ollama:Model"] ?? "Local model";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = state.User;
+        _userId = user.FindFirst("sub")?.Value ?? user.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+        DisplayName = user.Identity?.Name ?? user.FindFirst(ClaimTypes.Name)?.Value ?? "Customer";
+        FirstName = DisplayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "there";
+        Initials = string.Concat(DisplayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(x => char.ToUpperInvariant(x[0])));
+        if (Initials.Length == 0) Initials = "CU";
+        IsSupport = user.IsInRole("Support");
+        await RefreshApprovals();
+    }
+
+    private async Task SendSuggested(string prompt) { _draft = prompt; await SendMessage(); }
+
+    private async Task SendMessage()
+    {
+        var message = _draft.Trim();
+        if (_isSending || message.Length == 0) return;
+        _draft = ""; _error = null; _isSending = true;
+        _messages.Add(new UiMessage(true, message, DateTime.Now.ToString("h:mm tt")));
+        try
+        {
+            var result = await Agent.RunAsync(_userId, _conversationId, message, CancellationToken.None);
+            _conversationId = result.ConversationId;
+            _messages.Add(new UiMessage(false, result.Reply, DateTime.Now.ToString("h:mm tt")));
+            if (result.PendingApprovals.Count > 0) await RefreshApprovals();
+        }
+        catch (Exception)
+        {
+            _error = "We couldn't reach the assistant. Check that Ollama is running and try again.";
+        }
+        finally { _isSending = false; }
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !e.ShiftKey) await SendMessage();
+    }
+
+    private void NewChat() { _conversationId = null; _messages.Clear(); _draft = ""; _error = null; }
+    private async Task RefreshApprovals() => _approvals = await ApprovalStore.ListForUserAsync(_userId, IsSupport, CancellationToken.None);
+    private async Task Review(string id, bool approve)
+    {
+        if (!IsSupport) return;
+        var ok = await ApprovalStore.ReviewAsync(id, _userId, approve, CancellationToken.None);
+        if (!ok) _error = "This request could not be updated. It may already have been reviewed or the order is no longer eligible.";
+        await RefreshApprovals();
+    }
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    private sealed record UiMessage(bool IsUser, string Text, string Time);
+}
