@@ -1,0 +1,62 @@
+// Theme tokens as CSS custom properties, so the theme can switch at runtime.
+// Dark is the default; [data-theme='light'] on <html> switches to light.
+
+:root {
+  --font: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Cascadia Code', 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --sidebar: 320px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --a1: #8b6cff; // violet
+  --a2: #3b82f6; // blue
+  --a3: #22d3ee; // cyan
+  --grad: linear-gradient(135deg, var(--a1), var(--a2) 55%, var(--a3));
+  --user-bubble: linear-gradient(135deg, #6d4dff, #3b6df6);
+}
+
+:root,
+[data-theme='dark'] {
+  --bg: #07080d;
+  --bg-glow-1: rgba(139, 108, 255, 0.16);
+  --bg-glow-2: rgba(34, 211, 238, 0.08);
+  --surface: rgba(20, 23, 33, 0.72);
+  --surface-solid: #12151e;
+  --surface-2: rgba(255, 255, 255, 0.04);
+  --surface-3: rgba(255, 255, 255, 0.07);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --text: #eceef5;
+  --text-2: #b4bacb;
+  --muted: #7e869b;
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --link: #22d3ee;
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+  --code-bg: rgba(255, 255, 255, 0.06);
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --bg: #f5f6fa;
+  --bg-glow-1: rgba(139, 108, 255, 0.14);
+  --bg-glow-2: rgba(34, 211, 238, 0.1);
+  --surface: rgba(255, 255, 255, 0.8);
+  --surface-solid: #ffffff;
+  --surface-2: rgba(15, 23, 42, 0.035);
+  --surface-3: rgba(15, 23, 42, 0.06);
+  --border: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.14);
+  --text: #141824;
+  --text-2: #3d4457;
+  --muted: #6b7286;
+  --ok: #059669;
+  --warn: #b45309;
+  --danger: #dc2626;
+  --link: #2563eb;
+  --shadow: 0 10px 40px rgba(30, 41, 80, 0.12);
+  --code-bg: rgba(15, 23, 42, 0.05);
+  color-scheme: light;
+}

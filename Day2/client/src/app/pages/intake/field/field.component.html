@@ -1,0 +1,128 @@
+@let d = def();
+<div class="field" [class]="status()" [class.flash]="flash()">
+  <div class="top">
+    <label [attr.for]="'in-' + path()">
+      {{ d.label }}
+      @if (d.required) {
+        <i class="req" title="Required">*</i>
+      }
+      @if (d.unit ?? d.fields?.[0]?.unit; as unit) {
+        <span class="unit">{{ unit }}</span>
+      }
+    </label>
+    <span class="state" [title]="issue()?.message ?? groupIssue()?.message ?? ''">
+      @switch (status()) {
+        @case ('ok') {
+          @if (edited()) {
+            <app-icon name="edit" size="sm" /><span>Edited</span>
+          } @else if (evidence()?.inferred) {
+            <app-icon name="wand" size="sm" /><span>Inferred</span>
+          } @else {
+            <app-icon name="check" size="sm" />
+          }
+        }
+        @case ('missing') { <app-icon name="alert" size="sm" /><span>Missing</span> }
+        @case ('error') { <app-icon name="alert" size="sm" /><span>Check</span> }
+        @case ('warning') { <app-icon name="warning" size="sm" /><span>Confirm</span> }
+      }
+    </span>
+  </div>
+
+  @switch (d.type) {
+    @case ('group') {
+      <div class="group">
+        @for (s of d.fields; track s.key) {
+          @let p = path() + '.' + s.key;
+          <div class="sub" [class.bad]="intake.issueAt().get(p)">
+            <span class="sub-label">{{ s.label }}</span>
+            <input
+              type="number"
+              inputmode="numeric"
+              [id]="'in-' + p"
+              [value]="str(intake.valueAt(p))"
+              (input)="intake.setValue(p, $any($event.target).value === '' ? null : +$any($event.target).value)"
+              [placeholder]="'—'"
+            />
+          </div>
+          @if (!$last) {
+            <span class="slash">/</span>
+          }
+        }
+      </div>
+    }
+    @case ('list') {
+      <app-list-field [def]="d" [path]="path()" />
+    }
+    @case ('table') {
+      <app-table-field [def]="d" [path]="path()" />
+    }
+    @case ('boolean') {
+      <div class="seg" role="radiogroup" [attr.aria-label]="d.label">
+        <button type="button" role="radio" [class.on]="value() === true" [attr.aria-checked]="value() === true" (click)="setBool(true)">Yes</button>
+        <button type="button" role="radio" [class.on]="value() === false" [attr.aria-checked]="value() === false" (click)="setBool(false)">No</button>
+      </div>
+    }
+    @case ('enum') {
+      <select [id]="'in-' + path()" (change)="set($any($event.target).value)">
+        <option value="" [selected]="!value()">—</option>
+        @for (o of d.options; track o) {
+          <option [value]="o" [selected]="o === str(value())">{{ o }}</option>
+        }
+        @if (value() && !d.options?.includes(str(value()))) {
+          <option [value]="str(value())" selected>{{ value() }} (invalid)</option>
+        }
+      </select>
+    }
+    @case ('date') {
+      <input [id]="'in-' + path()" type="date" [value]="str(value())" (change)="set($any($event.target).value)" />
+    }
+    @default {
+      <input
+        [id]="'in-' + path()"
+        [type]="d.type === 'integer' || d.type === 'number' ? 'number' : d.key === 'contact_email' ? 'email' : d.key === 'contact_phone' ? 'tel' : 'text'"
+        [attr.inputmode]="d.type === 'integer' ? 'numeric' : d.type === 'number' ? 'decimal' : null"
+        [step]="d.type === 'number' ? 'any' : 1"
+        [value]="str(value())"
+        (input)="set($any($event.target).value)"
+        placeholder="—"
+        autocomplete="off"
+      />
+    }
+  }
+
+  @if (issue() ?? groupIssue(); as i) {
+    @if (i.level !== 'missing') {
+      <div class="msg" [class]="i.level">{{ i.message }}</div>
+    }
+  }
+  @if (suggestion(); as s) {
+    <button type="button" class="suggest" (click)="intake.applySuggestion(s)" [title]="s.reason">
+      <app-icon name="lightbulb" size="sm" />Suggested: <b>{{ s.value === true ? 'Yes' : s.value === false ? 'No' : s.value }}</b><span class="why">{{ s.reason }}</span><span class="apply">Apply</span>
+    </button>
+  }
+  @if (d.type !== 'table' && !edited()) {
+    @if (evidence(); as e) {
+      @if (quote()) {
+        <div
+          class="quote"
+          [class.unverified]="!e.source?.verified"
+          [title]="sourceLabel(e.source)"
+          (mouseenter)="intake.highlight.set(e.source ?? null)"
+          (mouseleave)="intake.highlight.set(null)"
+        >
+          <app-icon name="quote" size="sm" /><span>{{ e.source?.text ?? e.quote }}</span>
+          @if (timeChip(e.source); as t) {
+            <span class="time"><app-icon name="mic" size="sm" />{{ t }}</span>
+          }
+        </div>
+      } @else {
+        <div class="src" [title]="sourceLabel(e.source)" (mouseenter)="intake.highlight.set(e.source ?? null)" (mouseleave)="intake.highlight.set(null)">
+          <app-icon name="check" size="sm" />{{ sourceLabel(e.source) }}
+        </div>
+      }
+      @if (e.inferred && e.reasoning) {
+        <div class="reason"><app-icon name="wand" size="sm" />{{ e.reasoning }}</div>
+      }
+    }
+  }
+</div>

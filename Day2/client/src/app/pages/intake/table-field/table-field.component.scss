@@ -1,0 +1,45 @@
+@use 'mixins' as *;
+
+.rows { display: grid; gap: 8px; margin: 4px 0 10px; }
+.row {
+  display: grid;
+  grid-template-columns: 22px 1fr 32px;
+  gap: 8px;
+  align-items: center;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
+  animation: rise 0.25s var(--ease);
+}
+.n { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--surface-3); font-size: 11.5px; font-weight: 700; color: var(--text-2); }
+.cells {
+  display: grid;
+  grid-template-columns: 1.3fr 0.8fr 1.7fr 0.9fr;
+  gap: 6px;
+  min-width: 0;
+  @include mobile { grid-template-columns: 1fr 1fr; }
+}
+.cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  .cl { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 650; i { color: var(--danger); font-style: normal; } }
+  input, select { border: 0; outline: 0; background: transparent; font-size: 14px; font-weight: 500; padding: 1px 0; min-width: 0; width: 100%; }
+  select { cursor: pointer; text-transform: capitalize; option { background: var(--surface-solid); } }
+  &:focus-within { border-color: var(--a1); }
+  &.bad { border: 1px dashed color-mix(in srgb, var(--danger) 60%, transparent); background: color-mix(in srgb, var(--danger) 6%, transparent); input::placeholder { color: var(--danger); } }
+}
+.act-start { color: var(--ok); }
+.act-stop { color: var(--danger); }
+.act-continue { color: var(--link); }
+.rm { width: 30px; height: 30px; &:hover { color: var(--danger); } }
+.q { grid-column: 2 / -1; display: flex; gap: 6px; font-size: 12px; color: var(--muted); font-style: italic; app-icon { opacity: 0.6; } }
+.none { font-size: 13px; color: var(--muted); padding: 4px 0; }
+.add { margin-top: 2px; }
+
+.q { align-items: center; border-radius: 6px; &:hover { color: var(--text-2); background: color-mix(in srgb, var(--a1) 10%, transparent); } &.unverified { color: var(--warn); } }
+.time { display: inline-flex; align-items: center; gap: 3px; font-style: normal; font-size: 11px; padding: 0 6px; border-radius: 99px; background: var(--surface-3); color: var(--text-2); margin-left: auto; }

@@ -1,0 +1,5 @@
+// Global styles. Theme tokens and shared building blocks live in src/app/assets/scss.
+@use 'variable';
+@use 'base';
+@use 'components';
+@use 'toastr';

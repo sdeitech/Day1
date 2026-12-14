@@ -1,0 +1,96 @@
+// Small building blocks used by several components.
+
+// Icons
+.icon-host { display: inline-flex; flex: none; }
+.ico { width: 18px; height: 18px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ico-sm { width: 15px; height: 15px; }
+
+// Buttons
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: 9px 14px;
+  font-weight: 550;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  &:hover { background: var(--surface-3); }
+  &:active { transform: scale(0.98); }
+  &:disabled { opacity: 0.5; cursor: default; }
+}
+.btn-primary {
+  background: var(--grad);
+  border-color: transparent;
+  color: #fff;
+  &:hover { filter: brightness(1.08); background: var(--grad); }
+}
+.btn-danger { color: var(--danger); }
+.btn-ghost { border-color: transparent; background: transparent; color: var(--text-2); font-weight: 500; }
+.btn-sm { padding: 6px 11px; font-size: 13px; border-radius: 8px; }
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  &:hover { background: var(--surface-3); color: var(--text); }
+}
+kbd { font-family: var(--mono); font-size: 11px; padding: 1px 5px; border-radius: 5px; border: 1px solid var(--border-strong); background: var(--surface-2); }
+
+// The orb: the agent's avatar. Spins while it works.
+.orb {
+  position: relative;
+  border-radius: 50%;
+  flex: none;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.85), transparent 28%),
+    conic-gradient(from 210deg, var(--a1), var(--a2), var(--a3), var(--a1));
+  box-shadow: 0 0 24px rgba(139, 108, 255, 0.45), inset 0 0 12px rgba(255, 255, 255, 0.25);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent, rgba(139, 108, 255, 0.6), transparent 40%);
+    filter: blur(6px);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  &.working { animation: breathe 1.6s ease-in-out infinite; }
+  &.working::after { opacity: 1; animation: spin 1.4s linear infinite; }
+}
+.orb-xs { width: 30px; height: 30px; }
+.orb-sm { width: 34px; height: 34px; }
+.orb-lg {
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 22px;
+  animation: float 6s ease-in-out infinite;
+  box-shadow: 0 0 60px rgba(139, 108, 255, 0.5), inset 0 0 20px rgba(255, 255, 255, 0.25);
+}
+
+.shimmer {
+  background: linear-gradient(90deg, var(--text-2) 0%, var(--text) 40%, var(--text-2) 80%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 1.6s linear infinite;
+  font-weight: 550;
+}
+// Sidebar panel content
+.panel-empty {
+  color: var(--muted);
+  font-size: 13.5px;
+  text-align: center;
+  padding: 30px 12px;
+  .icon-host { display: flex; justify-content: center; margin-bottom: 10px; opacity: 0.6; }
+  .ico { width: 28px; height: 28px; }
+}

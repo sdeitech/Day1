@@ -1,0 +1,94 @@
+<div class="scroller" #scroller>
+  @if (!intake.turns().length && !intake.busy()) {
+    <div class="hello">
+      <div class="orb orb-lg"></div>
+      <h1>Tell me about a patient or a shipment</h1>
+      <p>Type it, dictate it, or upload a recording. I'll pick the right form, fill it in, check it, and ask for anything that's missing.</p>
+      <ul class="how">
+        <li><span><app-icon name="mic" /></span><div><b>Speak naturally</b>English, Hindi or a mix. Numbers like "one forty over ninety" are understood.</div></li>
+        <li><span><app-icon name="wand" /></span><div><b>Right form, automatically</b>Medical consultation or freight booking, detected from what you say.</div></li>
+        <li><span><app-icon name="check" /></span><div><b>Checked before you save</b>Missing details, invalid PIN codes, impossible BP readings and past dates are flagged.</div></li>
+      </ul>
+    </div>
+  }
+
+  @for (t of intake.turns(); track t.id) {
+    @if (t.role === 'user') {
+      <div class="turn user">
+        @let s = span(t);
+        <!-- one line: the bubble keeps whitespace, so template indentation would show -->
+        <div class="bubble" [class.lit]="s">@if (s) {{{ t.text.slice(0, s.start) }}<mark class="src-hl">{{ t.text.slice(s.start, s.end) }}</mark>{{ t.text.slice(s.end) }}} @else {{{ t.text }}}</div>
+        <div class="meta">
+          @if (t.source) {
+            <app-icon [name]="sourceIcon[t.source]" size="sm" />{{ sourceLabel[t.source] }} ·
+          }
+          {{ clockTime(t.at) }}
+        </div>
+      </div>
+    } @else {
+      <div class="turn agent" [class.error]="t.error">
+        <div class="orb orb-xs"></div>
+        <div class="body">
+          @if (t.steps?.length) {
+            <div class="steps">
+              @for (s of t.steps; track s.id) {
+                <span class="step" [title]="s.detail"><app-icon [name]="stepIcon(s.id)" size="sm" />{{ s.label }}<em>{{ s.detail }}</em></span>
+              }
+              @if (t.ms) {
+                <span class="took">{{ seconds(t.ms) }}</span>
+              }
+            </div>
+          }
+          @if (t.error) {
+            <div class="err"><app-icon name="alert" />{{ t.text }}</div>
+            @if (t.retryText) {
+              <button class="btn btn-sm" (click)="intake.retry(t)" [disabled]="intake.busy()"><app-icon name="retry" size="sm" />Try again</button>
+            }
+          } @else {
+            @let p = parts(t);
+            <p class="lead">{{ p.lead }}</p>
+            @if (p.bullets.length) {
+              <ul class="questions">
+                @for (b of p.bullets; track $index) {
+                  <li><app-icon name="help" size="sm" />{{ b }}</li>
+                }
+              </ul>
+            }
+            @if (t.notes?.length) {
+              <details class="notes">
+                <summary><app-icon name="lightbulb" size="sm" />{{ t.notes!.length }} note{{ t.notes!.length > 1 ? 's' : '' }} from the agent</summary>
+                <ul>
+                  @for (n of t.notes; track $index) {
+                    <li>{{ n }}</li>
+                  }
+                </ul>
+              </details>
+            }
+          }
+        </div>
+      </div>
+    }
+  }
+
+  @if (intake.busy()) {
+    <div class="turn agent working">
+      <div class="orb orb-xs working"></div>
+      <div class="body">
+        <ul class="live">
+          @for (s of liveSteps(); track s.id) {
+            <li [class]="s.state">
+              <span class="mark">
+                @if (s.state === 'done') {
+                  <app-icon name="check" size="sm" />
+                } @else if (s.state === 'now') {
+                  <span class="spinner"></span>
+                }
+              </span>
+              <span [class.shimmer]="s.state === 'now'">{{ s.label }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  }
+</div>

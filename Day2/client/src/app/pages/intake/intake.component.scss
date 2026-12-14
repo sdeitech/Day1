@@ -1,0 +1,43 @@
+@use 'mixins' as *;
+
+:host { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+
+.page {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(360px, 0.85fr) minmax(0, 1.15fr);
+  @include mobile { grid-template-columns: 1fr; }
+}
+.col { min-height: 0; display: flex; flex-direction: column; }
+.talk { border-right: 1px solid var(--border); }
+.record { overflow-y: auto; }
+@include mobile {
+  .col.hidden { display: none; }
+  .talk { border-right: 0; }
+}
+
+.tabs {
+  display: none;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  button {
+    flex: 1;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    padding: 8px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-2);
+    font-weight: 600;
+    font-size: 13.5px;
+    &.on { color: var(--text); background: var(--surface-3); border-color: var(--border-strong); }
+  }
+  .badge { font-size: 11px; padding: 1px 7px; border-radius: 99px; background: color-mix(in srgb, var(--warn) 20%, transparent); color: var(--warn); }
+  .badge.ok { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+  @include mobile { display: flex; }
+}

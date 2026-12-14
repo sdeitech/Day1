@@ -1,0 +1,71 @@
+<div class="composer" [class.live]="speech.state() === 'listening' || speech.state() === 'recording'">
+  @if (speech.state() === 'listening' && speech.interim()) {
+    <div class="interim"><app-icon name="mic" size="sm" />{{ speech.interim() }}</div>
+  }
+  @if (speech.state() === 'recording') {
+    <div class="interim rec"><span class="rec-dot"></span>Recording {{ speech.elapsed() }}s · click stop when you finish</div>
+  }
+  @if (speech.state() === 'transcribing') {
+    <div class="interim"><span class="spinner"></span>Transcribing the audio…</div>
+  }
+
+  <textarea
+    #box
+    appAutosize
+    [maxHeight]="220"
+    rows="2"
+    [value]="text()"
+    [placeholder]="placeholder()"
+    (input)="onInput(box.value)"
+    (keydown)="onKey($event)"
+    aria-label="Message to the agent"
+  ></textarea>
+
+  <div class="row">
+    <button
+      type="button"
+      class="mic"
+      [class.on]="speech.state() === 'listening' || speech.state() === 'recording'"
+      [disabled]="speech.state() === 'transcribing'"
+      (click)="toggleMic($event)"
+      [attr.aria-label]="micBusy() ? 'Stop voice input' : 'Start voice input'"
+      [title]="micBusy() ? 'Stop' : speech.liveSupported ? 'Dictate (Shift+click to record and transcribe instead)' : 'Record and transcribe'"
+    >
+      <app-icon [name]="micBusy() ? 'stop' : 'mic'" />
+      @if (speech.state() === 'listening') {
+        <span class="wave"><i></i><i></i><i></i><i></i></span>
+      }
+    </button>
+
+    <button
+      type="button"
+      class="icon-btn"
+      [disabled]="micBusy() || !config()?.audioUpload"
+      (click)="file.click()"
+      [title]="config()?.audioUpload ? 'Upload an audio recording (mp3, wav, m4a, webm)' : 'Audio upload needs Gemini or OpenAI as the AI provider'"
+      aria-label="Upload an audio recording"
+    >
+      <app-icon name="upload" />
+    </button>
+    <input #file type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.webm" hidden (change)="upload(file)" />
+
+    <label class="lang" title="Language you speak in">
+      <app-icon name="globe" size="sm" />
+      <select [value]="language()" (change)="setLanguage($any($event.target).value)" aria-label="Speech language">
+        @for (l of languages; track l.code) {
+          <option [value]="l.code">{{ l.label }}</option>
+        }
+      </select>
+    </label>
+
+    <span class="hint"><kbd>Enter</kbd> send · <kbd>Shift</kbd>+<kbd>Enter</kbd> new line</span>
+
+    <button type="button" class="btn btn-primary send" [disabled]="!canSend()" (click)="send()">
+      @if (intake.busy()) {
+        <span class="spinner light"></span>Working
+      } @else {
+        <app-icon name="send" size="sm" />{{ intake.hasRecord() ? 'Send' : 'Extract' }}
+      }
+    </button>
+  </div>
+</div>

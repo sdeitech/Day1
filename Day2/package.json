@@ -1,0 +1,29 @@
+{
+  "name": "intake-agent",
+  "version": "0.1.0",
+  "description": "AI intake agent: turns free text or voice into structured records (medical consultation notes and freight bookings), asks for missing details and validates every field.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "postinstall": "npm --prefix client install",
+    "start": "npm run build && tsx server/main.ts",
+    "build": "npm --prefix client run build",
+    "serve": "tsx server/main.ts",
+    "dev:api": "tsx server/main.ts --no-open",
+    "dev:ui": "npm --prefix client start",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@google/genai": "^3.9.0",
+    "openai": "^7.72.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

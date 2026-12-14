@@ -1,0 +1,50 @@
+<div class="rows">
+  @for (r of rows(); track $index; let i = $index) {
+    <div class="row">
+      <span class="n">{{ i + 1 }}</span>
+      <div class="cells">
+        @for (c of cols(); track c.key) {
+          @let bad = issue(i, c.key);
+          <label class="cell" [class.bad]="bad" [class.action]="c.key === 'action'" [title]="bad?.message ?? c.hint">
+            <span class="cl">{{ c.label }}@if (c.required) {<i>*</i>}</span>
+            @if (c.type === 'enum') {
+              <select
+                [id]="'in-' + cellPath(i, c.key)"
+                [class]="'act-' + str(r[c.key])"
+                (change)="set(i, c, $any($event.target).value)"
+              >
+                <option value="" [selected]="!r[c.key]">—</option>
+                @for (o of c.options; track o) {
+                  <option [value]="o" [selected]="o === str(r[c.key])">{{ o }}</option>
+                }
+              </select>
+            } @else {
+              <input
+                [id]="'in-' + cellPath(i, c.key)"
+                type="text"
+                [value]="str(r[c.key])"
+                (input)="set(i, c, $any($event.target).value)"
+                [placeholder]="bad ? 'Missing' : '—'"
+                autocomplete="off"
+              />
+            }
+          </label>
+        }
+      </div>
+      <button type="button" class="icon-btn rm" (click)="remove(i)" [attr.aria-label]="'Remove ' + (str(r['name']) || 'row ' + (i + 1))">
+        <app-icon name="trash" size="sm" />
+      </button>
+      @if (quote(i); as q) {
+        <div class="q" [class.unverified]="!q.source?.verified" [title]="sourceLabel(q.source)" (mouseenter)="intake.highlight.set(q.source ?? null)" (mouseleave)="intake.highlight.set(null)">
+          <app-icon name="quote" size="sm" /><span>{{ q.source?.text ?? q.quote }}</span>
+          @if (timeChip(q.source); as t) {
+            <span class="time"><app-icon name="mic" size="sm" />{{ t }}</span>
+          }
+        </div>
+      }
+    </div>
+  } @empty {
+    <div class="none">None recorded.</div>
+  }
+</div>
+<button type="button" class="btn btn-sm add" (click)="add()"><app-icon name="plus" size="sm" />Add {{ def().key === 'medications' ? 'medicine' : 'row' }}</button>

@@ -1,0 +1,81 @@
+@if (intake.def(); as d) {
+  <div class="panel">
+    <header class="head">
+      <div class="ringwrap" [class.done]="intake.validation()?.complete" [attr.aria-label]="(intake.validation()?.filled ?? 0) + ' of ' + (intake.validation()?.required ?? 0) + ' required details'">
+        <svg viewBox="0 0 52 52">
+          <circle cx="26" cy="26" r="22" class="track" />
+          <circle cx="26" cy="26" r="22" class="bar" [attr.stroke-dasharray]="ring" [attr.stroke-dashoffset]="ring * (1 - progress())" />
+        </svg>
+        <span class="icon" [class.logistics]="d.id === 'logistics'"><app-icon [name]="d.icon" /></span>
+      </div>
+      <div class="title">
+        <h2>{{ d.title }}</h2>
+        <div class="sub">
+          <span>{{ intake.validation()?.filled ?? 0 }} of {{ intake.validation()?.required ?? 0 }} required</span>
+          <span class="dot"></span>
+          <span [class.unsaved]="intake.dirty()">{{ saveState() }}</span>
+        </div>
+      </div>
+      <div class="actions">
+        <div class="views" role="tablist">
+          <button role="tab" [class.on]="view() === 'form'" (click)="view.set('form')" title="Form"><app-icon name="form" size="sm" /></button>
+          <button role="tab" [class.on]="view() === 'json'" (click)="view.set('json')" title="JSON"><app-icon name="code" size="sm" /></button>
+        </div>
+        <button class="icon-btn" (click)="intake.copyJson(jsonKind())" [title]="jsonKind() === 'full' ? 'Copy JSON with sources' : 'Copy record JSON'" aria-label="Copy JSON"><app-icon name="copy" /></button>
+        <button class="icon-btn" (click)="intake.downloadJson(jsonKind())" [title]="jsonKind() === 'full' ? 'Download JSON with sources' : 'Download record JSON'" aria-label="Download JSON"><app-icon name="download" /></button>
+        <button class="btn btn-primary" (click)="intake.save()" [disabled]="intake.saving() || (!intake.dirty() && !!intake.savedId())">
+          <app-icon [name]="intake.savedId() && !intake.dirty() ? 'check' : 'save'" size="sm" />
+          {{ intake.savedId() ? (intake.dirty() ? 'Update' : 'Saved') : 'Save' }}
+        </button>
+      </div>
+    </header>
+
+    <div class="status">
+      @if (intake.validation()?.complete) {
+        <span class="pill good"><app-icon name="check" size="sm" />All required details present</span>
+      }
+      @if (problems().missing.length) {
+        <button class="pill bad" (click)="jump('missing')"><app-icon name="alert" size="sm" />{{ problems().missing.length }} missing</button>
+      }
+      @if (problems().errors.length) {
+        <button class="pill bad" (click)="jump('error')"><app-icon name="alert" size="sm" />{{ problems().errors.length }} to fix</button>
+      }
+      @if (problems().warnings.length) {
+        <button class="pill warn" (click)="jump('warning')"><app-icon name="warning" size="sm" />{{ problems().warnings.length }} to confirm</button>
+      }
+      @if (trust(); as t) {
+        @if (t.sources_total) {
+          <span class="pill trust" [class.partial]="t.sources_verified < t.sources_total" title="Values whose exact words were found in what you said">
+            <app-icon name="quote" size="sm" />{{ t.sources_verified }}/{{ t.sources_total }} sources verified
+          </span>
+        }
+      }
+      <span class="legend">Hover a quote to see it in the conversation</span>
+    </div>
+
+    @if (view() === 'json') {
+      <div class="jsonbar">
+        <div class="views">
+          <button [class.on]="jsonKind() === 'full'" (click)="jsonKind.set('full')">With sources &amp; status</button>
+          <button [class.on]="jsonKind() === 'record'" (click)="jsonKind.set('record')">Values only</button>
+        </div>
+        <span>{{ jsonKind() === 'full' ? 'Every field: value, status, source span & time, reasoning, issues' : 'Plain record for other systems' }}</span>
+      </div>
+      <pre class="json">{{ intake.json(jsonKind()) }}</pre>
+    } @else {
+      @for (s of d.sections; track s.title) {
+        <section class="sec">
+          <h3><app-icon [name]="s.icon" size="sm" />{{ s.title }}</h3>
+          <div class="grid">
+            @for (f of s.fields; track f.key) {
+              <app-field [def]="f" [path]="f.key" />
+            }
+          </div>
+        </section>
+      }
+      @if (d.id === 'medical') {
+        <p class="disclaimer"><app-icon name="alert" size="sm" />AI-extracted documentation. A clinician must review every value before use.</p>
+      }
+    }
+  </div>
+}

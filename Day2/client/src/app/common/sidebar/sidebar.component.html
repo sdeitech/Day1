@@ -1,0 +1,70 @@
+@if (layout.sidebarOpen()) {
+  <div class="scrim only-mobile" (click)="layout.closeSidebar()"></div>
+}
+<aside class="side" [class.open]="layout.sidebarOpen()">
+  <div class="brand">
+    <div class="orb orb-sm" [class.working]="intake.busy()"></div>
+    <div>
+      <div class="name">Intake Agent</div>
+      <div class="tag">Voice &amp; text → structured records</div>
+    </div>
+    <button class="icon-btn only-mobile close" (click)="layout.closeSidebar()" aria-label="Close"><app-icon name="x" /></button>
+  </div>
+
+  <button class="btn btn-primary new" (click)="newIntake()"><app-icon name="plus" />New intake</button>
+
+  <div class="head">
+    <span>Saved records</span>
+    <span class="count">{{ records().length }}</span>
+  </div>
+
+  @if (records().length) {
+    <label class="search">
+      <app-icon name="search" size="sm" />
+      <input type="search" placeholder="Search name, ID, city…" [value]="query()" (input)="query.set($any($event.target).value)" />
+    </label>
+    <div class="filters">
+      <button [class.on]="filter() === 'all'" (click)="filter.set('all')">All</button>
+      @for (u of useCases(); track u.id) {
+        <button [class.on]="filter() === u.id" (click)="filter.set(u.id)"><app-icon [name]="u.icon" size="sm" />{{ u.id === 'medical' ? 'Medical' : 'Logistics' }}</button>
+      }
+    </div>
+  }
+
+  <div class="list">
+    @for (r of visible(); track r.id) {
+      <div class="rec" role="button" tabindex="0" [class.active]="intake.savedId() === r.id" (click)="open(r)" (keydown.enter)="open(r)">
+        <span class="kind" [class.logistics]="r.useCase === 'logistics'">
+          <app-icon [name]="r.useCase === 'medical' ? 'stethoscope' : 'truck'" size="sm" />
+        </span>
+        <div class="txt">
+          <div class="t">{{ title(r) }}</div>
+          <div class="s">{{ subtitle(r) || '—' }}</div>
+          <div class="m">
+            <span class="dot" [class.ok]="r.complete"></span>{{ r.complete ? 'Complete' : 'Draft' }} · {{ timeAgo(r.updated_at) }}
+          </div>
+        </div>
+        <button
+          class="icon-btn del"
+          [class.confirm]="confirming() === r.id"
+          (click)="remove(r, $event)"
+          [attr.aria-label]="confirming() === r.id ? 'Click again to delete' : 'Delete record'"
+          [title]="confirming() === r.id ? 'Click again to delete' : 'Delete'"
+        >
+          <app-icon [name]="confirming() === r.id ? 'check' : 'trash'" size="sm" />
+        </button>
+      </div>
+    } @empty {
+      <div class="panel-empty">
+        <app-icon name="save" />
+        @if (!loaded()) {
+          Loading…
+        } @else if (records().length) {
+          Nothing matches your search.
+        } @else {
+          Records you save appear here.<br />They stay on this computer.
+        }
+      </div>
+    }
+  </div>
+</aside>

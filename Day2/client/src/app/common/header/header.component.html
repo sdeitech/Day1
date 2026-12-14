@@ -1,0 +1,36 @@
+<header class="bar">
+  <button class="icon-btn only-mobile" (click)="layout.openSidebar()" aria-label="Open saved records">
+    <app-icon name="menu" />
+  </button>
+
+  <div class="modes" role="radiogroup" aria-label="Which form to fill">
+    @for (m of modes(); track m.id) {
+      <button
+        type="button"
+        role="radio"
+        class="mode"
+        [class.on]="selected() === m.id"
+        [attr.aria-checked]="selected() === m.id"
+        [title]="m.id === 'auto' ? 'The agent works out which form fits what you say' : 'Always fill the ' + m.label + ' form'"
+        (click)="pick(m.id)"
+      >
+        <app-icon [name]="m.icon" size="sm" />
+        <span>{{ m.label }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="right">
+    @if (data.offline()) {
+      <span class="chip bad" title="Start the app with npm start in the Day2 folder"><app-icon name="alert" size="sm" />Backend offline</span>
+    } @else if (config()) {
+      @if (!config()!.keyReady) {
+        <span class="chip bad" title="Add your key to Day2/.env and restart"><app-icon name="alert" size="sm" />No API key</span>
+      }
+      <span class="chip" [title]="'Extraction runs on ' + provider()"><app-icon name="cpu" size="sm" /><span class="model">{{ provider() }}</span></span>
+    }
+    <button class="icon-btn" (click)="theme.toggle()" [attr.aria-label]="theme.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'">
+      <app-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" />
+    </button>
+  </div>
+</header>

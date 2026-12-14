@@ -1,0 +1,25 @@
+<div class="tabs only-mobile-flex" role="tablist">
+  <button role="tab" [class.on]="tab() === 'talk'" [attr.aria-selected]="tab() === 'talk'" (click)="tab.set('talk')">
+    <app-icon name="mic" size="sm" />Conversation
+  </button>
+  <button role="tab" [class.on]="tab() === 'record'" [attr.aria-selected]="tab() === 'record'" (click)="tab.set('record')">
+    <app-icon name="form" size="sm" />Record
+    @if (intake.validation(); as v) {
+      <span class="badge" [class.ok]="v.complete">{{ v.filled }}/{{ v.required }}</span>
+    }
+  </button>
+</div>
+
+<div class="page">
+  <section class="col talk" [class.hidden]="tab() !== 'talk'" aria-label="Conversation with the agent">
+    <app-conversation />
+    <app-composer />
+  </section>
+  <section class="col record" [class.hidden]="tab() !== 'record'" aria-label="Structured record">
+    @if (intake.hasRecord()) {
+      <app-record-panel />
+    } @else {
+      <app-form-picker />
+    }
+  </section>
+</div>
