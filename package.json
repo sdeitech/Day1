@@ -1,0 +1,15 @@
+{
+  "name": "appointment-booking-agent",
+  "version": "1.0.0",
+  "description": "A conversational English-speaking AI agent that books, reschedules and cancels appointments.",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.74.0"
+  }
+}
