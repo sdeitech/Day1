@@ -1,0 +1,258 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v8.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v8.0": {
+      "ClinicAgentDemo/1.0.0": {
+        "dependencies": {
+          "Microsoft.Extensions.AI": "11.1.0",
+          "OllamaSharp": "5.5.2"
+        },
+        "runtime": {
+          "ClinicAgentDemo.dll": {}
+        }
+      },
+      "Microsoft.Extensions.AI/11.1.0": {
+        "dependencies": {
+          "Microsoft.Extensions.AI.Abstractions": "11.1.0",
+          "Microsoft.Extensions.Caching.Abstractions": "10.0.16",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.16",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.16",
+          "System.Diagnostics.DiagnosticSource": "10.0.16",
+          "System.Numerics.Tensors": "10.0.16",
+          "System.Text.Json": "10.0.16",
+          "System.Threading.Channels": "10.0.16"
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.AI.dll": {
+            "assemblyVersion": "11.1.0.0",
+            "fileVersion": "11.100.26.60712"
+          }
+        }
+      },
+      "Microsoft.Extensions.AI.Abstractions/11.1.0": {
+        "dependencies": {
+          "System.Text.Json": "10.0.16"
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.AI.Abstractions.dll": {
+            "assemblyVersion": "11.1.0.0",
+            "fileVersion": "11.100.26.60712"
+          }
+        }
+      },
+      "Microsoft.Extensions.Caching.Abstractions/10.0.16": {
+        "dependencies": {
+          "Microsoft.Extensions.Primitives": "10.0.16"
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.Caching.Abstractions.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.1626.57010"
+          }
+        }
+      },
+      "Microsoft.Extensions.DependencyInjection.Abstractions/10.0.16": {
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.1626.57010"
+          }
+        }
+      },
+      "Microsoft.Extensions.Logging.Abstractions/10.0.16": {
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.16",
+          "System.Diagnostics.DiagnosticSource": "10.0.16"
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.Logging.Abstractions.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.1626.57010"
+          }
+        }
+      },
+      "Microsoft.Extensions.Primitives/10.0.16": {
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.Primitives.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.1626.57010"
+          }
+        }
+      },
+      "OllamaSharp/5.5.2": {
+        "dependencies": {
+          "Microsoft.Extensions.AI": "11.1.0",
+          "Microsoft.Extensions.AI.Abstractions": "11.1.0"
+        },
+        "runtime": {
+          "lib/net8.0/OllamaSharp.dll": {
+            "assemblyVersion": "5.5.2.0",
+            "fileVersion": "5.5.2.0"
+          }
+        }
+      },
+      "System.Diagnostics.DiagnosticSource/10.0.16": {
+        "runtime": {
+          "lib/net8.0/System.Diagnostics.DiagnosticSource.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.1626.57010"
+          }
+        }
+      },
+      "System.IO.Pipelines/10.0.16": {
+        "runtime": {
+          "lib/net8.0/System.IO.Pipelines.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.1626.57010"
+          }
+        }
+      },
+      "System.Numerics.Tensors/10.0.16": {
+        "runtime": {
+          "lib/net8.0/System.Numerics.Tensors.dll": {
+            "assemblyVersion": "10.0.0.16",
+            "fileVersion": "10.0.1626.57010"
+          }
+        }
+      },
+      "System.Text.Encodings.Web/10.0.16": {
+        "runtime": {
+          "lib/net8.0/System.Text.Encodings.Web.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.1626.57010"
+          }
+        },
+        "runtimeTargets": {
+          "runtimes/browser/lib/net8.0/System.Text.Encodings.Web.dll": {
+            "rid": "browser",
+            "assetType": "runtime",
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.1626.57010"
+          }
+        }
+      },
+      "System.Text.Json/10.0.16": {
+        "dependencies": {
+          "System.IO.Pipelines": "10.0.16",
+          "System.Text.Encodings.Web": "10.0.16"
+        },
+        "runtime": {
+          "lib/net8.0/System.Text.Json.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.1626.57010"
+          }
+        }
+      },
+      "System.Threading.Channels/10.0.16": {
+        "runtime": {
+          "lib/net8.0/System.Threading.Channels.dll": {
+            "assemblyVersion": "10.0.0.0",
+            "fileVersion": "10.0.1626.57010"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "ClinicAgentDemo/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Microsoft.Extensions.AI/11.1.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-Rst5gVdfCSwfd1/gk7XxtYjuSYLKGobCah8fvPbBkVL5yonD2DCgkeahcAziBijNvEyiiJFiehClkeDEGtrYiQ==",
+      "path": "microsoft.extensions.ai/11.1.0",
+      "hashPath": "microsoft.extensions.ai.11.1.0.nupkg.sha512"
+    },
+    "Microsoft.Extensions.AI.Abstractions/11.1.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-LM+MEQoOk7r+QPXSWPePg6WY9qYKLa2kDyzsV6lkpoMCSifrrO5+XlqFmOPKRnqRQKjssVznBtRc2KkAC9U23A==",
+      "path": "microsoft.extensions.ai.abstractions/11.1.0",
+      "hashPath": "microsoft.extensions.ai.abstractions.11.1.0.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Caching.Abstractions/10.0.16": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-uMFj2c8o/gsQKsz0XIaxfyYlg5NE4NzAlEjmhk3WtYTew9XiyiEO1Z4W1GXAqMkA8OjU67dPgKao8fAT2TRsGQ==",
+      "path": "microsoft.extensions.caching.abstractions/10.0.16",
+      "hashPath": "microsoft.extensions.caching.abstractions.10.0.16.nupkg.sha512"
+    },
+    "Microsoft.Extensions.DependencyInjection.Abstractions/10.0.16": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-kKh8j78Ec09QGH5Vp82pHxlPIa6U1svZPpGDdKSLK9/3sj02Ot93CDLGZQe8rX8T0ga8dGmD4cOJM302qwMzxw==",
+      "path": "microsoft.extensions.dependencyinjection.abstractions/10.0.16",
+      "hashPath": "microsoft.extensions.dependencyinjection.abstractions.10.0.16.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Logging.Abstractions/10.0.16": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-DBqfxE5p/mFWbrJECJHtSUL5PYVjcdFabCdhiolUiMAUNGAI56m2yxKKcpXvWczgNk0YECquO9lC5kh1T9nzig==",
+      "path": "microsoft.extensions.logging.abstractions/10.0.16",
+      "hashPath": "microsoft.extensions.logging.abstractions.10.0.16.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Primitives/10.0.16": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-AsbSnJ2d+0jNwsFl5ifd1L69l0NHk7vyT7cE1nANIblfny2+RRftIoCGEQ7ZmPchgVWKgNbzPa1nPGXO5/AYGA==",
+      "path": "microsoft.extensions.primitives/10.0.16",
+      "hashPath": "microsoft.extensions.primitives.10.0.16.nupkg.sha512"
+    },
+    "OllamaSharp/5.5.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-oI/dJ5xk9X2eAUSv0kvN26LtN900muLdmyFAIQLUkzOJZi4blIfQzPdkHWH8i5/Tf9SQVoc2pxTz3Tjfrp7qlQ==",
+      "path": "ollamasharp/5.5.2",
+      "hashPath": "ollamasharp.5.5.2.nupkg.sha512"
+    },
+    "System.Diagnostics.DiagnosticSource/10.0.16": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-M6z1vC8HRSGwhlftKbTsAABDhucpwLWuvzxBmkLebGD7Yy0rBwdJZSFtwyFHIEyIojGWzhVsDPnK49La+8ehDg==",
+      "path": "system.diagnostics.diagnosticsource/10.0.16",
+      "hashPath": "system.diagnostics.diagnosticsource.10.0.16.nupkg.sha512"
+    },
+    "System.IO.Pipelines/10.0.16": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-BLzjlRMGs7R3lNV763TRdjLn1kCJwfhXx8fguyb9h+qF5xBAH8AEDE+6q2I88szqpOK4KTyNOhwjE8yUCoS+Iw==",
+      "path": "system.io.pipelines/10.0.16",
+      "hashPath": "system.io.pipelines.10.0.16.nupkg.sha512"
+    },
+    "System.Numerics.Tensors/10.0.16": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-I6VVg5h/p3PMcLTv79Fduuk4zZqUg1eSMTV9UexaHYLjK7XKfyrkVArC6P3ZBB8HRKaqFVBOFCcKefTlALim1Q==",
+      "path": "system.numerics.tensors/10.0.16",
+      "hashPath": "system.numerics.tensors.10.0.16.nupkg.sha512"
+    },
+    "System.Text.Encodings.Web/10.0.16": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-PgJZu3Gxl8eZu89G3dNHMWe5oxMxyj4k+K+tv4pTLj4CWVaKQS0xbv4aBgm0Z5TdHf1u6Ma/IGCWkdXrWWfbEQ==",
+      "path": "system.text.encodings.web/10.0.16",
+      "hashPath": "system.text.encodings.web.10.0.16.nupkg.sha512"
+    },
+    "System.Text.Json/10.0.16": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-z6dXhGH77lAOQXKUUmYMlAWXsLAnORVqAMRzrQ8ZluLGw9wVar2UY54GIlvf+Bw8U0ZsjH0pAq1B+SPoguDHJg==",
+      "path": "system.text.json/10.0.16",
+      "hashPath": "system.text.json.10.0.16.nupkg.sha512"
+    },
+    "System.Threading.Channels/10.0.16": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-mZwXiPF9pQa5gzuqZQiJPlVHP5zull/EOMq8X746o1GcNYdtONDiv/lVSMvGZGFSXoa6iIpHvqNJX82rp30abA==",
+      "path": "system.threading.channels/10.0.16",
+      "hashPath": "system.threading.channels.10.0.16.nupkg.sha512"
+    }
+  }
+}

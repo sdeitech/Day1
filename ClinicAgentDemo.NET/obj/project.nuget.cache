@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "dgSpecHash": "XcKvC5GXOQc=",
+  "success": true,
+  "projectFilePath": "D:\\Day2\\ClinicAgentDemo.NET\\ClinicAgentDemo.csproj",
+  "expectedPackageFiles": [
+    "D:\\Caches\\nuget\\microsoft.extensions.ai\\11.1.0\\microsoft.extensions.ai.11.1.0.nupkg.sha512",
+    "D:\\Caches\\nuget\\microsoft.extensions.ai.abstractions\\11.1.0\\microsoft.extensions.ai.abstractions.11.1.0.nupkg.sha512",
+    "D:\\Caches\\nuget\\microsoft.extensions.caching.abstractions\\10.0.16\\microsoft.extensions.caching.abstractions.10.0.16.nupkg.sha512",
+    "D:\\Caches\\nuget\\microsoft.extensions.dependencyinjection.abstractions\\10.0.16\\microsoft.extensions.dependencyinjection.abstractions.10.0.16.nupkg.sha512",
+    "D:\\Caches\\nuget\\microsoft.extensions.logging.abstractions\\10.0.16\\microsoft.extensions.logging.abstractions.10.0.16.nupkg.sha512",
+    "D:\\Caches\\nuget\\microsoft.extensions.primitives\\10.0.16\\microsoft.extensions.primitives.10.0.16.nupkg.sha512",
+    "D:\\Caches\\nuget\\ollamasharp\\5.5.2\\ollamasharp.5.5.2.nupkg.sha512",
+    "D:\\Caches\\nuget\\system.diagnostics.diagnosticsource\\10.0.16\\system.diagnostics.diagnosticsource.10.0.16.nupkg.sha512",
+    "D:\\Caches\\nuget\\system.io.pipelines\\10.0.16\\system.io.pipelines.10.0.16.nupkg.sha512",
+    "D:\\Caches\\nuget\\system.numerics.tensors\\10.0.16\\system.numerics.tensors.10.0.16.nupkg.sha512",
+    "D:\\Caches\\nuget\\system.text.encodings.web\\10.0.16\\system.text.encodings.web.10.0.16.nupkg.sha512",
+    "D:\\Caches\\nuget\\system.text.json\\10.0.16\\system.text.json.10.0.16.nupkg.sha512",
+    "D:\\Caches\\nuget\\system.threading.channels\\10.0.16\\system.threading.channels.10.0.16.nupkg.sha512"
+  ],
+  "logs": []
+}
