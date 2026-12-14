@@ -1,0 +1,31 @@
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">IN</div>
+      <div>
+        <h1>{{ title }}</h1>
+        <p class="brand-sub">
+          100% Frontend Angular 19 · Gemini Tool-Calling · Open-Meteo · localStorage
+        </p>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="drawer-toggle btn-ghost"
+      (click)="toggleDrawer()"
+    >
+      Appointments ({{ storage.sortedAppointments().length }})
+    </button>
+  </header>
+
+  <main class="workspace">
+    <div class="chat-region">
+      <app-chat />
+    </div>
+
+    <div class="sidebar-region" [class.open]="isDrawerOpen()">
+      <app-appointments (closeDrawer)="closeDrawer()" />
+    </div>
+  </main>
+</div>

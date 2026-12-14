@@ -1,0 +1,61 @@
+<aside class="appointments-panel" aria-label="Saved Appointments">
+  <header class="panel-header">
+    <div class="title-group">
+      <h2>Appointments</h2>
+      <span class="count-badge">{{ storage.sortedAppointments().length }}</span>
+    </div>
+
+    <div class="header-actions">
+      @if (storage.sortedAppointments().length > 0) {
+        <button type="button" class="btn-ghost danger" (click)="clearAll()">
+          Clear all
+        </button>
+      }
+      <button
+        type="button"
+        class="btn-ghost mobile-close"
+        (click)="closeDrawer.emit()"
+      >
+        Close
+      </button>
+    </div>
+  </header>
+
+  <p class="storage-note">
+    Live view of browser <code>localStorage</code>. Bookings made by the AI appear here immediately.
+  </p>
+
+  <div class="appointments-list">
+    @if (storage.sortedAppointments().length === 0) {
+      <div class="empty-appointments">
+        <p>No appointments saved yet.</p>
+        <span>Ask the agent to book a slot, e.g. "Book a team sync for Priya tomorrow at 3:00 PM".</span>
+      </div>
+    } @else {
+      @for (appt of storage.sortedAppointments(); track appt.id) {
+        <article class="appointment-card">
+          <div class="card-top">
+            <span class="slot-badge">{{ appt.date }} · {{ appt.timeSlot }}</span>
+            <button
+              type="button"
+              class="delete-btn"
+              title="Delete appointment"
+              (click)="deleteAppointment(appt.id)"
+            >
+              Delete
+            </button>
+          </div>
+
+          <h3>{{ appt.title }}</h3>
+          <p class="attendee">Attendee: <strong>{{ appt.attendeeName }}</strong></p>
+
+          @if (appt.notes) {
+            <p class="notes">{{ appt.notes }}</p>
+          }
+
+          <span class="appt-id">ID: {{ appt.id }}</span>
+        </article>
+      }
+    }
+  </div>
+</aside>

@@ -1,0 +1,105 @@
+<section class="chat-panel" aria-label="AI Agent Chat">
+  <header class="chat-header">
+    <div>
+      <h2>Agent Conversation</h2>
+      <p class="subtitle">Multi-turn Gemini tool loop · India IST aware</p>
+    </div>
+    @if (agent.messages().length > 0) {
+      <button
+        type="button"
+        class="btn-ghost"
+        [disabled]="agent.isLoading()"
+        (click)="agent.clearChat()"
+      >
+        Clear chat
+      </button>
+    }
+  </header>
+
+  @if (!agent.isApiKeyConfigured()) {
+    <div class="api-banner" role="alert">
+      <strong>API key needed:</strong> Paste your Gemini API key into
+      <code>src/environments/environment.ts</code> (<code>geminiApiKey</code>) and reload.
+    </div>
+  }
+
+  <div #messagesContainer class="messages-scroll">
+    @if (agent.messages().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon" aria-hidden="true">AI</div>
+        <h3>Ask about India weather or manage appointments</h3>
+        <p>
+          Everything runs in your browser—calling Gemini, Open-Meteo APIs, and
+          <code>localStorage</code> directly.
+        </p>
+        <div class="prompt-chips">
+          @for (prompt of quickPrompts; track prompt) {
+            <button
+              type="button"
+              class="chip"
+              [disabled]="agent.isLoading()"
+              (click)="usePrompt(prompt)"
+            >
+              {{ prompt }}
+            </button>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="messages-list">
+        @for (msg of agent.messages(); track msg.id) {
+          <article
+            class="message-row"
+            [class.user]="msg.role === 'user'"
+            [class.assistant]="msg.role === 'assistant'"
+            [class.error]="msg.isError"
+          >
+            <div class="message-meta">
+              <span class="role-label">
+                {{ msg.role === 'user' ? 'You' : 'AI Agent' }}
+              </span>
+              <span class="time-label">{{ formatTime(msg.timestamp) }}</span>
+            </div>
+
+            <div class="message-bubble">
+              <p class="message-text">{{ msg.text }}</p>
+
+              @if (msg.toolsUsed?.length) {
+                <div class="tools-used">
+                  @for (tool of msg.toolsUsed; track tool) {
+                    <span class="tool-pill">{{ tool }}</span>
+                  }
+                </div>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    }
+
+    @if (agent.isLoading()) {
+      <div class="status-bar" aria-live="polite">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>{{ agent.activeToolStatus() || 'Thinking...' }}</span>
+      </div>
+    }
+  </div>
+
+  <form class="composer" (submit)="$event.preventDefault(); submit()">
+    <textarea
+      rows="2"
+      placeholder="Ask weather for any Indian city, book an appointment, or fetch a JSON URL..."
+      [value]="draft()"
+      [disabled]="agent.isLoading()"
+      (input)="onInput($event)"
+      (keydown)="onKeyDown($event)"
+    ></textarea>
+    <button
+      type="submit"
+      class="btn-primary"
+      [disabled]="agent.isLoading() || !draft().trim()"
+    >
+      {{ agent.isLoading() ? 'Running...' : 'Send' }}
+    </button>
+  </form>
+</section>
