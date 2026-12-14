@@ -1,0 +1,4 @@
+openai>=1.40          # one client for Groq's chat models, Whisper and prompt guard
+streamlit>=1.68       # chat web UI (its chat box also accepts audio files)
+python-dotenv>=1.0    # reads settings from .env
+mcp>=2.0              # official Model Context Protocol SDK (servers + client)

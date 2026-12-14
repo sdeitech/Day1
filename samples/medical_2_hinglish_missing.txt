@@ -1,0 +1,7 @@
+Doctor: Aaiye baithiye, naam kya hai aapka?
+Patient: Ji mera naam Rajesh Yadav hai, main 60 saal ka hoon.
+Doctor: Bataiye kya problem hai?
+Patient: 2 din se pet mein dard hai aur ulti ho rahi hai. Mujhe sugar ki bimari hai 10 saal se.
+Doctor: Metformin 500 mg din mein do baar chal rahi hai na? Use continue rakhiye. Pantoprazole 40 mg subah khali pet shuru kijiye. Aspirin band kar dijiye.
+Patient: Theek hai doctor sahab.
+Doctor: Pet ka ultrasound karwa lijiye aur 7 din baad dikhaiye.

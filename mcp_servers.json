@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "medical": {
+      "command": "python",
+      "args": ["servers/medical_server.py"],
+      "ui": {
+        "icon": "🏥",
+        "summary": "doctor-patient conversation → patient record"
+      }
+    },
+    "freight": {
+      "command": "python",
+      "args": ["servers/freight_server.py"],
+      "ui": {
+        "icon": "🚚",
+        "summary": "commercial discussion → freight quote request"
+      }
+    }
+  }
+}

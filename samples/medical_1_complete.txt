@@ -1,0 +1,11 @@
+Doctor: Good morning, please tell me your name and patient ID.
+Patient: My name is Priya Nair, patient ID is UH-4587.
+Doctor: Your age?
+Patient: I am 34 years old, female.
+Doctor: What brings you here today?
+Patient: I have a severe headache for 5 days.
+Doctor: Any past medical problems?
+Patient: I have had migraine since college, and I am allergic to penicillin.
+Doctor: Your BP is 130 over 85. This is a migraine attack. Start Sumatriptan 50 mg once a day. Continue Propranolol 40 mg twice a day. Please get an MRI brain and a blood sugar test done.
+Patient: When should I come again?
+Doctor: Come back on 28 December 2026.

@@ -1,0 +1,9 @@
+Doctor: Good morning. Your name and patient ID please?
+Patient: Ramesh Kumar, ID is P-1023. I am 45 years old.
+Doctor: What is the problem, sir?
+Patient: I have a bad cough and fever since 3 days.
+Doctor: Any past illness?
+Patient: I have had asthma since childhood. No diabetes.
+Doctor: Your BP is 140 over 90. This looks like acute bronchitis. Start Azithromycin 500 mg once a day, and Paracetamol 500 mg twice a day. Stop the Ibuprofen you were taking. Please get a CBC and a chest X-ray done.
+Patient: Okay doctor. When should I come back?
+Doctor: Come back after 5 days.

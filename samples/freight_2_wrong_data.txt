@@ -1,0 +1,7 @@
+Rohit: Hi, Rohit this side from Metro Chemicals. Need a rate for 80 drums of paint thinner, it is flammable.
+Agent: Sure sir, pickup and delivery location?
+Rohit: Pickup from Vadodara, pin 39000. Delivery at Nagpur 440001.
+Agent: Weight?
+Rohit: Around 200 kg each drum.
+Agent: And pickup date?
+Rohit: Sometime next week. Call me on 98765 432.

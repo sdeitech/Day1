@@ -1,0 +1,7 @@
+Doctor: Namaste, naam bataiye?
+Patient: Mera naam Sunita Devi hai, umar 52 saal.
+Doctor: Kya takleef hai?
+Patient: Doctor sahab, ek hafte se ghutne mein bahut dard hai.
+Doctor: Sugar ya BP ki bimari hai kya?
+Patient: Haan ji, BP ki bimari hai, sugar nahi hai. Main Amlodipine 5 mg roz subah leti hoon.
+Doctor: BP abhi 150 by 95 hai. Amlodipine continue rakhiye. Diclofenac 50 mg din mein do baar shuru kijiye. Ghutne ka X-ray karwa lijiye aur 10 din baad aaiye.
