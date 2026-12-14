@@ -1,0 +1,12 @@
+:host { display: flex; flex-direction: column; height: 100dvh; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--primary); color: var(--on-primary); padding: 8px 12px; z-index: 2000; }
+.skip:focus { left: 8px; top: 8px; }
+.topbar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.brand { font-weight: 700; text-decoration: none; color: var(--text); }
+nav { display: flex; gap: 4px; flex: 1; }
+nav a { padding: 8px 10px; border-radius: 8px; text-decoration: none; color: var(--text); min-height: 36px; display: inline-flex; align-items: center; }
+nav a.active { background: var(--primary-soft); font-weight: 600; }
+.user { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+.name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.main { flex: 1; min-height: 0; overflow: auto; outline: none; }
+@media (max-width: 480px) { .name { display: none; } }

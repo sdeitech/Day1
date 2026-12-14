@@ -1,0 +1,95 @@
+@let s = session();
+@let c = s.completion();
+<div class="vf" [class.panel-open]="panelOpen()">
+  <header class="head">
+    <div>
+      <h1>Voice to Form</h1>
+      <p class="muted">{{ def().description }}</p>
+    </div>
+    <div class="head-actions">
+      @if (speech.ttsSupported) {
+        <label class="tts"><input type="checkbox" [checked]="readAloud()" (change)="toggleReadAloud($event)" /> Read questions aloud</label>
+      }
+      <button type="button" class="btn small" [attr.aria-expanded]="panelOpen()" aria-controls="vf-agent" (click)="panelOpen.set(!panelOpen())">
+        {{ panelOpen() ? 'Hide' : 'Show' }} Agent AI view
+      </button>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Scenario" (keydown)="tabKey($event)">
+    @for (sc of scenarios; track sc.id) {
+      <button
+        type="button"
+        role="tab"
+        class="tab"
+        [id]="'vf-tab-' + sc.id"
+        [attr.aria-selected]="active() === sc.id"
+        [attr.tabindex]="active() === sc.id ? 0 : -1"
+        aria-controls="vf-panel"
+        (click)="selectTab(sc.id)"
+      >{{ sc.label }}</button>
+    }
+  </div>
+
+  <div class="cols">
+    <div id="vf-panel" role="tabpanel" class="main-col" [attr.aria-labelledby]="'vf-tab-' + active()">
+      <app-voice-input [session]="s" />
+
+      <section class="progress" aria-labelledby="vf-prog">
+        <div class="prog-head">
+          <h2 id="vf-prog">Required fields</h2>
+          <strong>{{ c.filled }}/{{ c.total }}</strong>
+        </div>
+        <div class="bar" role="progressbar" aria-labelledby="vf-prog" [attr.aria-valuenow]="c.filled" aria-valuemin="0" [attr.aria-valuemax]="c.total" [attr.aria-valuetext]="c.filled + ' of ' + c.total + ' required fields filled'">
+          <div class="fill" [style.width.%]="c.percent"></div>
+        </div>
+        @if (c.missing.length) {
+          <p class="muted">Still missing (click to jump to the field):</p>
+          <ul class="missing">
+            @for (m of c.missing; track m.path) {
+              <li><button type="button" class="miss" (click)="focusField(m.path)">{{ m.label }}</button></li>
+            }
+          </ul>
+        } @else {
+          <p class="ok">All required fields are filled.</p>
+        }
+        @if (s.nextQuestion(); as q) {
+          <p class="next"><strong>Agent asks:</strong> {{ q }}</p>
+        }
+        @if (s.unmatchedIssues().length) {
+          <ul class="issues" aria-label="Other issues found by the agent">
+            @for (i of s.unmatchedIssues(); track $index) {
+              <li><b>{{ i.field }}</b>: {{ i.message }}</li>
+            }
+          </ul>
+        }
+      </section>
+
+      <app-dynamic-form [session]="s" (submitForm)="submit()" (resetForm)="reset()" />
+
+      @if (s.result(); as r) {
+        <section id="vf-result" class="result" tabindex="-1" aria-labelledby="vf-res-h">
+          <h2 id="vf-res-h">Form is valid</h2>
+          <p>This is the final JSON. There is no persistence endpoint yet, so <strong>nothing was saved</strong>.</p>
+          <pre class="json">{{ r.json }}</pre>
+          <div class="btns">
+            <button type="button" class="btn primary" (click)="copy(r.json)">{{ copied() ? 'Copied' : 'Copy JSON' }}</button>
+            <button type="button" class="btn" (click)="reset()">Reset</button>
+          </div>
+        </section>
+      }
+    </div>
+
+    @if (panelOpen()) {
+      <aside id="vf-agent" class="agent" [class.wide]="agentWide()" aria-labelledby="vf-agent-h">
+        <div class="agent-head">
+          <h2 id="vf-agent-h">Agent AI view</h2>
+          <button type="button" class="btn small" [attr.aria-pressed]="agentWide()" (click)="agentWide.set(!agentWide())">{{ agentWide() ? 'Narrow' : 'Expand' }}</button>
+        </div>
+        <app-agent-panel [session]="s" />
+      </aside>
+    }
+  </div>
+
+  <div class="sr-only" role="status" aria-live="polite" aria-atomic="true">{{ announcement() }}</div>
+</div>

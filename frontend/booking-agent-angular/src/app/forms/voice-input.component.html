@@ -1,0 +1,95 @@
+<section class="vi" aria-labelledby="vi-title">
+  <h2 id="vi-title">Speak or type</h2>
+
+  <div class="mic-row">
+    <button
+      type="button"
+      class="mic"
+      [class.live]="speech.listening()"
+      [attr.aria-pressed]="speech.listening()"
+      [disabled]="!speech.supported"
+      (click)="speech.toggle()"
+    >
+      <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2Z" />
+      </svg>
+      <span class="sr-only">{{ speech.listening() ? 'Stop listening' : 'Start listening' }}</span>
+    </button>
+    <div class="mic-meta">
+      <p class="state" aria-live="off">
+        @if (!speech.supported) {
+          Voice input unavailable
+        } @else if (speech.listening()) {
+          <span class="dot" aria-hidden="true"></span> Listening... press to stop
+        } @else {
+          Press the microphone and speak
+        }
+      </p>
+      <label class="lang">
+        <span>Language</span>
+        <select (change)="onLanguage($event)">
+          @for (l of languages; track l.code) {
+            <option [value]="l.code" [selected]="l.code === speech.language()">{{ l.label }}</option>
+          }
+        </select>
+      </label>
+    </div>
+  </div>
+
+  @if (!speech.supported) {
+    <p class="note" role="status">Voice input is not supported in this browser. Use Chrome or Edge, or type or paste your dictation below.</p>
+  }
+  @if (speech.error(); as e) {
+    <p class="note warn" role="alert">
+      {{ e.message }}
+      <button type="button" class="link" (click)="speech.clearError()">Dismiss</button>
+    </p>
+  }
+
+  <div class="live-box" aria-label="Live transcript" [class.has]="speech.interim()">
+    @if (speech.interim()) {
+      <span class="interim">{{ speech.interim() }}</span>
+    } @else {
+      <span class="ph">{{ speech.listening() ? 'Waiting for speech...' : 'Live transcript appears here while you speak' }}</span>
+    }
+  </div>
+
+  <label class="ta-label" for="vf-draft">Dictation or note</label>
+  <textarea
+    id="vf-draft"
+    rows="4"
+    maxlength="8000"
+    placeholder="Type or paste a dictation or note, then press Extract"
+    [value]="draft()"
+    (input)="onDraft($event)"
+  ></textarea>
+
+  <div class="btns">
+    <button type="button" class="btn primary" [disabled]="session().busy()" (click)="extract()">
+      {{ session().busy() ? 'Extracting...' : 'Extract' }}
+    </button>
+    <button type="button" class="btn" (click)="clear()">Clear</button>
+    @if (speech.listening()) {
+      <button type="button" class="btn" (click)="speech.stop()">Stop</button>
+    }
+  </div>
+
+  @if (session().error(); as err) {
+    <div class="note err" role="alert">
+      <p>{{ err.message }}</p>
+      @if (err.transcript) {
+        <p class="kept">Your text was kept: &ldquo;{{ err.transcript }}&rdquo;</p>
+        <button type="button" class="btn small" [disabled]="session().busy()" (click)="retry()">Retry</button>
+      }
+    </div>
+  }
+
+  <div class="samples">
+    <span class="muted" id="samples-label">Try a sample dictation</span>
+    <ul aria-labelledby="samples-label">
+      @for (s of session().def.samples; track s) {
+        <li><button type="button" class="sample" (click)="useSample(s)">{{ s }}</button></li>
+      }
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,36 @@
+:host { display: block; }
+.df { display: flex; flex-direction: column; gap: 12px; }
+.sec { margin: 0; padding: 12px 14px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); min-width: 0; }
+.sec > legend { padding: 0 6px; font-weight: 700; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px 14px; margin-bottom: 8px; }
+.med { margin: 0 0 10px; padding: 10px 12px; border: 1px dashed var(--border); border-radius: 10px; min-width: 0; }
+.med > legend { padding: 0 6px; font-size: 0.9rem; color: var(--muted); }
+.fld { display: flex; flex-direction: column; gap: 4px; padding: 4px; margin: -4px; border-radius: 10px; min-width: 0; }
+.fld.span { grid-column: 1 / -1; }
+label { font-size: 0.9rem; font-weight: 600; }
+.req { color: var(--danger-text); margin-left: 2px; }
+.tag { margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: 0.72rem; font-weight: 600; }
+input, select { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; min-height: 44px; width: 100%; }
+input[aria-invalid='true'], select[aria-invalid='true'], .sw[aria-invalid='true'] { border-color: var(--danger); }
+.msg { display: flex; flex-direction: column; gap: 2px; font-size: 0.82rem; }
+.msg:empty { display: none; }
+.err { color: var(--danger-text); }
+.hint { color: var(--muted); }
+.heard { color: var(--primary-text); font-style: italic; }
+.none { color: var(--muted); margin: 0 0 8px; font-size: 0.9rem; }
+.group { margin: 0; font-size: 0.85rem; }
+.legend { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.sw { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; cursor: pointer; text-align: left; }
+.track { width: 40px; height: 22px; border-radius: 999px; background: var(--border); position: relative; flex: none; transition: background 0.15s; }
+.knob { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--surface); transition: transform 0.15s; }
+.sw.on .track { background: var(--primary); }
+.sw.on .knob { transform: translateX(18px); }
+.fld.flash-a { animation: flash-a 2.4s ease-out; }
+.fld.flash-b { animation: flash-b 2.4s ease-out; }
+@keyframes flash-a { 0%, 30% { background: var(--primary-soft); box-shadow: 0 0 0 3px var(--primary-soft); } 100% { background: transparent; box-shadow: none; } }
+@keyframes flash-b { 0%, 30% { background: var(--primary-soft); box-shadow: 0 0 0 3px var(--primary-soft); } 100% { background: transparent; box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .fld.flash-a, .fld.flash-b { animation: none; background: var(--primary-soft); box-shadow: 0 0 0 3px var(--primary-soft); }
+  .track, .knob { transition: none; }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "booking-agent-langgraph",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "LangGraph agent service for the multi-domain booking/ordering assistant",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "dev": "tsx watch src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@langchain/anthropic": "^1.6.9",
+    "@langchain/core": "^1.5.4",
+    "@langchain/langgraph": "^1.7.8",
+    "@langchain/langgraph-checkpoint-redis": "^1.1.2",
+    "@langchain/openai": "^1.8.8",
+    "fastify": "^5.12.8",
+    "luxon": "^3.7.2",
+    "pino": "^10.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/luxon": "^3.7.6",
+    "@types/node": "^20.19.43",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^3.2.7"
+  }
+}

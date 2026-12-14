@@ -1,0 +1,140 @@
+<ng-template #leaf let-f="f" let-path="path" let-c="c">
+  <div
+    class="fld"
+    [class]="flashClass(path)"
+    [class.span]="f.kind === 'chips'"
+    [class.edited]="session().edited().has(path)"
+    [attr.data-path]="path"
+    (mouseenter)="setActive(path)"
+    (mouseleave)="setActive(null)"
+  >
+    @let fid = id(path);
+    @let msgs = messages(f, c, path);
+    <label [for]="fid">
+      {{ f.label }}
+      @if (f.required) {
+        <span class="req" aria-hidden="true">*</span><span class="sr-only"> (required)</span>
+      }
+      @if (f.kind !== 'chips') {
+        <app-origin-badge [prov]="session().provenance()[path]" />
+      }
+      @if (session().edited().has(path)) {
+        <span class="tag" title="You edited this field by hand">edited</span>
+      }
+    </label>
+    @switch (f.kind) {
+      @case ('select') {
+        <select [id]="fid" [formControl]="fc(c)" [attr.aria-invalid]="msgs.length ? 'true' : null" [attr.aria-describedby]="fid + '-msg'" [attr.aria-required]="f.required ? 'true' : null">
+          <option [ngValue]="null">Select...</option>
+          @for (o of f.options; track o.value) {
+            <option [ngValue]="o.value">{{ o.label }}</option>
+          }
+        </select>
+      }
+      @case ('switch') {
+        <button
+          type="button"
+          role="switch"
+          class="sw"
+          [id]="fid"
+          [class.on]="c.value === true"
+          [attr.aria-checked]="c.value === true"
+          [attr.aria-invalid]="msgs.length ? 'true' : null"
+          [attr.aria-describedby]="fid + '-msg'"
+          (click)="toggle(path)"
+        >
+          <span class="track" aria-hidden="true"><span class="knob"></span></span>
+          <span>{{ switchText(c.value) }}</span>
+        </button>
+      }
+      @case ('chips') {
+        <app-chip-list
+          [control]="chipCtl(path)"
+          [label]="f.label"
+          [inputId]="fid"
+          [provenance]="session().provenance()"
+          [basePath]="path"
+          [placeholder]="f.placeholder ?? ''"
+          [describedBy]="fid + '-msg'"
+          (edited)="session().markEdited(path)"
+        />
+      }
+      @default {
+        <input
+          [id]="fid"
+          [type]="inputType(f)"
+          [formControl]="fc(c)"
+          [attr.min]="f.min ?? null"
+          [attr.max]="f.max ?? null"
+          [attr.step]="f.step ?? (f.kind === 'number' ? 1 : null)"
+          [attr.maxlength]="f.maxLength ?? null"
+          [attr.inputmode]="f.inputMode ?? null"
+          [attr.autocomplete]="f.autocomplete ?? null"
+          [placeholder]="f.placeholder ?? ''"
+          [attr.aria-invalid]="msgs.length ? 'true' : null"
+          [attr.aria-describedby]="fid + '-msg'"
+          [attr.aria-required]="f.required ? 'true' : null"
+        />
+      }
+    }
+    <div class="msg" [id]="fid + '-msg'">
+      @for (m of msgs; track m) {
+        <span class="err">{{ m }}</span>
+      }
+      @if (!msgs.length && f.hint) {
+        <span class="hint">{{ f.hint }}</span>
+      }
+      @if (evidence(path); as q) {
+        <span class="heard">Heard: &ldquo;{{ q }}&rdquo;</span>
+      }
+    </div>
+  </div>
+</ng-template>
+
+<form
+  class="df"
+  [formGroup]="session().form"
+  novalidate
+  (ngSubmit)="submitForm.emit()"
+  (input)="onEdit($event)"
+  (change)="onEdit($event)"
+  (focusin)="onFocus($event)"
+>
+  @for (section of session().def.sections; track section.id) {
+    <fieldset class="sec">
+      <legend>{{ section.title }}</legend>
+      @if (section.medications) {
+        @for (row of meds().controls; track row; let i = $index) {
+          <fieldset class="med">
+            <legend>Medication {{ i + 1 }}</legend>
+            <div class="grid">
+              @for (mf of medFields; track mf.path) {
+                <ng-container *ngTemplateOutlet="leaf; context: { f: mf, path: 'medications[' + i + '].' + mf.path, c: row.get(mf.path) }" />
+              }
+            </div>
+            <button type="button" class="btn small danger" (click)="removeMedication(i)">Remove medication {{ i + 1 }}</button>
+          </fieldset>
+        } @empty {
+          <p class="none">No medications yet. Dictate them or add one.</p>
+        }
+        <button type="button" class="btn small" (click)="addMedication()">Add medication</button>
+      } @else {
+        <div class="grid">
+          @for (f of section.fields; track f.path) {
+            <ng-container *ngTemplateOutlet="leaf; context: { f: f, path: f.path, c: ctl(f.path) }" />
+          }
+        </div>
+        @if (section.groupPath; as gp) {
+          @if (groupError(gp); as ge) {
+            <p class="err group">{{ ge }}</p>
+          }
+        }
+      }
+    </fieldset>
+  }
+  <p class="legend"><span class="req" aria-hidden="true">*</span> Required field</p>
+  <div class="actions">
+    <button type="submit" class="btn primary">Submit</button>
+    <button type="button" class="btn" (click)="resetForm.emit()">Reset form</button>
+  </div>
+</form>

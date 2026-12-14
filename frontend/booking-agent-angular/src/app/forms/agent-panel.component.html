@@ -1,0 +1,156 @@
+@let s = session();
+@let last = s.last();
+<div class="ap">
+  <section class="sum" aria-label="Traceability summary">
+    <ul class="ochips">
+      @for (o of origins; track o) {
+        <li [class]="'o-' + o" [attr.aria-label]="meta[o].label + ': ' + counts()[o]"><span aria-hidden="true">{{ meta[o].icon }}</span> {{ meta[o].label }} <b>{{ counts()[o] }}</b></li>
+      }
+    </ul>
+    @if (lowConf().length) {
+      <div class="lowbox" role="note">
+        <strong>Review these (confidence below 60%)</strong>
+        <ul>
+          @for (l of lowConf(); track l.path) {
+            <li><button type="button" class="link" (click)="goto(l.path)">{{ label(l.path) }}</button> · {{ pct(l.entry) }}</li>
+          }
+        </ul>
+      </div>
+    }
+  </section>
+  <div class="vtabs" role="tablist" aria-label="Agent view" (keydown)="viewKey($event)">
+    @for (v of views; track v.id) {
+      <button type="button" role="tab" class="tab" [id]="'av-tab-' + v.id" [attr.aria-selected]="view() === v.id" [attr.tabindex]="view() === v.id ? 0 : -1" (click)="view.set(v.id)">{{ v.label }}</button>
+    }
+  </div>
+  @switch (view()) {
+    @case ('source') {
+      <app-source-viewer [session]="s" />
+    }
+    @case ('trace') {
+      <app-traceability [session]="s" />
+    }
+    @default {
+  <section aria-labelledby="ap-engine">
+    <h3 id="ap-engine">Engine</h3>
+    @if (last) {
+      <p class="badges">
+        @if (last.engine === 'llm') {
+          <span class="badge llm">LLM{{ last.model ? ' · ' + last.model : '' }}</span>
+        } @else {
+          <span class="badge rules">Rules fallback</span>
+        }
+        @if (last.degraded) {
+          <span class="badge warn">Degraded</span>
+        }
+      </p>
+      @if (last.degraded) {
+        <p class="callout" role="note">The AI model failed for this turn, so a deterministic rules engine was used. It handles common phrasing but can miss details, so please review the fields.</p>
+      }
+    } @else {
+      <p class="muted">No extraction yet.</p>
+    }
+  </section>
+
+  <section aria-labelledby="ap-pipe">
+    <h3 id="ap-pipe">Pipeline @if (last) { <span class="muted">· {{ totalMs() }} ms</span> }</h3>
+    <ol class="steps">
+      @for (st of steps(); track st.name) {
+        <li>
+          <span class="sname">{{ st.name }}</span>
+          @if (st.step; as step) {
+            <span class="chip" [class]="'chip ' + step.status">{{ step.status }}</span>
+            <span class="ms">{{ step.ms }} ms</span>
+            @if (step.detail) { <span class="detail">{{ step.detail }}</span> }
+          } @else {
+            <span class="chip pending">pending</span>
+          }
+        </li>
+      }
+    </ol>
+  </section>
+
+  <section aria-labelledby="ap-miss">
+    <h3 id="ap-miss">Required fields ({{ s.completion().filled }}/{{ s.completion().total }})</h3>
+    <ul class="check">
+      @for (i of s.completion().items; track i.path) {
+        <li [class.done]="i.done">
+          <span aria-hidden="true">{{ i.done ? '✓' : '○' }}</span>
+          @if (i.done) {
+            <span>{{ i.label }}</span><span class="sr-only"> filled</span>
+          } @else {
+            <button type="button" class="link" (click)="focusField(i.path)">{{ i.label }}</button><span class="sr-only"> missing</span>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="ap-hist">
+    <h3 id="ap-hist">Transcript history</h3>
+    @if (s.turns().length === 0) {
+      <p class="muted">Utterances and what each one changed will appear here.</p>
+    }
+    <ol class="turns">
+      @for (t of s.turns(); track t.id) {
+        <li class="turn">
+          <div class="thead">
+            <span class="muted">#{{ t.id }} · {{ t.source === 'voice' ? 'Voice' : 'Typed' }} · {{ t.at | date: 'HH:mm:ss' }}</span>
+            <span class="badge small" [class.rules]="t.engine === 'rules'" [class.llm]="t.engine === 'llm'">{{ t.engine === 'llm' ? 'LLM' : 'Rules' }}</span>
+          </div>
+          <p class="ttext">
+            @for (seg of segments(t.id, t.text); track $index) {
+              @if (seg.hit) { <mark>{{ seg.text }}</mark> } @else { {{ seg.text }} }
+            }
+          </p>
+          @if (t.diff.length) {
+            <ul class="diff" aria-label="Fields changed by this turn">
+              @for (d of t.diff; track d.path) {
+                <li class="dchip" [class.over]="d.overrode" [title]="d.overrode ? 'Replaced a value you edited by hand' : ''">
+                  <b>{{ d.label }}</b> → {{ d.value }}@if (d.overrode) { <i> (replaced your edit)</i> }
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted">No fields changed.</p>
+          }
+        </li>
+      }
+    </ol>
+  </section>
+
+  <section aria-labelledby="ap-ev">
+    <h3 id="ap-ev">Evidence</h3>
+    @if (evidenceList().length === 0) {
+      <p class="muted">Quotes behind each extracted field appear here. Focus a form field to see its quote.</p>
+    }
+    <ul class="ev">
+      @for (e of evidenceList(); track e.path) {
+        <li>
+          <button type="button" class="evbtn" [class.active]="s.activeField() === e.path" [attr.aria-pressed]="s.activeField() === e.path" (click)="pick(e.path)">
+            <b>{{ e.label }}</b>
+            <span>&ldquo;{{ e.quote }}&rdquo;</span>
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="ap-raw">
+    <h3 id="ap-raw">Raw JSON</h3>
+    <div class="tabs" role="tablist" aria-label="Raw JSON" (keydown)="tabKey($event)">
+      @for (t of rawTabs; track t) {
+        <button type="button" role="tab" class="tab" [id]="'raw-tab-' + t" [attr.aria-selected]="rawTab() === t" [attr.tabindex]="rawTab() === t ? 0 : -1" aria-controls="raw-panel" (click)="rawTab.set(t)">{{ t }}</button>
+      }
+    </div>
+    <div id="raw-panel" role="tabpanel" [attr.aria-labelledby]="'raw-tab-' + rawTab()" tabindex="0">
+      @if (raw(); as r) {
+        <pre class="json">{{ r | json }}</pre>
+      } @else {
+        <p class="muted">Nothing yet.</p>
+      }
+    </div>
+  </section>
+    }
+  }
+</div>

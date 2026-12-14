@@ -1,0 +1,56 @@
+<div class="tr">
+  <div class="bar">
+    <label>Origin
+      <select (change)="onFilter($event)">
+        <option value="all">All origins</option>
+        @for (o of origins; track o) {
+          <option [value]="o">{{ meta[o].label }}</option>
+        }
+      </select>
+    </label>
+    <button type="button" class="btn small" (click)="copy()">Copy provenance JSON</button>
+    <button type="button" class="btn small" (click)="download()">Download JSON</button>
+    <span class="sr-only" role="status">{{ status() }}</span>
+    @if (status()) {
+      <span class="muted" aria-hidden="true">{{ status() }}</span>
+    }
+  </div>
+  @if (rows().length === 0) {
+    <p class="muted">No traceable values yet. Fill a field or dictate something.</p>
+  } @else {
+    <div class="wrap" tabindex="0" role="region" aria-label="Traceability table, scrolls horizontally">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" [attr.aria-sort]="aria('field')"><button type="button" (click)="sortBy('field')">Field {{ sortKey() === 'field' ? (sortDir() === 'asc' ? '▲' : '▼') : '' }}</button></th>
+            <th scope="col">Value</th>
+            <th scope="col" [attr.aria-sort]="aria('origin')"><button type="button" (click)="sortBy('origin')">Origin {{ sortKey() === 'origin' ? (sortDir() === 'asc' ? '▲' : '▼') : '' }}</button></th>
+            <th scope="col">Source quote</th>
+            <th scope="col">Line:col</th>
+            <th scope="col">Chars</th>
+            <th scope="col">Turn</th>
+            <th scope="col">Method / rule</th>
+            <th scope="col" [attr.aria-sort]="aria('confidence')"><button type="button" (click)="sortBy('confidence')">Conf. {{ sortKey() === 'confidence' ? (sortDir() === 'asc' ? '▲' : '▼') : '' }}</button></th>
+            <th scope="col">Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of rows(); track r.path) {
+            <tr>
+              <th scope="row"><button type="button" class="lnk" (click)="goto(r.path)">{{ r.label }}</button></th>
+              <td>{{ r.value }}</td>
+              <td><span [class]="'o o-' + r.entry.origin"><span aria-hidden="true">{{ meta[r.entry.origin].icon }}</span> {{ meta[r.entry.origin].label }}</span></td>
+              <td class="q">{{ r.entry.quote ? '“' + r.entry.quote + '”' : '—' }}</td>
+              <td>{{ lineCol(r.entry) }}</td>
+              <td>{{ chars(r.entry) }}</td>
+              <td>{{ r.entry.turn ?? '—' }}</td>
+              <td>{{ method(r.entry) }}</td>
+              <td [class.low]="r.entry.confidence !== null && r.entry.confidence < 0.6">{{ conf(r.entry) }}</td>
+              <td>{{ r.entry.reason ?? '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

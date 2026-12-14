@@ -1,0 +1,91 @@
+<div class="layout">
+  <aside class="sessions" [class.open]="showSessions()" aria-label="Previous chats">
+    <div class="sessions-head">
+      <h2>Chats</h2>
+      <button type="button" class="btn small" (click)="chat.newChat(); showSessions.set(false)">New chat</button>
+    </div>
+    @if (chat.sessions().length === 0) {
+      <p class="muted">No previous chats yet.</p>
+    }
+    <ul>
+      @for (s of chat.sessions(); track s.id) {
+        <li [class.current]="s.id === chat.sessionId()">
+          <button type="button" class="session-btn" (click)="open(s.id)" [attr.aria-current]="s.id === chat.sessionId() ? 'true' : null">
+            <span class="title">{{ s.title || 'Untitled chat' }}</span>
+            <span class="when">{{ s.lastActiveUtc | date: 'MMM d, h:mm a' }}</span>
+          </button>
+          <button type="button" class="icon-btn" (click)="remove(s.id, s.title)" [attr.aria-label]="'Delete chat ' + (s.title || 'Untitled chat')">&#128465;</button>
+        </li>
+      }
+    </ul>
+  </aside>
+
+  <section class="chat" aria-label="Chat with the booking assistant">
+    <div class="toolbar">
+      <button type="button" class="btn small sessions-toggle" [attr.aria-expanded]="showSessions()" (click)="showSessions.set(!showSessions())">
+        Chats
+      </button>
+      <button type="button" class="btn small" (click)="chat.newChat()">New chat</button>
+    </div>
+
+    @if (chat.degraded()) {
+      <div class="notice" role="status">
+        The assistant is running in limited mode, so replies may be simpler or slower than usual.
+      </div>
+    }
+    @if (chat.notice(); as n) {
+      <div class="notice warn" role="status">{{ n }}</div>
+    }
+
+    <div class="scroller" #scroller>
+      @if (chat.historyLoading()) {
+        <app-loading label="Loading conversation..." />
+      }
+      @if (chat.messages().length === 0 && !chat.historyLoading()) {
+        <div class="welcome">
+          <h1>How can I help?</h1>
+          <p>Book appointments, reserve tables, and order food or products.</p>
+          <div class="suggest">
+            @for (s of suggestions; track s) {
+              <button type="button" class="btn" (click)="chat.sendText(s)">{{ s }}</button>
+            }
+          </div>
+        </div>
+      }
+      <div class="log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation">
+        @for (m of chat.messages(); track m.id; let i = $index) {
+          <app-message-bubble
+            [message]="m"
+            [active]="isLastIndex(i)"
+            [busy]="chat.typing()"
+            [resolvedActions]="chat.resolvedActions()"
+            (select)="select($event)"
+            (add)="add($event)"
+            (respond)="respond($event)"
+            (retry)="chat.retry()"
+          />
+        }
+      </div>
+      @if (chat.typing()) {
+        <div class="typing" role="status" aria-label="Assistant is typing">
+          <span></span><span></span><span></span>
+        </div>
+      }
+    </div>
+
+    <form class="composer" (submit)="$event.preventDefault(); submit()">
+      <label for="chat-input" class="sr-only">Message</label>
+      <textarea
+        #box
+        id="chat-input"
+        rows="1"
+        maxlength="2000"
+        placeholder="Type a message..."
+        [value]="chat.draft()"
+        (input)="onInput($event)"
+        (keydown)="onKey($event)"
+      ></textarea>
+      <button type="submit" class="btn primary" [disabled]="chat.typing() || !chat.draft().trim()">Send</button>
+    </form>
+  </section>
+</div>

@@ -1,0 +1,65 @@
+name: bookingagent
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?set MSSQL_SA_PASSWORD in .env}
+    volumes: [sqldata:/var/opt/mssql]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      retries: 10
+
+  api:
+    build: ./backend
+    depends_on:
+      sqlserver: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Default: "Server=sqlserver,1433;Database=BookingAgent;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+      ConnectionStrings__Redis: redis:6379
+      Database__AutoMigrate: "true"
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?set JWT_SIGNING_KEY in .env}
+      Agent__BaseUrl: http://agent:4000
+      Agent__ApiKey: ${AGENT_API_KEY:?set AGENT_API_KEY in .env}
+      Cors__Origins__0: ${CORS_ORIGIN:-http://localhost:8081}
+      Seed__Enabled: ${SEED_ENABLED:-false}
+      Seed__DemoPassword: ${SEED_DEMO_PASSWORD:-}
+    expose: ["8080"]
+
+  agent:
+    build: ./ai-agent/booking-agent-langgraph
+    depends_on:
+      redis: { condition: service_healthy }
+    environment:
+      PORT: "4000"
+      BACKEND_URL: http://api:8080
+      AGENT_API_KEY: ${AGENT_API_KEY:?set AGENT_API_KEY in .env}
+      LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
+      LLM_MODEL: ${LLM_MODEL:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      REDIS_URL: redis://redis:6379
+    expose: ["4000"]
+
+  web:
+    build: ./frontend/booking-agent-angular
+    depends_on: [api]
+    ports: ["8081:8080"]
+
+volumes:
+  sqldata:
+  redisdata:

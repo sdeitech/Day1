@@ -1,0 +1,51 @@
+<div class="sv">
+  <ul class="legend" aria-label="Colour legend">
+    @for (o of origins; track o) {
+      <li [class]="'o-' + o"><span aria-hidden="true">{{ meta[o].icon }}</span> {{ meta[o].label }}</li>
+    }
+  </ul>
+  @if (views().length === 0) {
+    <p class="muted">Every utterance is kept here with line numbers. Extracted values are highlighted by origin.</p>
+  }
+  <div class="scroller" tabindex="0" aria-label="Source transcript">
+    @for (v of views(); track v.id) {
+      <article class="turn">
+        <h4>Turn {{ v.id }} <span class="muted">· {{ v.source }}</span></h4>
+        <ol class="lines">
+          @for (line of v.lines; track $index) {
+            <li>
+              <span class="gut" aria-hidden="true">{{ $index + 1 }}</span>
+              <span class="txt">
+                @for (p of line; track $index) {
+                  @if (p.origin) {
+                    <button type="button" [class]="'span o-' + p.origin" [class.active]="active(p)" [title]="title(p)" (click)="focusPath(p.paths[0])">{{ p.text }}</button>
+                  } @else {
+                    <span>{{ p.text }}</span>
+                  }
+                }
+              </span>
+            </li>
+          }
+        </ol>
+        @if (v.noSource.length) {
+          <p class="nosrc">
+            <span class="muted">No direct source:</span>
+            @for (n of v.noSource; track n.path) {
+              <button type="button" class="ns" (click)="focusPath(n.path)" (mouseenter)="highlight(n.path)">{{ n.label }} <i>({{ n.origin }})</i></button>
+            }
+          </p>
+        }
+      </article>
+    }
+    @if (orphans().length) {
+      <article class="turn">
+        <h4>Not from the transcript</h4>
+        <p class="nosrc">
+          @for (n of orphans(); track n.path) {
+            <button type="button" class="ns" [class]="'ns o-' + n.origin" (click)="focusPath(n.path)">{{ n.label }} <i>({{ meta[n.origin].label }})</i></button>
+          }
+        </p>
+      </article>
+    }
+  </div>
+</div>
