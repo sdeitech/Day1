@@ -1,0 +1,10 @@
+# Secrets: never upload
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Bookings saved by the app (may contain names and phone numbers)
+data/

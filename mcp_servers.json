@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "clinic": {
+      "command": "python",
+      "args": ["servers/clinic_server.py"],
+      "ui": {
+        "icon": "🏥",
+        "summary": "find a doctor, book, check or cancel appointments"
+      }
+    },
+    "flowers": {
+      "command": "python",
+      "args": ["servers/flowers_server.py"],
+      "ui": {
+        "icon": "💐",
+        "summary": "choose flowers, order delivery, track or cancel orders"
+      }
+    }
+  }
+}

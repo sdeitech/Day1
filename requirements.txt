@@ -1,0 +1,4 @@
+openai>=1.40          # one client that talks to Groq, Ollama and Gemini (all are OpenAI-compatible)
+streamlit>=1.38       # chat web UI
+python-dotenv>=1.0    # reads settings from .env
+mcp>=2.0              # official Model Context Protocol SDK (servers + client)
