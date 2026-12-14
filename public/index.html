@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Day 1 Booking Concierge Agent | Clinical &amp; Flower Shop</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230f172a'/><text x='16' y='21' font-size='13' font-family='sans-serif' font-weight='bold' text-anchor='middle' fill='white'>AI</text></svg>">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">AI</span>
+        <div>
+          <h1>Day 1 — Conversational Booking Concierge</h1>
+          <p class="subtitle">Multi-turn tool-calling agent for Clinical Appointments &amp; Flower Shop Orders with Guardrails &amp; Live Persistence</p>
+        </div>
+      </div>
+
+      <div class="topbar-meta">
+        <label for="env-select" class="meta-label">Business</label>
+        <select id="env-select" name="environment" class="control-input">
+          <option value="clinical">Evergreen Wellness Clinic (clinical)</option>
+          <option value="flower_shop">Petal &amp; Stem Florist (flower_shop)</option>
+        </select>
+
+        <label for="mode-select" class="meta-label">Engine</label>
+        <select id="mode-select" name="mode" class="control-input">
+          <option value="auto">Auto (OpenRouter Tool Loop + Fallback)</option>
+          <option value="mock">Offline Mock Agent</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="workspace" tabindex="-1">
+    <!-- Left Column: Chat + Agent Activity Trace -->
+    <section class="panel chat-panel" aria-labelledby="chat-heading">
+      <div class="panel-header">
+        <h2 id="chat-heading">1. Concierge Conversation</h2>
+        <span id="engine-badge" class="engine-pill" aria-live="polite">Ready</span>
+      </div>
+
+      <div id="suggestions" class="suggestions" aria-label="Quick prompt suggestions"></div>
+
+      <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-label="Conversation history"></div>
+
+      <form id="chat-form" class="chat-form" novalidate>
+        <div class="input-row">
+          <label for="chat-input" class="visually-hidden">Message to concierge</label>
+          <input
+            type="text"
+            id="chat-input"
+            name="message"
+            placeholder="Ask to list doctors, book an appointment, search bouquets, or place an order..."
+            autocomplete="off"
+            required
+          >
+          <button type="submit" id="btn-send" class="btn btn-primary">Send</button>
+        </div>
+        <p id="chat-error" class="error-text" role="alert" hidden></p>
+      </form>
+
+      <div class="trace-box">
+        <div class="trace-header">
+          <h3>Agent Activity Trace (Guardrails → Model → Tools)</h3>
+        </div>
+        <ul id="trace-list" class="trace-list">
+          <li class="placeholder-muted">Send a message to inspect guardrail checks, model decisions, and masked tool calls.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Right Column: Live Persisted Dashboard -->
+    <section class="panel dashboard-panel" aria-labelledby="dash-heading">
+      <div class="panel-header">
+        <h2 id="dash-heading">2. Live Persisted Dashboard</h2>
+        <button type="button" id="btn-reset" class="btn btn-outline">Reset Demo Data</button>
+      </div>
+
+      <h3 class="subsection-title">Clinic Appointments (<code>APT-XXXXXX</code>)</h3>
+      <div tabindex="0" role="region" aria-labelledby="apts-caption" class="table-wrapper">
+        <table class="data-table">
+          <caption id="apts-caption" class="visually-hidden">Persisted clinic appointments</caption>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Patient</th>
+              <th scope="col">Doctor</th>
+              <th scope="col">Date &amp; Slot</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody id="apts-tbody">
+            <tr><td colspan="5" class="empty-cell">Loading appointments...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="subsection-title">Floral Orders (<code>ORD-XXXXXX</code>)</h3>
+      <div tabindex="0" role="region" aria-labelledby="orders-caption" class="table-wrapper">
+        <table class="data-table">
+          <caption id="orders-caption" class="visually-hidden">Persisted flower shop orders</caption>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Customer</th>
+              <th scope="col">Bouquet &amp; Qty</th>
+              <th scope="col">Delivery</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody id="orders-tbody">
+            <tr><td colspan="5" class="empty-cell">Loading orders...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="subsection-title" id="ref-title">Directory / Catalog Reference</h3>
+      <div id="ref-cards" class="ref-cards"></div>
+    </section>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
