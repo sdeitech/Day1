@@ -1,0 +1,17 @@
+# Build output
+bin/
+obj/
+artifacts/
+publish/
+
+# IDE and user-specific files
+.vs/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Test and diagnostic output
+TestResults/
+*.log

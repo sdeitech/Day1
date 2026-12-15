@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Care & Blooms</title>
+  <style>
+    :root { --ink:#17221d; --muted:#718078; --line:#dde5df; --green:#16784a; --mint:#edf7f1; --paper:#f8faf8; --white:#fff; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:Inter,Segoe UI,Arial,sans-serif; color:var(--ink); background:var(--paper); }
+    button,input,textarea { font:inherit; }
+    .shell { max-width:1180px; height:100vh; min-height:680px; margin:auto; display:grid; grid-template-columns:280px 1fr; background:var(--white); }
+    aside { padding:28px 22px; border-right:1px solid var(--line); display:flex; flex-direction:column; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:800; font-size:20px; }
+    .brandmark { width:38px; height:38px; border-radius:12px; display:grid; place-items:center; background:var(--green); color:white; }
+    .status { margin:28px 0 18px; padding:12px 14px; border-radius:12px; background:var(--mint); color:var(--green); font-size:13px; font-weight:700; }
+    .status::before { content:""; display:inline-block; width:8px; height:8px; margin-right:8px; border-radius:50%; background:#34b778; }
+    .section-title { color:var(--muted); font-size:11px; letter-spacing:.12em; text-transform:uppercase; margin:18px 8px 8px; font-weight:800; }
+    .quick { width:100%; border:0; border-radius:12px; background:transparent; padding:12px 10px; color:var(--ink); text-align:left; cursor:pointer; }
+    .quick:hover { background:var(--paper); color:var(--green); }
+    .side-foot { margin-top:auto; font-size:12px; color:var(--muted); line-height:1.6; }
+    main { min-width:0; display:grid; grid-template-rows:76px 1fr 104px; }
+    header { border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; padding:0 32px; }
+    h1 { margin:0; font-size:18px; }
+    .header-sub { color:var(--muted); font-size:13px; }
+    #chat { overflow-y:auto; padding:28px 32px; }
+    .message { max-width:760px; margin:0 0 18px; display:flex; gap:10px; }
+    .message.user { margin-left:auto; flex-direction:row-reverse; }
+    .avatar { flex:0 0 34px; width:34px; height:34px; border-radius:10px; display:grid; place-items:center; font-size:13px; background:var(--mint); color:var(--green); font-weight:800; }
+    .message.user .avatar { background:var(--ink); color:white; }
+    .bubble { white-space:pre-wrap; line-height:1.55; border-radius:5px 16px 16px 16px; background:var(--paper); padding:13px 16px; border:1px solid var(--line); }
+    .message.user .bubble { border:0; border-radius:16px 5px 16px 16px; background:var(--green); color:white; }
+    .tools { display:flex; flex-wrap:wrap; gap:6px; margin:8px 44px 16px; }
+    .tool { border:1px solid #cfe3d7; background:#f7fcf9; color:#4c725e; border-radius:999px; padding:5px 9px; font-size:11px; font-weight:800; }
+    .composer-wrap { border-top:1px solid var(--line); padding:16px 32px; }
+    .composer { height:72px; border:1px solid var(--line); border-radius:16px; display:flex; align-items:flex-end; padding:10px; background:white; box-shadow:0 8px 30px rgba(24,48,36,.06); }
+    textarea { resize:none; flex:1; height:50px; border:0; outline:0; padding:13px 10px; color:var(--ink); }
+    #send { width:46px; height:46px; border:0; border-radius:12px; background:var(--green); color:white; cursor:pointer; font-size:18px; }
+    #send:disabled { opacity:.55; cursor:not-allowed; }
+    .typing { color:var(--muted); font-size:13px; padding:5px 44px 15px; }
+    @media(max-width:760px) { .shell { grid-template-columns:1fr; } aside { display:none; } main { grid-template-rows:68px 1fr 96px; } header,#chat,.composer-wrap { padding-left:18px; padding-right:18px; } .header-sub { display:none; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand"><div class="brandmark">✦</div>Care & Blooms</div>
+      <div class="status" id="status">Checking service</div>
+      <div class="section-title">Try a request</div>
+      <button class="quick" data-prompt="Find a dentist in Panvel and show tomorrow's available slots">Find a dentist</button>
+      <button class="quick" data-prompt="Show flower bouquets under 1000 rupees">Browse flowers</button>
+      <button class="quick" data-prompt="I want to book Dr. Meera Shah for Amit on 2026-12-15 at 10:30">Book an appointment</button>
+      <button class="quick" data-prompt="I want to order 2 Red Rose Bouquets for Priya, delivered to 12 MG Road, Panvel">Place a flower order</button>
+      <div class="side-foot">Powered by Ollama<br>ASP.NET Core multi-tool agent</div>
+    </aside>
+    <main>
+      <header>
+        <div><h1>Assistant</h1><div class="header-sub">Clinic appointments & flower delivery</div></div>
+        <span class="header-sub">Demo workspace</span>
+      </header>
+      <section id="chat" aria-live="polite">
+        <div class="message">
+          <div class="avatar">C</div>
+          <div class="bubble">Hello! I can help you find a doctor, check appointment slots, book a visit, browse flowers, or place an order.</div>
+        </div>
+      </section>
+      <div class="composer-wrap">
+        <form class="composer" id="form">
+          <textarea id="message" placeholder="What would you like to do?" aria-label="Message"></textarea>
+          <button id="send" type="submit" title="Send">➜</button>
+        </form>
+      </div>
+    </main>
+  </div>
+  <script>
+    const chat = document.getElementById('chat');
+    const form = document.getElementById('form');
+    const input = document.getElementById('message');
+    const send = document.getElementById('send');
+    const status = document.getElementById('status');
+
+    async function checkHealth() {
+      try { const r = await fetch('/health'); status.textContent = r.ok ? 'Agent online' : 'Agent unavailable'; }
+      catch { status.textContent = 'Agent unavailable'; }
+    }
+
+    function addMessage(text, user = false) {
+      const row = document.createElement('div');
+      row.className = `message${user ? ' user' : ''}`;
+      row.innerHTML = `<div class="avatar">${user ? 'You' : 'C'}</div><div class="bubble"></div>`;
+      row.querySelector('.bubble').textContent = text;
+      chat.appendChild(row);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    async function submit(text) {
+      if (!text.trim()) return;
+      addMessage(text, true);
+      input.value = '';
+      send.disabled = true;
+      const typing = document.createElement('div');
+      typing.className = 'typing';
+      typing.textContent = 'Assistant is working...';
+      chat.appendChild(typing);
+      chat.scrollTop = chat.scrollHeight;
+
+      try {
+        const response = await fetch('/api/agent/chat', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ message:text })
+        });
+        const data = await response.json();
+        typing.remove();
+        if (!response.ok) throw new Error(data.error || 'Request failed');
+        addMessage(data.reply || 'I could not produce a response.');
+        if (data.toolCalls?.length) {
+          const tools = document.createElement('div');
+          tools.className = 'tools';
+          [...new Set(data.toolCalls.map(x => x.tool))].forEach(name => {
+            const chip = document.createElement('span');
+            chip.className = 'tool';
+            chip.textContent = `✓ ${name.replaceAll('_',' ')}`;
+            tools.appendChild(chip);
+          });
+          chat.appendChild(tools);
+        }
+      } catch (error) {
+        typing.textContent = `Could not reach the agent: ${error.message}`;
+      } finally {
+        send.disabled = false;
+        chat.scrollTop = chat.scrollHeight;
+        input.focus();
+      }
+    }
+
+    form.addEventListener('submit', event => { event.preventDefault(); submit(input.value); });
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); form.requestSubmit(); }
+    });
+    document.querySelectorAll('.quick').forEach(button => button.addEventListener('click', () => submit(button.dataset.prompt)));
+    checkHealth();
+  </script>
+</body>
+</html>
