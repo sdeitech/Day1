@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "ub9Z+b8Qs8g=",
+  "success": true,
+  "projectFilePath": "D:\\Projects\\Day1\\AI Booking Agent\\AI Booking Agent.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\sagun.chauhan\\.nuget\\packages\\microsoft.aspnetcore.openapi\\10.0.15\\microsoft.aspnetcore.openapi.10.0.15.nupkg.sha512",
+    "C:\\Users\\sagun.chauhan\\.nuget\\packages\\microsoft.openapi\\2.13.0\\microsoft.openapi.2.13.0.nupkg.sha512"
+  ],
+  "logs": []
+}

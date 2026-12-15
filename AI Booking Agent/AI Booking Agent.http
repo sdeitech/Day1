@@ -1,0 +1,6 @@
+@AI_Booking_Agent_HostAddress = http://localhost:5291
+
+GET {{AI_Booking_Agent_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
