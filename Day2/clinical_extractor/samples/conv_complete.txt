@@ -1,0 +1,26 @@
+Doctor: Good morning. Please have a seat. Can you tell me your full name?
+Patient: Good morning, doctor. My name is Ravi Kumar Sharma.
+Doctor: And your hospital ID, please?
+Patient: It's MRN-48213.
+Doctor: Thank you. How old are you, Mr. Sharma?
+Patient: I'm 52 years old.
+Doctor: And for the record, you are male, correct?
+Patient: Yes, male.
+Doctor: So what brings you in today?
+Patient: I've been having chest tightness and some breathlessness when I climb stairs.
+Doctor: How long has this been going on?
+Patient: For about 10 days now.
+Doctor: Any past medical problems?
+Patient: I have type 2 diabetes, diagnosed around five years ago. My father had a heart attack at 60.
+Doctor: Are you allergic to any medicines?
+Patient: Yes, I'm allergic to penicillin.
+Doctor: What medicines are you taking at the moment?
+Patient: Metformin 500 mg twice a day. And I was taking ibuprofen 400 mg three times a day for back pain.
+Doctor: Let me check your blood pressure... it's 150 over 95. That's high.
+Patient: Is that bad?
+Doctor: It needs attention. Continue the metformin 500 mg twice daily. Please stop the ibuprofen, it can raise blood pressure.
+I'm starting you on amlodipine 5 mg once daily in the morning.
+Doctor: I want an ECG today, a lipid profile, and an HbA1c test.
+Doctor: My working diagnosis is stage 2 hypertension with suspected stable angina.
+Doctor: Please come back for follow-up on 28 December 2026 with the reports.
+Patient: Okay, thank you doctor.

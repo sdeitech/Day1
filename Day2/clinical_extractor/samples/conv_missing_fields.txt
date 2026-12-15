@@ -1,0 +1,14 @@
+Doctor: Hello, what's your name?
+Patient: Anita Desai.
+Doctor: What seems to be the problem, Anita?
+Patient: I have had a bad headache and a runny nose.
+Doctor: Since when?
+Patient: Since three days.
+Doctor: Any fever?
+Patient: A mild one, on and off.
+Doctor: Any medicines so far?
+Patient: I took some paracetamol.
+Doctor: How much and how often?
+Patient: I don't remember exactly, maybe when the headache was bad.
+Doctor: It looks like a common cold, a viral upper respiratory infection. Take rest and drink plenty of fluids.
+Doctor: Come back if it gets worse next week.

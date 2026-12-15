@@ -1,0 +1,10 @@
+Doctor: Good afternoon, Mr. Mehta. Your patient ID is P-7731, right?
+Patient: Yes, that's right. Suresh Mehta.
+Doctor: You were born in 1979, I see from the form.
+Patient: Correct.
+Doctor: What's troubling you?
+Patient: Pain in my right knee, it gets worse when I walk.
+Doctor: How long have you had it?
+Patient: Since last Monday.
+Doctor: I'll prescribe something for the pain. Take it as needed. Also, get a knee X-ray.
+Doctor: He should come back in two weeks.

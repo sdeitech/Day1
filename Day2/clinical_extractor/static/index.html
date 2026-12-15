@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinical Extraction Agent</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --ink: #1d2330; --muted: #667085; --line: #e4e7ec;
+    --ok: #127a43; --ok-bg: #e6f4ec; --warn: #a15c00; --warn-bg: #fff3df; --bad: #b42318; --bad-bg: #fdecea;
+    --gray: #5d6676; --gray-bg: #eef0f3; --accent: #2f5bea; --accent-ink: #fff;
+    --mark-ok: #c9ecd7; --mark-warn: #ffe0a8; --mark-active: #ffd23f;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { position: sticky; top: 0; z-index: 5; display: flex; gap: 12px; align-items: center; padding: 12px 20px;
+           background: var(--card); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 16px; margin: 0 auto 0 0; }
+  header small { color: var(--muted); font-weight: 400; margin-left: 8px; }
+  select, button { font: inherit; border-radius: 8px; border: 1px solid var(--line); padding: 7px 10px; background: #fff; color: var(--ink); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; padding: 7px 18px; cursor: pointer; }
+  button.primary:disabled { opacity: .55; cursor: progress; }
+  button.chip { padding: 3px 10px; font-size: 12px; cursor: pointer; border-radius: 999px; }
+  button.chip:hover { border-color: var(--accent); color: var(--accent); }
+  main { display: grid; grid-template-columns: minmax(340px, 5fr) 7fr; gap: 16px; padding: 16px 20px; align-items: start; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+  .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .grow { flex: 1; }
+  textarea { width: 100%; min-height: 300px; resize: vertical; font: 13px/1.5 var(--mono); padding: 10px;
+             border: 1px solid var(--line); border-radius: 8px; color: var(--ink); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
+  .muted { color: var(--muted); }
+  .hidden { display: none !important; }
+  .error { background: var(--bad-bg); color: var(--bad); border: 1px solid #f5c2bd; border-radius: 8px; padding: 10px 12px; }
+
+  /* decision */
+  .decision { display: flex; gap: 14px; align-items: flex-start; border-left: 6px solid; }
+  .decision.accepted { border-left-color: var(--ok); }
+  .decision.rejected { border-left-color: var(--bad); }
+  .decision .big { font-size: 20px; font-weight: 700; }
+  .decision.accepted .big { color: var(--ok); }
+  .decision.rejected .big { color: var(--bad); }
+  .decision ul { margin: 6px 0 0; padding-left: 18px; }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+  /* badges */
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .b-extracted { background: var(--ok-bg); color: var(--ok); }
+  .b-inferred  { background: var(--warn-bg); color: var(--warn); }
+  .b-missing   { background: var(--gray-bg); color: var(--gray); }
+  .b-pass { background: var(--ok-bg); color: var(--ok); }
+  .b-fail { background: var(--bad-bg); color: var(--bad); }
+  .b-skipped { background: var(--gray-bg); color: var(--gray); }
+
+  /* pipeline trace */
+  ol.trace { list-style: none; margin: 0; padding: 0; }
+  ol.trace li { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; padding: 7px 0; position: relative; }
+  ol.trace li:not(:last-child)::after { content: ""; position: absolute; left: 10px; top: 28px; bottom: -6px; width: 2px; background: var(--line); }
+  .dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; z-index: 1; }
+  .dot.pass { background: var(--ok); } .dot.fail { background: var(--bad); } .dot.skipped { background: #a8b0bd; }
+  .trace .name { font-weight: 600; }
+  .trace .detail { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+  .trace .ms { color: var(--muted); font: 12px var(--mono); white-space: nowrap; }
+
+  /* data elements */
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr.group td { background: #fafbfc; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding-top: 10px; }
+  tr.el { cursor: pointer; }
+  tr.el:hover td, tr.el.row-active td { background: #fffbe6; }
+  td.field { white-space: nowrap; font-weight: 600; }
+  td.field .req { color: var(--bad); margin-left: 2px; }
+  td.value { overflow-wrap: anywhere; }
+  td.value .none { color: var(--muted); font-style: italic; }
+  td.evidence { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; max-width: 320px; }
+  td.evidence q { color: var(--ink); }
+  .why { display: block; font-size: 12px; color: var(--warn); margin-top: 2px; }
+  .nospan { font-size: 12px; color: var(--bad); }
+
+  /* source view */
+  .source { white-space: pre-wrap; font: 13px/1.7 var(--mono); max-height: 460px; overflow: auto; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: #fcfcfd; }
+  mark { border-radius: 3px; padding: 1px 0; cursor: pointer; color: inherit; }
+  mark.m-extracted { background: var(--mark-ok); }
+  mark.m-inferred { background: var(--mark-warn); }
+  mark.active { background: var(--mark-active); outline: 2px solid #e0a800; }
+  .legend { display: flex; gap: 12px; font-size: 12px; color: var(--muted); align-items: center; flex-wrap: wrap; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+
+  details summary { cursor: pointer; color: var(--muted); }
+  pre.json { font: 12px/1.45 var(--mono); background: #0f1420; color: #d7e0f0; padding: 12px; border-radius: 8px; overflow: auto; max-height: 420px; }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #fff; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Clinical Extraction Agent <small>conversation → structured record, with traceability</small></h1>
+  <label class="muted" for="backend">Model</label>
+  <select id="backend"></select>
+  <button id="run" class="primary">Run extraction</button>
+</header>
+
+<main>
+  <div class="col">
+    <section class="card">
+      <h2>Input conversation</h2>
+      <div class="chips" id="samples"><span class="muted">Samples:</span></div>
+      <textarea id="text" placeholder="Paste a doctor–patient conversation (typed or speech-to-text)…"></textarea>
+    </section>
+
+    <section class="card hidden" id="sourceCard">
+      <h2><span class="grow">Source trace</span></h2>
+      <div class="legend" style="margin-bottom:8px">
+        <span><span class="sw" style="background:var(--mark-ok)"></span>verified evidence (kept)</span>
+        <span><span class="sw" style="background:var(--mark-warn)"></span>evidence of inferred value (removed)</span>
+        <span>Click a highlight or a data element to link them.</span>
+      </div>
+      <div class="source" id="source"></div>
+    </section>
+  </div>
+
+  <div class="col">
+    <div id="error" class="error hidden"></div>
+    <section class="card muted" id="placeholder">
+      Choose a sample or paste a conversation, then <b>Run extraction</b>. You will see the decision, every
+      pipeline step the input went through, and for each data element its state and the exact place in the
+      conversation it came from.
+    </section>
+
+    <section class="card decision hidden" id="decision"></section>
+
+    <section class="card hidden" id="traceCard">
+      <h2>Pipeline trace <span class="grow"></span><span class="muted" id="totalMs" style="text-transform:none"></span></h2>
+      <ol class="trace" id="trace"></ol>
+    </section>
+
+    <section class="card hidden" id="elementsCard">
+      <h2><span class="grow">Data elements</span>
+        <span class="legend" style="text-transform:none;letter-spacing:0">
+          <span class="badge b-extracted">extracted</span> stated &amp; verified
+          <span class="badge b-inferred">inferred</span> derived/assumed → removed
+          <span class="badge b-missing">missing</span> not mentioned
+          <span><b style="color:var(--bad)">*</b> mandatory</span>
+        </span>
+      </h2>
+      <table>
+        <thead><tr><th>Field</th><th>Value in record</th><th>State</th><th>Source evidence</th></tr></thead>
+        <tbody id="elements"></tbody>
+      </table>
+    </section>
+
+    <section class="card hidden" id="jsonCard">
+      <details><summary>Raw JSON result</summary><pre class="json" id="json"></pre></details>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+function el(tag, attrs = {}, ...children) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (v !== undefined && v !== null) n.setAttribute(k, v);
+  }
+  for (const c of children.flat()) if (c !== null && c !== undefined && c !== false)
+    n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return n;
+}
+
+const MANDATORY = new Set(["patient_name","patient_id","age","sex","chief_complaint","duration"]);
+const MED_MANDATORY = new Set(["name","dose","frequency"]);
+const LABELS = {
+  patient_name: "Patient name", patient_id: "Patient ID", age: "Age", sex: "Sex",
+  chief_complaint: "Chief complaint", duration: "Duration", bp_systolic: "BP systolic", bp_diastolic: "BP diastolic",
+  diagnosis: "Diagnosis", follow_up_date: "Follow-up date",
+  name: "Name", dose: "Dose", frequency: "Frequency", action: "Action",
+};
+const STEP_LABELS = {
+  transcription: "Speech-to-text", input: "Input received", input_gate: "Input gate (malformed check)",
+  llm_extraction: "AI extraction", clinical_check: "Clinical conversation check",
+  grounding: "Grounding (evidence verified in code)", provenance_policy: "Provenance policy",
+  schema_validation: "Schema validation", decision: "Decision",
+};
+const GROUPS = [
+  ["Patient", ["patient_name","patient_id","age","sex"]],
+  ["Presenting complaint", ["chief_complaint","duration"]],
+  ["Vitals", ["bp_systolic","bp_diastolic"]],
+  ["History", "history"],
+  ["Medications", "medications"],
+  ["Investigations", "investigations"],
+  ["Assessment & plan", ["diagnosis","follow_up_date"]],
+];
+
+// ---------- startup ----------
+async function init() {
+  const [backends, samples] = await Promise.all([
+    fetch("/api/backends").then(r => r.json()), fetch("/api/samples").then(r => r.json())]);
+  const sel = $("backend");
+  let chosen = false;
+  for (const b of backends) {
+    const o = el("option", { value: b.id }, `${b.label}${b.available ? "" : " — " + b.note}`);
+    if (!b.available) o.disabled = true;
+    else if (!chosen) { o.selected = true; chosen = true; }
+    o.title = b.note; sel.append(o);
+  }
+  for (const s of samples) {
+    $("samples").append(el("button", { class: "chip", onclick: () => { $("text").value = s.text; } },
+      s.name.replace(/^conv_/, "").replaceAll("_", " ")));
+  }
+  if (samples.length) $("text").value = samples.find(s => s.name === "conv_complete")?.text ?? samples[0].text;
+}
+
+// ---------- run ----------
+$("run").addEventListener("click", async () => {
+  const btn = $("run");
+  btn.disabled = true; btn.replaceChildren(el("span", { class: "spinner" }), "Running…");
+  $("error").classList.add("hidden");
+  try {
+    const r = await fetch("/api/extract", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: $("text").value, backend: $("backend").value }) });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+    render(data);
+  } catch (e) {
+    $("error").textContent = "Error: " + e.message; $("error").classList.remove("hidden");
+  } finally {
+    btn.disabled = false; btn.textContent = "Run extraction";
+  }
+});
+
+// ---------- render ----------
+function render(res) {
+  $("placeholder").classList.add("hidden");
+  renderDecision(res);
+  renderTrace(res);
+  const hasRecord = !!res.record;
+  $("elementsCard").classList.toggle("hidden", !hasRecord);
+  if (hasRecord) renderElements(res);
+  renderSource(res);
+  $("json").textContent = JSON.stringify(res, null, 2);
+  $("jsonCard").classList.remove("hidden");
+}
+
+function renderDecision(res) {
+  const ok = res.status === "ACCEPTED";
+  const d = $("decision");
+  d.className = "card decision " + (ok ? "accepted" : "rejected");
+  const counts = { extracted: 0, inferred: 0, missing: 0 };
+  for (const p of Object.values(res.provenance || {})) counts[p.status]++;
+  d.replaceChildren(el("div", {},
+    el("div", { class: "big" }, ok ? "✓ ACCEPTED" : "✗ REJECTED"),
+    ok ? el("div", { class: "muted" }, "All mandatory fields were explicitly stated and verified.") :
+         el("ul", {}, res.reasons.map(r => el("li", {}, r))),
+    res.record ? el("div", { class: "stats" },
+      el("span", { class: "badge b-extracted" }, `${counts.extracted} extracted`),
+      el("span", { class: "badge b-inferred" }, `${counts.inferred} inferred (removed)`),
+      el("span", { class: "badge b-missing" }, `${counts.missing} missing`),
+      el("span", { class: "muted" }, `model: ${res.meta.model}`)) : null));
+}
+
+function renderTrace(res) {
+  $("traceCard").classList.remove("hidden");
+  $("totalMs").textContent = `total ${fmtMs(res.meta.total_ms)}`;
+  $("trace").replaceChildren(...res.trace.map(s => {
+    const extra = [];
+    if (s.data?.model_claims) {
+      const c = s.data.model_claims;
+      extra.push(el("div", { class: "detail" }, `Model claimed: ${c.extracted} extracted · ${c.inferred} inferred · ${c.missing} missing`));
+    }
+    if (s.data?.downgraded?.length)
+      extra.push(el("div", { class: "detail" }, "Downgraded by code: " + s.data.downgraded.join(", ")));
+    return el("li", {},
+      el("span", { class: "dot " + s.status }, s.status === "pass" ? "✓" : s.status === "fail" ? "✗" : "–"),
+      el("div", {}, el("div", { class: "name" }, STEP_LABELS[s.step] || s.step), el("div", { class: "detail" }, s.detail), extra),
+      el("span", { class: "ms" }, fmtMs(s.ms)));
+  }));
+}
+
+function renderElements(res) {
+  const prov = res.provenance, flags = Object.fromEntries((res.flags || []).map(f => [f.field, f]));
+  const body = $("elements"); body.replaceChildren();
+  for (const [title, spec] of GROUPS) {
+    body.append(el("tr", { class: "group" }, el("td", { colspan: 4 }, title)));
+    if (Array.isArray(spec)) { for (const k of spec) body.append(row(k, LABELS[k], MANDATORY.has(k), prov[k], flags[k])); continue; }
+    const keys = Object.keys(prov).filter(k => k.startsWith(spec + "["));
+    if (!keys.length) { body.append(el("tr", {}, el("td", { colspan: 4, class: "muted" }, "none stated"))); continue; }
+    if (spec === "medications") {
+      const idx = [...new Set(keys.map(k => k.match(/\[(\d+)\]/)[1]))];
+      for (const i of idx) {
+        const nm = prov[`medications[${i}].name`];
+        body.append(el("tr", {}, el("td", { colspan: 4, class: "muted", style: "font-size:12px" },
+          `Medication ${+i + 1}${nm?.value ? " — " + nm.value : ""}`)));
+        for (const f of ["name","dose","frequency","action"]) {
+          const k = `medications[${i}].${f}`;
+          body.append(row(k, "  " + LABELS[f], MED_MANDATORY.has(f), prov[k], flags[k]));
+        }
+      }
+    } else {
+      keys.forEach((k, i) => body.append(row(k, `Item ${i + 1}`, false, prov[k], flags[k])));
+    }
+  }
+}
+
+function row(key, label, required, p, flag) {
+  p = p || { status: "missing" };
+  const value = p.value === null || p.value === undefined
+    ? el("span", { class: "none" }, p.status === "inferred" && flag?.candidate ? `— (candidate "${flag.candidate}" removed)` : "—")
+    : String(p.value);
+  const changed = p.claimed_by_model && p.claimed_by_model !== p.status;
+  const ev = p.evidence
+    ? [el("q", {}, p.evidence), p.span ? null : el("div", { class: "nospan" }, "⚠ quote not found in conversation")]
+    : el("span", {}, p.status === "missing" ? "not mentioned" : "—");
+  return el("tr", { class: "el", "data-key": key, onclick: () => focusKey(key, true) },
+    el("td", { class: "field" }, label, required ? el("span", { class: "req" }, "*") : null),
+    el("td", { class: "value" }, value),
+    el("td", {}, el("span", { class: "badge b-" + p.status }, p.status),
+      changed ? el("span", { class: "why" }, `model said "${p.claimed_by_model}"`) : null,
+      p.status === "inferred" && flag?.reason ? el("span", { class: "why" }, flag.reason) : null),
+    el("td", { class: "evidence" }, ev));
+}
+
+// Transcript with highlighted evidence spans (overlaps handled by splitting into segments).
+function renderSource(res) {
+  const text = res.meta.transcript;
+  $("sourceCard").classList.toggle("hidden", !text);
+  if (!text) return;
+  const spans = Object.entries(res.provenance || {})
+    .filter(([, p]) => p.span && p.status !== "missing")
+    .map(([k, p]) => ({ key: k, a: p.span[0], b: p.span[1], status: p.status }));
+  const cuts = [...new Set([0, text.length, ...spans.flatMap(s => [s.a, s.b])])].sort((x, y) => x - y);
+  const out = [];
+  for (let i = 0; i < cuts.length - 1; i++) {
+    const a = cuts[i], b = cuts[i + 1], seg = text.slice(a, b);
+    const cover = spans.filter(s => s.a <= a && s.b >= b);
+    if (!cover.length) { out.push(seg); continue; }
+    const cls = cover.some(s => s.status === "extracted") ? "m-extracted" : "m-inferred";
+    const keys = cover.map(s => s.key);
+    out.push(el("mark", { class: cls, "data-keys": keys.join("|"), title: keys.join(", "),
+                          onclick: () => focusKeys(keys) }, seg));
+  }
+  $("source").replaceChildren(...out);
+}
+
+function focusKey(key, scrollSource) {
+  document.querySelectorAll("tr.el.row-active").forEach(r => r.classList.remove("row-active"));
+  document.querySelector(`tr.el[data-key="${CSS.escape(key)}"]`)?.classList.add("row-active");
+  let first = null;
+  document.querySelectorAll("#source mark").forEach(m => {
+    const on = m.dataset.keys.split("|").includes(key);
+    m.classList.toggle("active", on);
+    if (on && !first) first = m;
+  });
+  if (scrollSource && first) first.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+function focusKeys(keys) {
+  document.querySelectorAll("#source mark").forEach(m =>
+    m.classList.toggle("active", m.dataset.keys.split("|").some(k => keys.includes(k))));
+  document.querySelectorAll("tr.el").forEach(r => r.classList.toggle("row-active", keys.includes(r.dataset.key)));
+  document.querySelector(`tr.el[data-key="${CSS.escape(keys[0])}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+const fmtMs = (ms) => ms >= 1000 ? (ms / 1000).toFixed(1) + " s" : Math.round(ms) + " ms";
+init().catch(e => { $("error").textContent = "Could not load: " + e.message; $("error").classList.remove("hidden"); });
+</script>
+</body>
+</html>
