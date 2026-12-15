@@ -1,0 +1,8 @@
+Dear HR,
+
+I am writing to apply for the position of Software Engineer at your company.
+I have 3 years of experience in Python and React. Please find my resume
+attached. I look forward to hearing from you.
+
+Best regards,
+Anjali

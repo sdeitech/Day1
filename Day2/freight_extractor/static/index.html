@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freight Inquiry Extractor</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --text: #1d2330; --muted: #667085; --line: #e4e7ec;
+    --accent: #2f5bea; --ok: #12805c; --ok-bg: #e7f6ef; --warn: #a15c00; --warn-bg: #fff4e0;
+    --bad: #b42318; --bad-bg: #fdecea; --mark: #fff1a8; --mark-active: #ffc94d;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 18px 28px; background: var(--card); border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 2px 0 0; color: var(--muted); }
+  main { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(420px, 1.4fr); gap: 20px; padding: 20px 28px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  textarea { width: 100%; min-height: 300px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; font: 13px/1.5 ui-monospace, Menlo, monospace; resize: vertical; }
+  .samples { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .samples button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 10px; cursor: pointer; font-size: 12px; }
+  .samples button:hover { border-color: var(--accent); color: var(--accent); }
+  .run { margin-top: 10px; width: 100%; padding: 10px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; font-size: 15px; cursor: pointer; }
+  .run:disabled { opacity: .6; cursor: wait; }
+  .status { border-radius: 10px; padding: 14px 16px; font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+  .status small { display: block; font-size: 13px; font-weight: 400; }
+  .COMPLETE { background: var(--ok-bg); color: var(--ok); }
+  .NEEDS_INFO { background: var(--warn-bg); color: var(--warn); }
+  .REJECTED, .ERROR { background: var(--bad-bg); color: var(--bad); }
+  ul { margin: 0; padding-left: 20px; }
+  li { margin: 3px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); padding: 6px; }
+  td { border-bottom: 1px solid var(--line); padding: 6px; vertical-align: top; }
+  tr.has-ev { cursor: pointer; }
+  tr.has-ev:hover td { background: #f3f6ff; }
+  tr.active td { background: #fff7db; }
+  td.missing { color: var(--muted); }
+  .star { color: var(--bad); }
+  .ev { color: var(--muted); font-style: italic; }
+  .tick { color: var(--ok); }
+  .source { white-space: pre-wrap; font: 13px/1.6 ui-monospace, Menlo, monospace; background: #fafbfc; border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+  mark { background: var(--mark); border-radius: 3px; padding: 0 1px; }
+  mark.active { background: var(--mark-active); outline: 2px solid var(--mark-active); }
+  pre.json { max-height: 360px; overflow: auto; background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; font-size: 12px; }
+  .placeholder { color: var(--muted); text-align: center; padding: 60px 10px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🚚 Freight Inquiry Extractor</h1>
+  <p>Paste a shipping email → AI extracts the fields → code checks every value → typed, validated, traceable JSON.</p>
+</header>
+
+<main>
+  <section>
+    <div class="card">
+      <h2>1. Email</h2>
+      <div class="samples" id="samples"></div>
+      <textarea id="email" placeholder="Paste a freight / shipping inquiry email here, or click a sample above."></textarea>
+      <button class="run" id="run">Extract</button>
+    </div>
+    <div class="card hidden" id="sourceCard">
+      <h2>Source trace (click a field to find its quote)</h2>
+      <div class="source" id="source"></div>
+    </div>
+  </section>
+
+  <section id="output">
+    <div class="card placeholder" id="placeholder">Results will appear here.</div>
+    <div id="results" class="hidden">
+      <div class="status" id="status"></div>
+      <div class="card hidden" id="questionsCard"><h2>Questions to ask the customer</h2><ul id="questions"></ul></div>
+      <div class="card hidden" id="issuesCard"><h2>Issues (values the code rejected)</h2><ul id="issues"></ul></div>
+      <div class="card hidden" id="fieldsCard">
+        <h2>Extracted fields</h2>
+        <table>
+          <thead><tr><th>Field</th><th>Value</th><th>Evidence (quote from email)</th></tr></thead>
+          <tbody id="fields"></tbody>
+        </table>
+        <p class="ev" style="margin:8px 0 0">* = mandatory &nbsp; ✔ = quote verified in the email</p>
+      </div>
+      <div class="card">
+        <h2>JSON output</h2>
+        <pre class="json" id="json"></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let sourceText = "";
+
+// Load the sample emails as buttons
+fetch("/api/samples").then(r => r.json()).then(samples => {
+  for (const [name, text] of Object.entries(samples)) {
+    const b = document.createElement("button");
+    b.textContent = name.replace(".txt", "");
+    b.onclick = () => { $("email").value = text; };
+    $("samples").appendChild(b);
+  }
+});
+
+function showValue(v) {
+  if (v === null || v === undefined) return "—";
+  if (typeof v === "object") return Object.entries(v).map(([k, x]) => `${k}: ${x}`).join("<br>");
+  return esc(v);
+}
+
+// Highlight every evidence quote inside the original email
+function renderSource(trace, activeField) {
+  const ranges = [];
+  const lower = sourceText.toLowerCase();
+  for (const [field, t] of Object.entries(trace)) {
+    const i = lower.indexOf(String(t.evidence).toLowerCase());
+    if (i >= 0) ranges.push({ start: i, end: i + t.evidence.length, field });
+  }
+  ranges.sort((a, b) => a.start - b.start || (b.field === activeField) - (a.field === activeField));
+  let html = "", pos = 0;
+  for (const r of ranges) {
+    if (r.start < pos) continue; // skip overlapping quotes
+    html += esc(sourceText.slice(pos, r.start));
+    html += `<mark data-field="${r.field}" class="${r.field === activeField ? "active" : ""}">${esc(sourceText.slice(r.start, r.end))}</mark>`;
+    pos = r.end;
+  }
+  $("source").innerHTML = html + esc(sourceText.slice(pos));
+  const active = $("source").querySelector("mark.active");
+  if (active) active.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
+function render(rec) {
+  $("placeholder").classList.add("hidden");
+  $("results").classList.remove("hidden");
+
+  const labels = { COMPLETE: "✅ COMPLETE", NEEDS_INFO: "⚠️ NEEDS INFO", REJECTED: "❌ REJECTED" };
+  const notes = {
+    COMPLETE: "All mandatory fields are present and valid. Ready for the next agent.",
+    NEEDS_INFO: "Some details are missing or invalid. Ask the customer the questions below.",
+    REJECTED: "This input cannot be processed.",
+  };
+  $("status").className = "status " + rec.status;
+  $("status").innerHTML = `${labels[rec.status]}<small>${notes[rec.status]} · model: ${esc(rec.model)}</small>`;
+
+  $("questions").innerHTML = rec.follow_up_questions.map(q => `<li>${esc(q)}</li>`).join("");
+  $("questionsCard").classList.toggle("hidden", !rec.follow_up_questions.length);
+  $("issues").innerHTML = rec.issues.map(q => `<li>${esc(q)}</li>`).join("");
+  $("issuesCard").classList.toggle("hidden", !rec.issues.length);
+
+  const rejected = rec.status === "REJECTED";
+  $("fieldsCard").classList.toggle("hidden", rejected);
+  $("sourceCard").classList.toggle("hidden", rejected);
+  $("fields").innerHTML = rec.fields.map(f => {
+    const v = rec.data[f], t = rec.trace[f];
+    const star = rec.mandatory.includes(f) ? ' <span class="star">*</span>' : "";
+    return `<tr data-field="${f}" class="${t ? "has-ev" : ""}">
+      <td>${f}${star}</td>
+      <td class="${v === null ? "missing" : ""}">${showValue(v)}</td>
+      <td>${t ? `<span class="tick">✔</span> <span class="ev">"${esc(t.evidence)}"</span>` : ""}</td></tr>`;
+  }).join("");
+  $("fields").querySelectorAll("tr.has-ev").forEach(tr => tr.onclick = () => {
+    $("fields").querySelectorAll("tr").forEach(x => x.classList.remove("active"));
+    tr.classList.add("active");
+    renderSource(rec.trace, tr.dataset.field);
+  });
+  renderSource(rec.trace, null);
+
+  const { fields, mandatory, ...clean } = rec;
+  $("json").textContent = JSON.stringify(clean, null, 2);
+}
+
+$("run").onclick = async () => {
+  sourceText = $("email").value;
+  if (!sourceText.trim()) return alert("Please paste an email first.");
+  $("run").disabled = true; $("run").textContent = "Extracting…";
+  try {
+    const res = await fetch("/api/extract", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: sourceText }),
+    });
+    const rec = await res.json();
+    if (rec.error) {
+      $("placeholder").classList.add("hidden");
+      $("results").classList.remove("hidden");
+      $("status").className = "status ERROR";
+      $("status").innerHTML = `Error<small>${esc(rec.error)}</small>`;
+      ["questionsCard", "issuesCard", "fieldsCard", "sourceCard"].forEach(id => $(id).classList.add("hidden"));
+      $("json").textContent = "";
+    } else {
+      render(rec);
+    }
+  } catch (e) {
+    alert("Request failed: " + e);
+  } finally {
+    $("run").disabled = false; $("run").textContent = "Extract";
+  }
+};
+</script>
+</body>
+</html>
