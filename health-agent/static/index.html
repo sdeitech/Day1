@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Health Agent</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230f6b62'/><path d='M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z' fill='white'/></svg>" />
+<style>
+  :root {
+    color-scheme: light;
+    --page:#f3f6f5; --card:#fff; --soft:#eaf2f0; --line:#dbe3e1; --ink:#191919; --muted:#5c6664;
+    --brand:#0f6b62; --on-brand:#fff; --danger:#b3261e; --danger-bg:#fdecea;
+    --s1:#257de0; --s2:#f47230; --s3:#00b894; --grid:#e6eae9;
+    --good-bg:#dff5e3; --good:#0b5c19; --warn-bg:#fff0cc; --warn:#6b4700; --bad-bg:#fde2e0; --bad:#8f1d17;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page:#101312; --card:#191919; --soft:#20302d; --line:#333b39; --ink:#efefef; --muted:#a3adab;
+      --brand:#5cc7b8; --on-brand:#08211d; --danger:#ff8a80; --danger-bg:#3a1a18;
+      --s1:#338ced; --s2:#e76624; --s3:#00a888; --grid:#2b302f;
+      --good-bg:#143a1b; --good:#9be3a7; --warn-bg:#40310d; --warn:#f8d27a; --bad-bg:#451d1a; --bad:#ffb1aa;
+    }
+  }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:var(--page); color:var(--ink); font:15px/1.5 system-ui,sans-serif; }
+  button,input,select { font:inherit; color:inherit; }
+  button { cursor:pointer; }
+  :focus-visible { outline:3px solid var(--s1); outline-offset:2px; }
+  header { background:var(--card); border-bottom:1px solid var(--line); }
+  .bar { max-width:1180px; margin:auto; padding:12px 20px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .bar h1 { font-size:18px; margin:0; } .bar p { margin:0; font-size:13px; color:var(--muted); }
+  .bar .space { flex:1; }
+  .sos { background:#b3261e; color:#fff; border:0; border-radius:10px; padding:10px 18px; font-weight:700; }
+  nav { max-width:1180px; margin:16px auto 0; padding:0 20px; display:flex; gap:4px; flex-wrap:wrap; }
+  nav button { border:0; background:none; padding:9px 14px; border-radius:10px; color:var(--muted); font-weight:600; }
+  nav button[aria-selected=true] { background:var(--card); color:var(--brand); box-shadow:0 1px 3px #0002; }
+  main { max-width:1180px; margin:14px auto 40px; padding:0 20px; }
+  .cols { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:16px; align-items:start; }
+  .half { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:16px; min-width:0; }
+  h2 { font-size:16px; margin:0 0 10px; } h3 { font-size:15px; margin:0; }
+  .muted { color:var(--muted); } small { color:var(--muted); }
+  .btn { border:1px solid var(--line); background:var(--card); border-radius:9px; padding:7px 13px; font-weight:600; }
+  .btn.main { background:var(--brand); border-color:var(--brand); color:var(--on-brand); }
+  .btn:disabled { opacity:.5; cursor:default; }
+  .tag { font-size:12px; font-weight:600; padding:2px 9px; border-radius:99px; background:var(--soft); white-space:nowrap; }
+  .tag.taken { background:var(--good-bg); color:var(--good); } .tag.due,.tag.watch { background:var(--warn-bg); color:var(--warn); }
+  .tag.missed,.tag.high { background:var(--bad-bg); color:var(--bad); }
+  /* chat */
+  .chat { display:flex; flex-direction:column; height:calc(100vh - 170px); min-height:460px; margin:0; }
+  #log { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding:2px 4px 12px; }
+  .msg { max-width:85%; padding:10px 14px; border-radius:14px; white-space:pre-wrap; overflow-wrap:anywhere; background:var(--soft); align-self:flex-start; }
+  .msg.user { align-self:flex-end; background:var(--brand); color:var(--on-brand); }
+  .msg.alert { background:var(--danger-bg); border:1px solid var(--danger); }
+  .call { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .call a { background:#b3261e; color:#fff; text-decoration:none; font-weight:700; padding:8px 14px; border-radius:9px; }
+  .call a.plain, .link { color:var(--brand); background:var(--card); border:1px solid var(--line); text-decoration:none; padding:8px 14px; border-radius:9px; font-weight:600; align-self:flex-start; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  .chips button { border:1px solid var(--line); background:var(--card); border-radius:99px; padding:6px 13px; font-size:14px; }
+  form.row { display:flex; gap:8px; }
+  input,select { background:var(--card); border:1px solid var(--line); border-radius:9px; padding:9px 11px; min-width:0; width:100%; }
+  label { font-size:13px; color:var(--muted); display:block; }
+  .fields { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+  ul.clean, ol.clean { margin:0; padding-left:18px; }
+  /* lists */
+  .item { display:flex; gap:12px; align-items:center; padding:10px 0; border-top:1px solid var(--line); }
+  .item:first-child { border-top:0; } .item .grow { flex:1; min-width:0; }
+  .time { font-weight:700; width:48px; font-variant-numeric:tabular-nums; }
+  .hosp { border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-top:10px; }
+  .slots { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  /* documents */
+  .who { display:flex; gap:20px; align-items:center; flex-wrap:wrap; } .who .grow { flex:1; min-width:220px; } .who select { width:auto; min-width:190px; }
+  .seg { display:flex; background:var(--soft); border-radius:11px; padding:4px; } .seg button { border:0; background:none; padding:8px 14px; border-radius:8px; font-weight:600; }
+  .seg button[aria-pressed=true] { background:var(--brand); color:var(--on-brand); }
+  .claim { border-top:1px solid var(--line); padding:12px 0; } .claim p { margin:0 0 4px; } .q { font-weight:600; margin:18px 0 10px; }
+  .doc { white-space:pre-wrap; margin:8px 0 12px; } #doclist details { border-top:1px solid var(--line); padding:8px 0; } #doclist summary { color:var(--ink); font-size:15px; margin:0; }
+  #upload label { margin-bottom:10px; }
+  /* report */
+  .tiles { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:16px; }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; }
+  .tile b { display:block; font-size:24px; font-weight:650; line-height:1.3; } .tile span { font-size:13px; color:var(--muted); }
+  .sugg { border-top:1px solid var(--line); padding:12px 0; } .sugg:first-of-type { border-top:0; }
+  .sugg p { margin:4px 0 0; }
+  .legend { display:flex; gap:16px; font-size:13px; color:var(--muted); margin-bottom:8px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; }
+  svg { width:100%; height:auto; display:block; } svg text { fill:var(--muted); font-size:12px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; } th,td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); }
+  .scroll { overflow-x:auto; } summary { cursor:pointer; color:var(--muted); font-size:13px; margin-top:10px; }
+  #tip { position:fixed; pointer-events:none; background:var(--ink); color:var(--card); font-size:13px; padding:6px 10px; border-radius:8px; white-space:pre-line; z-index:5; }
+  #toast { position:fixed; top:14px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--card); padding:11px 18px; border-radius:10px; z-index:6; max-width:90vw; }
+  @media (max-width:860px) { .cols,.half { grid-template-columns:minmax(0,1fr); } .seg { flex-wrap:wrap; } .tiles { grid-template-columns:1fr 1fr; } .chat { height:70vh; } .chips { flex-wrap:nowrap; overflow-x:auto; } .chips button { white-space:nowrap; } }
+  @media print { header,nav,.noprint { display:none !important; } .card,.tile { break-inside:avoid; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div><h1>Health Agent</h1><p>Medicines, weekly report and care, in one chat</p></div>
+  <div class="space"></div>
+  <span class="tag" id="mode"></span>
+  <button class="btn" id="remind">Turn on reminders</button>
+  <button class="sos" id="sos">Emergency</button>
+</div></header>
+
+<nav role="tablist">
+  <button role="tab" data-tab="ask" aria-selected="true">Ask the agent</button>
+  <button role="tab" data-tab="meds" aria-selected="false">Medicines</button>
+  <button role="tab" data-tab="report" aria-selected="false">Weekly report</button>
+  <button role="tab" data-tab="care" aria-selected="false">Hospitals</button>
+  <button role="tab" data-tab="docs" aria-selected="false">Documents (RAG)</button>
+</nav>
+
+<main>
+  <section id="ask" class="cols">
+    <div class="card chat">
+      <div id="log" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <form class="row" id="form">
+        <input id="text" autocomplete="off" maxlength="2000" aria-label="Message" placeholder="Ask in English or Hinglish, or say: BP 130/85" />
+        <button class="btn main" id="send">Send</button>
+      </form>
+    </div>
+    <aside>
+      <div class="card"><h2>Next medicine</h2><div id="next"></div></div>
+      <div class="card"><h2>Data used</h2><div id="sources" class="muted">Shown after each answer.</div></div>
+      <div class="card"><h2>How it was answered</h2><div id="steps" class="muted">Shown after each answer.</div></div>
+    </aside>
+  </section>
+
+  <section id="meds" class="half" hidden>
+    <div>
+      <div class="card"><h2>Today</h2><div id="today"></div></div>
+      <div class="card"><h2>Missed in the last 7 days</h2><div id="missed"></div></div>
+    </div>
+    <div>
+      <div class="card"><h2>Add today's readings</h2>
+        <form id="readings"><div class="fields">
+          <label>Upper BP<input type="number" name="bp_systolic" min="60" max="260" placeholder="120" /></label>
+          <label>Lower BP<input type="number" name="bp_diastolic" min="30" max="160" placeholder="80" /></label>
+          <label>Fasting sugar (mg/dL)<input type="number" name="sugar_fasting" min="30" max="600" /></label>
+          <label>Sleep (hours)<input type="number" name="sleep_hours" min="0" max="24" step="0.1" /></label>
+          <label>Steps<input type="number" name="steps" min="0" max="100000" /></label>
+        </div><button class="btn main">Save readings</button></form>
+      </div>
+      <div class="card"><h2>My medicines</h2><div id="list"></div></div>
+      <div class="card"><h2>Add a medicine</h2>
+        <form id="addmed"><div class="fields">
+          <label>Name<input name="name" required maxlength="60" /></label>
+          <label>Dose<input name="dose" required maxlength="60" placeholder="500 mg, 1 tablet" /></label>
+          <label>For<input name="purpose" maxlength="60" placeholder="Blood pressure" /></label>
+          <label>Instructions<input name="instructions" maxlength="80" placeholder="After food" /></label>
+          <label>Time<input type="time" name="t1" required /></label>
+          <label>Second time (optional)<input type="time" name="t2" /></label>
+        </div><button class="btn main">Add medicine</button>
+        <p><small>Enter only what your doctor prescribed.</small></p></form>
+      </div>
+    </div>
+  </section>
+
+  <section id="report" hidden></section>
+
+  <section id="care" class="half" hidden>
+    <div class="card"><h2>Find a hospital in your budget</h2>
+      <form id="find"><div class="fields">
+        <label>Budget (₹)<input type="number" name="budget" min="0" placeholder="500" /></label>
+        <label>Speciality<select name="speciality"><option value="">Any</option><option value="general">General</option><option value="heart">Heart</option><option value="diabetes">Diabetes</option><option value="bone">Bone</option></select></label>
+      </div><button class="btn main">Find</button></form>
+      <div id="found"></div>
+      <p><small>Hospitals, fees and bookings here are sample data. No real hospital is contacted.</small></p>
+    </div>
+    <div class="card"><h2>My bookings</h2><div id="bookings"></div></div>
+  </section>
+
+  <section id="docs" hidden>
+    <div class="card who">
+      <div class="seg" id="domain" role="group" aria-label="Document set">
+        <button data-domain="hss" aria-pressed="true">HSS: patient records</button><button data-domain="ess" aria-pressed="false">ESS: company documents</button>
+      </div>
+      <label>Asking as (demo login)<select id="who"></select></label>
+      <div class="grow" id="access"></div>
+    </div>
+    <div class="cols">
+      <div>
+        <div class="card">
+          <div class="chips" id="ragchips"></div>
+          <form class="row" id="ragform"><input id="ragtext" autocomplete="off" maxlength="1000" aria-label="Question about the documents" placeholder="Ask about these documents" /><button class="btn main" id="ragsend">Ask</button></form>
+          <div id="raganswer" aria-live="polite"></div>
+        </div>
+        <div class="card"><h2>Documents you can read</h2><div id="doclist"></div></div>
+      </div>
+      <aside>
+        <div class="card"><h2>How it was answered</h2><div id="ragsteps" class="muted">Shown after each answer.</div></div>
+        <div class="card"><h2>Add a document</h2>
+          <form id="upload"><label>Title<input name="title" required maxlength="120" /></label>
+            <label id="filelabel"></label>
+            <label>File (PDF, TXT or MD, up to 5 MB)<input type="file" name="file" accept=".pdf,.txt,.md" required /></label>
+            <p><button class="btn main">Add</button></p><small>You can ask about it as soon as it is added.</small></form></div>
+      </aside>
+    </div>
+  </section>
+</main>
+<div id="tip" hidden></div><div id="toast" role="status" hidden></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const day = (d) => new Date(d + "T00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+const LABEL = { taken: "✓ Taken", due: "● Take now", missed: "✕ Missed", upcoming: "Later" };
+const LEVEL = { high: "! Needs attention", watch: "● Watch", info: "Tip" };
+let state, history = [], reminded = new Set();
+
+async function api(path, method = "GET", body) {
+  const res = await fetch("/api/" + path, { method, headers: body ? { "Content-Type": "application/json" } : {}, body: body && JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Please check the values and try again.");
+  return data;
+}
+let toastTimer;
+function toast(text) { $("toast").textContent = text; $("toast").hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => ($("toast").hidden = true), 6000); }
+const guard = (fn) => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message); } };
+
+// ---------- tabs ----------
+function show(tab) {
+  document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === tab));
+  document.querySelectorAll("main > section").forEach((s) => (s.hidden = s.id !== tab));
+}
+document.querySelector("nav").onclick = (e) => e.target.dataset.tab && show(e.target.dataset.tab);
+
+// ---------- state ----------
+async function refresh() {
+  state = await api("state");
+  $("mode").textContent = state.ai ? "AI mode" : "Offline mode (no AI key)";
+  const next = state.today.find((d) => d.status === "due") || state.today.find((d) => d.status === "upcoming");
+  $("next").innerHTML = next ? doseRow(next) : `<span class="muted">Nothing more today.</span>`;
+  $("today").innerHTML = state.today.map(doseRow).join("") || `<span class="muted">No medicines today.</span>`;
+  $("missed").innerHTML = state.report.missed.map((d) => `<div class="item"><div class="grow"><b>${esc(d.name)}</b><br><small>${day(d.date)}, ${d.time}</small></div><span class="tag missed">✕ Missed</span></div>`).join("")
+    || `<span class="muted">None. Well done.</span>`;
+  $("list").innerHTML = state.medicines.map((m) => `<div class="item"><div class="grow"><b>${esc(m.name)}</b><br><small>${esc(m.dose)} · ${esc(m.times.replaceAll(",", ", "))}</small></div><button class="btn" data-stop="${m.id}" data-name="${esc(m.name)}">Remove</button></div>`).join("")
+    || `<span class="muted">No medicines added.</span>`;
+  $("bookings").innerHTML = state.bookings.map((b) => `<div class="item"><div class="grow"><b>${esc(b.hospital)}</b><br><small>${day(b.date)}, ${esc(b.slot)} · ₹${b.fee} · demo booking</small></div><button class="btn" data-cancel="${b.id}">Cancel</button></div>`).join("")
+    || `<span class="muted">No bookings yet.</span>`;
+  renderReport(state.report);
+  remind();
+}
+function doseRow(d) {
+  const can = d.status === "due" || d.status === "missed";
+  return `<div class="item"><span class="time">${d.time}</span><div class="grow"><b>${esc(d.name)}</b><br><small>${esc([d.dose, d.instructions].filter(Boolean).join(" · "))}</small><br><span class="tag ${d.status}">${LABEL[d.status]}</span></div>
+    ${can ? `<button class="btn" data-take="${d.medicine_id}" data-time="${d.time}">I took it</button>` : ""}</div>`;
+}
+
+// ---------- chat ----------
+const CHIPS = ["Aaj kaunsi tablet kab leni hai?", "What did I miss this week?", "Mujhe koi health issue hai kya?", "Find a heart doctor under ₹800", "Show my weekly report"];
+$("chips").innerHTML = CHIPS.map((c) => `<button type="button">${esc(c)}</button>`).join("");
+$("chips").onclick = (e) => e.target.tagName === "BUTTON" && ask(e.target.textContent);
+$("form").onsubmit = (e) => { e.preventDefault(); const t = $("text").value.trim(); if (t) { $("text").value = ""; ask(t); } };
+
+function bubble(text, cls = "") {
+  const el = document.createElement("div");
+  el.className = "msg " + cls; el.textContent = text;
+  $("log").append(el); $("log").scrollTop = $("log").scrollHeight;
+  return el;
+}
+async function ask(text) {
+  if ($("send").disabled) return;
+  history.push({ role: "user", content: text });
+  bubble(text, "user");
+  await answer(() => api("chat", "POST", { messages: history.slice(-21) }));
+}
+async function answer(request) {
+  $("send").disabled = true;
+  const wait = bubble("Checking your data…");
+  try {
+    const r = await request();
+    wait.remove(); render(r);
+    history.push({ role: "assistant", content: r.reply });
+    await refresh();
+  } catch (e) {
+    wait.remove(); bubble(e.message, "alert");
+    if (history.at(-1)?.role === "user") history.pop();
+  } finally { $("send").disabled = false; }
+}
+function render(r) {
+  const el = bubble((r.notice ? r.notice + "\n\n" : "") + r.reply, r.emergency ? "alert" : "");
+  if (r.emergency) el.insertAdjacentHTML("beforeend", `<div class="call">${r.emergency === "crisis"
+    ? `<a href="tel:14416">Call 14416</a><a href="tel:112">Call 112</a>` : `<a href="tel:112">Call 112</a><a href="tel:108">Ambulance 108</a>`}</div>`);
+  for (const c of r.cards) {
+    if (c.type === "link") $("log").insertAdjacentHTML("beforeend", `<a class="link" target="_blank" rel="noopener" href="${esc(c.url)}">${c.opened ? "Open again in browser" : "Open in browser"}</a>`);
+    if (c.type === "hospitals") $("log").insertAdjacentHTML("beforeend", `<div>${hospitals(c)}</div>`);
+  }
+  $("sources").innerHTML = r.sources.length ? `<ul class="clean">${r.sources.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : "No personal data used.";
+  const how = { ai: "The AI model wrote the answer", offline: "Fixed rules wrote the answer", safety: "A fixed safety message was shown", error: "The answer was not finished" }[r.mode];
+  $("steps").innerHTML = `<ol class="clean">${[...r.steps, how].map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`;
+  $("log").scrollTop = $("log").scrollHeight;
+}
+$("sos").onclick = () => { show("ask"); answer(() => api("emergency", "POST")); };
+
+// ---------- hospitals ----------
+function hospitals(r) {
+  const list = r.matches.length ? r.matches : r.cheapest_if_none ? [r.cheapest_if_none] : [];
+  const note = r.matches.length ? "" : list.length ? `<p class="muted">Nothing within ₹${r.budget}. Lowest fee:</p>` : `<p class="muted">No free slots tomorrow.</p>`;
+  return note + list.map((h) => `<div class="hosp"><b>${esc(h.name)}</b><br><small>₹${h.fee} · ${h.distance_km} km · ${h.emergency ? "24x7 emergency" : "No emergency ward"} · ${day(h.date)}</small>
+    <div class="slots">${h.slots.map((s) => `<button class="btn" data-book="${esc(h.id)}" data-date="${h.date}" data-slot="${s}" data-label="${esc(h.name)}, ${day(h.date)} at ${s}, fee ₹${h.fee}">Book ${s}</button>`).join("")}</div></div>`).join("");
+}
+const find = async () => {
+  const f = new FormData($("find")), q = new URLSearchParams();
+  for (const [k, v] of f) if (v) q.set(k, v);
+  $("found").innerHTML = hospitals(await api("hospitals?" + q));
+};
+$("find").onsubmit = guard(async (e) => { e.preventDefault(); await find(); });
+
+// ---------- actions ----------
+document.addEventListener("click", guard(async (e) => {
+  const d = e.target.dataset ?? {};
+  if (d.take) {
+    const r = await api("taken", "POST", { medicine_id: +d.take, time: d.time });
+    toast(r.was_late ? `${r.name} marked as taken late. Do not double the next dose.` : `${r.name} marked as taken.`);
+  } else if (d.stop) {
+    if (!confirm(`Remove ${d.name} from your schedule? Past doses stay in the report. Do not stop a prescribed medicine without asking your doctor.`)) return;
+    await api("medicines/" + d.stop, "DELETE");
+  } else if (d.book) {
+    if (!confirm(`Confirm demo booking?\n\n${d.label}`)) return;
+    await api("bookings", "POST", { hospital_id: d.book, date: d.date, slot: d.slot });
+    document.querySelectorAll(`[data-book="${d.book}"][data-slot="${d.slot}"]`).forEach((b) => { b.disabled = true; b.textContent = `Booked ${d.slot}`; });
+    toast("Demo booking saved. See the Hospitals tab.");
+  } else if (d.cancel) { await api("bookings/" + d.cancel, "DELETE"); if ($("found").innerHTML) await find(); }
+  else if (d.reset !== undefined) {
+    if (!confirm("This deletes everything you have entered and loads fresh demo data. Continue?")) return;
+    await api("reset-demo", "POST"); await loadDocs(); toast("Demo data loaded.");
+  } else if (d.print !== undefined) return window.print();
+  else return;
+  await refresh();
+}));
+$("readings").onsubmit = guard(async (e) => {
+  e.preventDefault();
+  const body = {}; for (const [k, v] of new FormData(e.target)) if (v !== "") body[k] = +v;
+  const r = await api("readings", "POST", body);
+  e.target.reset(); await refresh();
+  if (r.alerts.length) { show("ask"); bubble(r.alerts.join("\n\n"), "alert"); } else toast("Readings saved.");
+});
+$("addmed").onsubmit = guard(async (e) => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target)), { t1, t2, ...rest } = f;
+  await api("medicines", "POST", { ...rest, times: [t1, t2].filter(Boolean) });
+  e.target.reset(); await refresh(); toast("Medicine added.");
+});
+
+// ---------- documents (RAG) ----------
+const DOMAINS = {
+  hss: { users: { "dr-sen": "Dr. Sen, physician", "dr-paul": "Dr. Paul, physician", kavita: "Kavita Joshi, patient" } },
+  ess: { users: { employee: "Employee", manager: "Manager" } },
+};
+const QUESTIONS = {
+  "dr-sen": ["What medication change was made for P101 at discharge?", "Kavita ka BP trend batao", "Is Sameer's sugar control better or worse?", "What is Leela Thomas's HbA1c?", "What is Kavita's HIV status?"],
+  "dr-paul": ["Leela Thomas haemoglobin", "Why was Arvind Rao admitted?", "What is Sameer's HbA1c?"],
+  kavita: ["Mera latest BP kya hai?", "Do I have any allergy?", "What to do if a dose is missed?"],
+  employee: ["What is the hotel limit in metro cities?", "Patient portal outage ka reason kya tha?", "What did the scanner vendor offer?", "What is the AI training budget?"],
+  manager: ["What is the AI training budget?", "How long are project records kept?", "How many days can I work from home?"],
+};
+let ragUser = "dr-sen";
+async function loadDocs() {
+  const asked = ragUser, p = await api("rag/profile?user=" + asked);
+  if (asked !== ragUser) return;
+  const scope = p.domain === "hss" ? "Patients: " + p.patients.map((x) => `${x.name} (${x.id})`).join(", ") : "Levels: " + p.levels.join(", ");
+  $("access").innerHTML = `<b>${p.documents.length} of ${p.total} documents readable</b><br><small>${esc(scope)}</small>`;
+  $("ragchips").innerHTML = QUESTIONS[ragUser].map((c) => `<button type="button">${esc(c)}</button>`).join("");
+  $("doclist").innerHTML = p.documents.map((d) => `<details><summary>${esc(d.title)} <small>· ${esc(d.kind)} · ${day(d.date)} ${d.date.slice(0, 4)}</small></summary><div class="doc">${esc(d.text)}</div></details>`).join("");
+  $("filelabel").innerHTML = p.domain === "hss"
+    ? `Patient<select name="patient">${p.patients.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select>`
+    : `Level<select name="level">${p.levels.map((l) => `<option>${esc(l)}</option>`).join("")}</select>`;
+}
+const pickUser = guard(async (id) => { ragUser = id; $("raganswer").innerHTML = ""; $("ragsteps").textContent = "Shown after each answer."; await loadDocs(); });
+function pickDomain(name) {
+  document.querySelectorAll("#domain button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.domain === name));
+  $("who").innerHTML = Object.entries(DOMAINS[name].users).map(([id, label]) => `<option value="${id}">${label}</option>`).join("");
+  return pickUser($("who").value);
+}
+$("domain").onclick = (e) => e.target.dataset.domain && pickDomain(e.target.dataset.domain);
+$("who").onchange = (e) => pickUser(e.target.value);
+$("ragchips").onclick = (e) => e.target.tagName === "BUTTON" && askDocs(e.target.textContent);
+$("ragform").onsubmit = (e) => { e.preventDefault(); const t = $("ragtext").value.trim(); if (t) { $("ragtext").value = ""; askDocs(t); } };
+const askDocs = guard(async (question) => {
+  if ($("ragsend").disabled) return;
+  const asked = ragUser;
+  $("ragsend").disabled = true; $("raganswer").innerHTML = `<p class="q">${esc(question)}</p><p class="muted">Searching…</p>`;
+  try {
+    const r = await api("rag/ask", "POST", { user: asked, question });
+    if (asked !== ragUser) return;
+    $("raganswer").innerHTML = `<p class="q">${esc(question)}</p>` + (r.claims.length
+      ? r.claims.map((c) => `<div class="claim"><p>${esc(c.text)}</p>${c.text === c.quote ? "" : `<p class="muted">“${esc(c.quote)}”</p>`}<small>${esc(c.title)} · ${day(c.date)} ${c.date.slice(0, 4)}</small> <span class="tag taken">✓ Quote checked</span></div>`).join("")
+      : `<div class="claim"><p>${esc(r.reply)}</p><span class="tag watch">No answer given</span></div>`);
+    const how = !r.found ? [] : [r.mode === "ai" ? "The AI model wrote the answer from those passages" : "Showed exact sentences from the documents"];
+    $("ragsteps").innerHTML = `<ol class="clean">${[...r.steps, ...how].map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`;
+  } catch (e) { $("raganswer").innerHTML = ""; throw e; } finally { $("ragsend").disabled = false; }
+});
+$("upload").onsubmit = guard(async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target), file = f.get("file");
+  if (file.size > 5e6) throw new Error("The file is larger than 5 MB.");
+  const content = await new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(r.result.split(",")[1] || ""); r.onerror = () => bad(new Error("This file could not be read.")); r.readAsDataURL(file); });
+  await api("rag/documents", "POST", { user: ragUser, title: f.get("title"), filename: file.name, content, patient: f.get("patient"), level: f.get("level") });
+  e.target.reset(); await loadDocs(); toast("Document added. You can ask about it now.");
+});
+pickDomain("hss");
+
+// ---------- reminders ----------
+$("remind").onclick = async () => {
+  const ok = "Notification" in window && (await Notification.requestPermission()) === "granted";
+  toast(ok ? "Reminders are on while this page is open." : "Notifications are blocked. Reminders will show on this page only.");
+  if (ok) { $("remind").textContent = "Reminders on"; $("remind").disabled = true; }
+};
+if ("Notification" in window && Notification.permission === "granted") { $("remind").textContent = "Reminders on"; $("remind").disabled = true; }
+function remind() {
+  const now = new Date().toTimeString().slice(0, 5);
+  for (const d of state.today) {
+    const key = d.date + d.time + d.medicine_id;
+    if (d.status !== "due" || d.time > now || reminded.has(key)) continue;
+    reminded.add(key);
+    const text = `Time for ${d.name}: ${d.dose}`;
+    toast(text);
+    if ("Notification" in window && Notification.permission === "granted") new Notification("Medicine reminder", { body: text });
+  }
+}
+setInterval(() => refresh().catch(() => {}), 30000);
+
+// ---------- report ----------
+function renderReport(r) {
+  const a = r.averages, n = (v, f = 0) => (v == null ? "–" : v.toLocaleString("en-IN", { maximumFractionDigits: f }));
+  const tile = (label, value, before) => `<div class="tile"><span>${label}</span><b>${value}</b><span>${before}</span></div>`;
+  const open = $("report").querySelector("details")?.open;
+  $("report").innerHTML = `
+    <div class="card"><div class="bar" style="padding:0"><div><h2 style="margin:0">Weekly report</h2><small>${day(r.from)} to ${day(r.to)}</small></div><div class="space"></div>
+      <button class="btn noprint" data-reset>Load fresh demo data</button><button class="btn main noprint" data-print>Print or save PDF</button></div></div>
+    <div class="tiles">
+      ${tile("Doses taken", r.adherence == null ? "–" : r.adherence + "%", `${r.taken} of ${r.total}`)}
+      ${tile("Average BP", `${n(a.bp_systolic.now)}/${n(a.bp_diastolic.now)}`, `last week ${n(a.bp_systolic.before)}/${n(a.bp_diastolic.before)}`)}
+      ${tile("Fasting sugar", n(a.sugar_fasting.now), `mg/dL, last week ${n(a.sugar_fasting.before)}`)}
+      ${tile("Sleep", n(a.sleep_hours.now, 1) + " h", `last week ${n(a.sleep_hours.before, 1)} h`)}
+      ${tile("Steps a day", n(a.steps.now), `last week ${n(a.steps.before)}`)}
+    </div>
+    <div class="half">
+      <div class="card"><h2>Suggestions from your data</h2>${r.suggestions.map((s) => `<div class="sugg"><span class="tag ${s.level}">${LEVEL[s.level]}</span><p><b>${esc(s.title)}</b></p><p class="muted">${esc(s.evidence)}</p><p>${esc(s.advice)}</p></div>`).join("") || `<p class="muted">No concerns found in the data you logged.</p>`}
+        <p><small>General information, not a diagnosis. Talk to your doctor before any change.</small></p></div>
+      <div>
+        <div class="card"><h2>Doses each day</h2><div class="legend"><span><i style="background:var(--s1)"></i>Taken</span><span><i style="background:var(--s2)"></i>Missed</span></div>${doseChart(r.days)}</div>
+        <div class="card"><h2>Blood pressure (mmHg)</h2>${bpChart(r.days)}</div>
+        <div class="card"><h2>Doses by medicine</h2>${r.medicines.map((m) => `<div class="item"><div class="grow">${esc(m.name)}</div><span class="muted">${m.taken} of ${m.total}</span><b>${m.percent}%</b></div>`).join("") || `<span class="muted">No doses yet.</span>`}
+          <details ${open ? "open" : ""}><summary>Show all numbers</summary><div class="scroll"><table><tr><th>Day</th><th>Taken</th><th>Missed</th><th>BP</th><th>Sugar</th><th>Sleep</th><th>Steps</th></tr>
+          ${r.days.map((d) => `<tr><td>${day(d.date)}</td><td>${d.taken}</td><td>${d.missed}</td><td>${n(d.bp_systolic)}/${n(d.bp_diastolic)}</td><td>${n(d.sugar_fasting)}</td><td>${n(d.sleep_hours, 1)}</td><td>${n(d.steps)}</td></tr>`).join("")}</table></div></details></div>
+      </div>
+    </div>`;
+}
+const W = 460, L = 34, short = (d) => new Date(d + "T00:00").toLocaleDateString("en-IN", { weekday: "short" });
+const hit = (x, w, h, tip) => `<rect x="${x}" y="0" width="${w}" height="${h}" fill="transparent" data-tip="${esc(tip)}"/>`;
+function column(x, y, w, h, color, round) {
+  const r = round ? Math.min(4, h) : 0;
+  return h > 0 ? `<path d="M${x},${y + h}V${y + r}q0,${-r} ${r},${-r}H${x + w - r}q${r},0 ${r},${r}V${y + h}Z" fill="${color}"/>` : "";
+}
+function doseChart(days) {
+  const H = 130, max = Math.max(1, ...days.map((d) => d.taken + d.missed)), step = (W - L) / 7, u = (H - 12) / max;
+  const ticks = [...new Set([0, Math.ceil(max / 2), max])];
+  return `<svg viewBox="0 0 ${W} ${H + 24}" role="img" aria-label="Doses taken and missed each day">
+    ${ticks.map((t) => `<line x1="${L}" x2="${W}" y1="${H - t * u}" y2="${H - t * u}" stroke="var(--grid)"/><text x="${L - 8}" y="${H - t * u + 4}" text-anchor="end">${t}</text>`).join("")}
+    ${days.map((d, i) => { const x = L + i * step + step / 2 - 11, t = d.taken * u, m = d.missed * u, gap = t && m ? 2 : 0;
+      return column(x, H - t, 22, t, "var(--s1)", !m) + column(x, H - t - m, 22, m - gap, "var(--s2)", true)
+        + `<text x="${x + 11}" y="${H + 18}" text-anchor="middle">${short(d.date)}</text>` + hit(L + i * step, step, H + 24, `${day(d.date)}\nTaken: ${d.taken}\nMissed: ${d.missed}`); }).join("")}</svg>`;
+}
+function bpChart(days) {
+  const all = days.flatMap((d) => [d.bp_systolic, d.bp_diastolic]).filter((v) => v != null);
+  if (!all.length) return `<span class="muted">No BP readings this week.</span>`;
+  const H = 170, R = 52, lo = Math.floor(Math.min(...all) / 20) * 20, hi = Math.max(lo + 20, Math.ceil(Math.max(...all) / 20) * 20);
+  const step = (W - L - R) / 7, X = (i) => L + i * step + step / 2, Y = (v) => H - ((v - lo) / (hi - lo)) * (H - 12);
+  const ticks = []; for (let t = lo; t <= hi; t += 20) ticks.push(t);
+  const line = (key, color, name) => { const p = days.map((d, i) => [X(i), d[key]]).filter((q) => q[1] != null), e = p.at(-1);
+    return p.length ? `<polyline points="${p.map((q) => q[0] + "," + Y(q[1])).join(" ")}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      ${p.map((q) => `<circle cx="${q[0]}" cy="${Y(q[1])}" r="4" fill="${color}" stroke="var(--card)" stroke-width="2"/>`).join("")}<text x="${e[0] + 12}" y="${Y(e[1]) + 4}">${name} ${e[1]}</text>` : ""; };
+  return `<svg viewBox="0 0 ${W} ${H + 24}" role="img" aria-label="Upper and lower blood pressure each day">
+    ${ticks.map((t) => `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--grid)"/><text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end">${t}</text>`).join("")}
+    ${line("bp_systolic", "var(--s1)", "Upper")}${line("bp_diastolic", "var(--s3)", "Lower")}
+    ${days.map((d, i) => `<text x="${X(i)}" y="${H + 18}" text-anchor="middle">${short(d.date)}</text>` + hit(L + i * step, step, H + 24, `${day(d.date)}\nBP: ${d.bp_systolic ?? "–"}/${d.bp_diastolic ?? "–"}`)).join("")}</svg>`;
+}
+document.addEventListener("pointermove", (e) => {
+  const tip = e.target.dataset?.tip; $("tip").hidden = !tip;
+  if (tip) { $("tip").textContent = tip; $("tip").style.left = Math.min(e.clientX + 14, innerWidth - 150) + "px"; $("tip").style.top = e.clientY + 14 + "px"; }
+});
+
+bubble("Hi! I can tell you which medicine to take and when, what you missed, what your readings suggest, and find a hospital in your budget.\n\nIn an emergency press the red button. It opens nearby hospitals in Chrome.");
+refresh().catch((e) => toast(e.message));
+</script>
+</body>
+</html>
