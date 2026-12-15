@@ -19,7 +19,7 @@ public class AnthropicExtractor(HttpClient http, IOptions<LlmOptions> options) :
         var baseUrl = string.IsNullOrWhiteSpace(o.BaseUrl) ? "https://api.anthropic.com" : o.BaseUrl.TrimEnd('/');
         var body = new JsonObject
         {
-            ["model"] = o.Model,
+            ["model"] = o.ModelForExtraction,
             ["max_tokens"] = 4000,
             ["system"] = system,
             ["tools"] = new JsonArray(new JsonObject { ["name"] = toolName, ["description"] = toolDescription, ["input_schema"] = JsonNode.Parse(schemaJson) }),
@@ -43,42 +43,58 @@ public class OpenAiExtractor(HttpClient http, IOptions<LlmOptions> options) : IS
     public async Task<string> ExtractAsync(string system, string user, string toolName, string toolDescription, string schemaJson, CancellationToken ct)
     {
         var o = options.Value;
-        // 1) preferred: force a function call whose arguments follow the schema
-        try
+        // Llama hosts (Ollama, Groq, ...) handle response_format/json_schema best and often mishandle forced tool_choice;
+        // OpenAI itself prefers the forced function call. Each mode is tried in turn until one gives valid JSON.
+        var modes = o.Provider.Equals("Llama", StringComparison.OrdinalIgnoreCase)
+            ? new[] { "schema", "tool", "plain" } : new[] { "tool", "schema", "plain" };
+        Exception? last = null;
+        foreach (var mode in modes)
         {
-            var body = new JsonObject
+            try
             {
-                ["model"] = o.Model,
-                ["messages"] = new JsonArray(
-                    new JsonObject { ["role"] = "system", ["content"] = system },
-                    new JsonObject { ["role"] = "user", ["content"] = user }),
-                ["tools"] = new JsonArray(new JsonObject
-                {
-                    ["type"] = "function",
-                    ["function"] = new JsonObject { ["name"] = toolName, ["description"] = toolDescription, ["parameters"] = JsonNode.Parse(schemaJson) }
-                }),
-                ["tool_choice"] = new JsonObject { ["type"] = "function", ["function"] = new JsonObject { ["name"] = toolName } },
-            };
-            var msg = await PostAsync(o, body, ct);
-            var args = msg["tool_calls"]?[0]?["function"]?["arguments"]?.ToString();
-            if (!string.IsNullOrWhiteSpace(args)) return args;
-            var fromText = TryJson(msg["content"]?.ToString());
-            if (fromText != null) return fromText;
+                var json = await TryAsync(mode, o, system, user, toolName, toolDescription, schemaJson, ct);
+                if (json != null) return json;
+            }
+            catch (InvalidOperationException e) { last = e; /* host rejected this mode - try the next */ }
         }
-        catch (HttpRequestException) { throw; }
-        catch (InvalidOperationException) { /* host rejected tool_choice - fall through to plain JSON mode */ }
+        throw last ?? new InvalidOperationException("Model did not return valid JSON.");
+    }
 
-        // 2) fallback (some Llama hosts do not support forced tool calls): ask for a bare JSON object
-        var plain = new JsonObject
+    async Task<string?> TryAsync(string mode, LlmOptions o, string system, string user, string toolName, string toolDescription, string schemaJson, CancellationToken ct)
+    {
+        var sys = mode == "tool" ? system
+            : system + "\n\nReturn ONE JSON object containing the extracted VALUES (not the schema itself). Omit fields that are not stated. No prose, no markdown fences." +
+              (mode == "plain" ? "\nField definitions (JSON schema):\n" + schemaJson : "");
+        var body = new JsonObject
         {
-            ["model"] = o.Model,
+            ["model"] = o.ModelForExtraction,
             ["temperature"] = 0,
             ["messages"] = new JsonArray(
-                new JsonObject { ["role"] = "system", ["content"] = system + "\n\nRespond with ONE JSON object only (no prose, no markdown fences) that follows this JSON schema:\n" + schemaJson },
+                new JsonObject { ["role"] = "system", ["content"] = sys },
                 new JsonObject { ["role"] = "user", ["content"] = user }),
         };
-        var m2 = await PostAsync(o, plain, ct);
-        return TryJson(m2["content"]?.ToString()) ?? throw new InvalidOperationException("Model did not return valid JSON.");
+        if (mode == "tool")
+        {
+            body["tools"] = new JsonArray(new JsonObject
+            {
+                ["type"] = "function",
+                ["function"] = new JsonObject { ["name"] = toolName, ["description"] = toolDescription, ["parameters"] = JsonNode.Parse(schemaJson) }
+            });
+            body["tool_choice"] = new JsonObject { ["type"] = "function", ["function"] = new JsonObject { ["name"] = toolName } };
+        }
+        else if (mode == "schema")
+        {
+            body["response_format"] = new JsonObject
+            {
+                ["type"] = "json_schema",
+                ["json_schema"] = new JsonObject { ["name"] = toolName, ["schema"] = JsonNode.Parse(schemaJson), ["strict"] = false }
+            };
+        }
+
+        var msg = await PostAsync(o, body, ct);
+        var args = mode == "tool" ? msg["tool_calls"]?[0]?["function"]?["arguments"]?.ToString() : null;
+        var json = TryJson(args) ?? TryJson(msg["content"]?.ToString());
+        return json != null && !LooksLikeSchema(json) ? json : null;
     }
 
     async Task<JsonNode> PostAsync(LlmOptions o, JsonObject body, CancellationToken ct)
@@ -91,6 +107,10 @@ public class OpenAiExtractor(HttpClient http, IOptions<LlmOptions> options) : IS
         if (!resp.IsSuccessStatusCode) throw new InvalidOperationException($"{o.Provider} API error {(int)resp.StatusCode}: {text}");
         return JsonNode.Parse(text)!["choices"]![0]!["message"]!;
     }
+
+    /// <summary>Small models sometimes echo the schema back instead of filling it in.</summary>
+    static bool LooksLikeSchema(string json) =>
+        JsonNode.Parse(json) is JsonObject j && j["properties"] is JsonObject && j["type"]?.ToString() == "object";
 
     /// <summary>Pulls the first JSON object out of a model reply (handles ```json fences / stray prose).</summary>
     static string? TryJson(string? text)

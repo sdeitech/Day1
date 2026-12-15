@@ -20,6 +20,9 @@ public class LlmOptions
     public string OpenAiBaseUrl => !string.IsNullOrWhiteSpace(BaseUrl) ? BaseUrl.TrimEnd('/')
         : Provider.Equals("Llama", StringComparison.OrdinalIgnoreCase) ? "https://api.llama.com/compat/v1"
         : "https://api.openai.com/v1";
+    /// <summary>Optional smaller/faster model used only for the extraction tabs (defaults to Model).</summary>
+    public string ExtractionModel { get; set; } = "";
+    public string ModelForExtraction => string.IsNullOrWhiteSpace(ExtractionModel) ? Model : ExtractionModel;
     public int MaxToolIterations { get; set; } = 8;
 }
 

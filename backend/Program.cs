@@ -23,11 +23,11 @@ builder.Services.PostConfigure<LlmOptions>(o =>
 builder.Services.AddSingleton<SessionStore>();
 builder.Services.AddScoped<ToolExecutor>();
 builder.Services.AddScoped<MockLlmProvider>();
-builder.Services.AddHttpClient<AnthropicProvider>(c => c.Timeout = TimeSpan.FromSeconds(90));
-builder.Services.AddHttpClient<OpenAiProvider>(c => c.Timeout = TimeSpan.FromSeconds(90));
+builder.Services.AddHttpClient<AnthropicProvider>(c => c.Timeout = TimeSpan.FromSeconds(300));
+builder.Services.AddHttpClient<OpenAiProvider>(c => c.Timeout = TimeSpan.FromSeconds(300));
 builder.Services.AddScoped<ChatService>();
-builder.Services.AddHttpClient<AnthropicExtractor>(c => c.Timeout = TimeSpan.FromSeconds(120));
-builder.Services.AddHttpClient<OpenAiExtractor>(c => c.Timeout = TimeSpan.FromSeconds(120));
+builder.Services.AddHttpClient<AnthropicExtractor>(c => c.Timeout = TimeSpan.FromSeconds(300));
+builder.Services.AddHttpClient<OpenAiExtractor>(c => c.Timeout = TimeSpan.FromSeconds(300));
 builder.Services.AddScoped<ConsultationService>();
 builder.Services.AddScoped<ShipmentService>();
 

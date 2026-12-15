@@ -7,7 +7,13 @@
       "launchBrowser": false,
       "applicationUrl": "http://localhost:5080",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Llm__UseMockLlm": "false",
+        "Llm__Provider": "Llama",
+        "Llm__BaseUrl": "http://localhost:11434/v1",
+        "Llm__Model": "llama3.1:8b",
+        "Llm__ExtractionModel": "llama3.2:3b",
+        "LLM_API_KEY": "ollama"
       }
     }
   }

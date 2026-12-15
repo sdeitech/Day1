@@ -18,13 +18,13 @@ public static class ToolDefinitions
             """{"type":"object","properties":{"domainId":{"type":"integer"},"dateOrCategory":{"type":"string","description":"yyyy-MM-dd date, department/doctor, or catalog category. May be empty."}},"required":["domainId"]}"""),
         new("ValidateBookingDetails",
             "Record the booking fields extracted so far and check whether all required fields for the domain are collected. Call this every time the user provides new details. Returns the list of still-missing fields.",
-            """{"type":"object","properties":{"domainId":{"type":"integer"},"extractedFieldsJson":{"type":"string","description":"JSON object mapping required field keys to values, e.g. {\"PatientName\":\"Ann\"}"}},"required":["domainId","extractedFieldsJson"]}"""),
+            """{"type":"object","properties":{"domainId":{"type":"integer"},"extractedFieldsJson":{"type":"object","description":"Object mapping required field keys to the values extracted so far, e.g. {\"PatientName\":\"Ann\",\"PreferredDate\":\"2026-12-20\"}"}},"required":["domainId","extractedFieldsJson"]}"""),
         new("CreateBooking",
             "Save a CONFIRMED booking and get its reference (e.g. BK-1042). Only call after the user has explicitly confirmed the final summary.",
-            """{"type":"object","properties":{"domainId":{"type":"integer"},"customerName":{"type":"string"},"scheduledDateTime":{"type":"string","description":"ISO 8601, e.g. 2026-12-12T10:00:00"},"detailsJson":{"type":"string","description":"JSON object with all required fields"}},"required":["domainId","customerName","scheduledDateTime","detailsJson"]}"""),
+            """{"type":"object","properties":{"domainId":{"type":"integer"},"customerName":{"type":"string"},"scheduledDateTime":{"type":"string","description":"ISO 8601, e.g. 2026-12-12T10:00:00"},"detailsJson":{"type":"object","description":"Object with all required fields, e.g. {\"PatientName\":\"Ann\",\"DoctorOrDepartment\":\"Dentistry\"}"}},"required":["domainId","customerName","scheduledDateTime","detailsJson"]}"""),
         new("CancelOrModifyBooking",
             "Cancel an existing booking, or modify fields of it (e.g. new date/time or address).",
-            """{"type":"object","properties":{"bookingReference":{"type":"string","description":"e.g. BK-1042"},"action":{"type":"string","enum":["cancel","modify"]},"updatedDetailsJson":{"type":"string","description":"JSON object with the changed fields (for modify). Use required field keys, e.g. PreferredDate, PreferredTime, DeliveryDate, DeliveryAddress."}},"required":["bookingReference","action"]}"""),
+            """{"type":"object","properties":{"bookingReference":{"type":"string","description":"e.g. BK-1042"},"action":{"type":"string","enum":["cancel","modify"]},"updatedDetailsJson":{"type":"object","description":"Object with the changed fields (for modify). Use required field keys, e.g. {\"PreferredDate\":\"2026-12-22\"}."}},"required":["bookingReference","action"]}"""),
     };
 }
 

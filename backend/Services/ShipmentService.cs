@@ -57,9 +57,9 @@ public class ShipmentService(
             mode = o.Provider.ToLowerInvariant();
             try
             {
-                var json = await ex.ExtractAsync(SystemPrompt(), "Conversation transcript:\n\n" + transcript,
+                var json = await ex.ExtractAsync(SystemPrompt() + Example, "Conversation transcript:\n\n" + transcript,
                     "record_shipment", "Record the structured shipment booking details extracted from the conversation.", Schema, ct);
-                data = JsonSerializer.Deserialize<ShipmentData>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
+                data = JsonSerializer.Deserialize<ShipmentData>(json, LenientJson.Options) ?? new();
                 if (System.Text.Json.Nodes.JsonNode.Parse(json)?["inferred_fields"] is System.Text.Json.Nodes.JsonArray arr)
                     inferred.AddRange(arr.Select(x => x?.ToString() ?? "").Where(x => x.Length > 0));
                 EvidenceParser.Read(json, evidence);
@@ -73,8 +73,20 @@ public class ShipmentService(
                 warning = $"AI extraction failed ({e.Message}); used the offline extractor instead.";
             }
         }
+        if (mode != "mock") AugmentInferred(data, transcript, inferred);
         return new ShipmentExtractResponse(data, MissingRequired(data), mode, warning, inferred.Distinct().ToList(), evidence);
     }
+
+    const string Example = """
+
+
+        WORKED EXAMPLE (different data - do not copy its values):
+        Conversation:
+        Customer: This is Priya Nair of Nair Exports, my number is 9123456780. We need to move 40 cartons of garments, around 850 kg, from Surat 395003 to Chennai 600001. It is not dangerous. Pickup on 2026-12-20, and we would like insurance.
+        Output:
+        {"customer_name":"Priya Nair","company":"Nair Exports","contact_phone":"9123456780","origin_city":"Surat","origin_pincode":"395003","destination_city":"Chennai","destination_pincode":"600001","commodity":"garments","package_type":"carton","package_count":40,"weight_kg":850,"hazardous":false,"pickup_date":"2026-12-20","insurance_required":true,"evidence":{"customer_name":"Priya Nair","company":"Nair Exports","contact_phone":"9123456780","origin_city":"Surat","origin_pincode":"395003","destination_city":"Chennai","destination_pincode":"600001","commodity":"garments","package_count":"40 cartons","weight_kg":"850 kg","hazardous":"not dangerous","pickup_date":"2026-12-20","insurance_required":"we would like insurance"},"inferred_fields":[]}
+        Fill in EVERY field that the conversation states, exactly like the example. Omit any field that is not in the conversation - in particular never answer false for a yes/no field (hazardous, insurance_required) unless the conversation actually says so.
+        """;
 
     static string SystemPrompt() => $"""
         You are a logistics booking assistant. Read a conversation between a customer and a freight/transport agent and call record_shipment with the structured shipment details.
@@ -87,6 +99,25 @@ public class ShipmentService(
         - evidence: for every field you fill, quote the exact words from the transcript that support it (verbatim substring, keep original spelling and casing).
         - inferred_fields: list the key of every value you derived rather than read literally (a date computed from a relative phrase, weight converted to kg, origin/destination deduced from word order, hazardous deduced from a description). Leave out values that were stated outright.
         """;
+
+    /// <summary>Deterministic safety net: a computed date or converted weight is "inferred" even if the model did not say so.</summary>
+    static void AugmentInferred(ShipmentData d, string transcript, List<string> inf)
+    {
+        // a yes/no answer needs a mention in the conversation - models sometimes answer false for something never discussed
+        if (d.InsuranceRequired != null && !Regex.IsMatch(transcript, "insur", RegexOptions.IgnoreCase)) d.InsuranceRequired = null;
+        if (d.Hazardous != null && !Regex.IsMatch(transcript, @"hazard|danger|flammable|explosive|toxic|corrosive|radioactive|\bDG\b", RegexOptions.IgnoreCase)) d.Hazardous = null;
+        if (string.IsNullOrWhiteSpace(d.PickupDate) || !transcript.Contains(d.PickupDate))
+        {
+            var ruleDate = ShipmentMockExtractor.Extract(transcript).PickupDate;   // deterministic date resolution wins over the model
+            if (ruleDate != null) d.PickupDate = ruleDate;
+            if (!string.IsNullOrWhiteSpace(d.PickupDate)) inf.Add("pickup_date");
+        }
+        if (d.WeightKg is double w)
+        {
+            var literal = Math.Round(w).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (!Regex.IsMatch(transcript.Replace(",", ""), $@"(?<![\d.]){literal}(?![\d])")) inf.Add("weight_kg");
+        }
+    }
 
     public static List<string> MissingRequired(ShipmentData d)
     {

@@ -57,9 +57,9 @@ public class ConsultationService(
             mode = o.Provider.ToLowerInvariant();
             try
             {
-                var json = await ex.ExtractAsync(SystemPrompt(), "Consultation transcript:\n\n" + transcript,
+                var json = await ex.ExtractAsync(SystemPrompt() + Example, "Consultation transcript:\n\n" + transcript,
                     "record_consultation", "Record the structured clinical data extracted from the consultation.", Schema, ct);
-                data = JsonSerializer.Deserialize<ConsultationData>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
+                data = JsonSerializer.Deserialize<ConsultationData>(json, LenientJson.Options) ?? new();
                 if (System.Text.Json.Nodes.JsonNode.Parse(json)?["inferred_fields"] is System.Text.Json.Nodes.JsonArray arr)
                     inferred.AddRange(arr.Select(x => x?.ToString() ?? "").Where(x => x.Length > 0));
                 EvidenceParser.Read(json, evidence);
@@ -74,8 +74,27 @@ public class ConsultationService(
             }
         }
         Normalize(data);
+        if (mode != "mock" && (string.IsNullOrWhiteSpace(data.FollowUpDate) || !transcript.Contains(data.FollowUpDate)))
+        {
+            // date arithmetic is deterministic: never trust a model to turn "in 1 week" into a calendar date
+            var ruleDate = ConsultationMockExtractor.Extract(transcript).FollowUpDate;
+            if (ruleDate != null) data.FollowUpDate = ruleDate;
+            if (!string.IsNullOrWhiteSpace(data.FollowUpDate)) inferred.Add("follow_up_date");
+        }
         return new ExtractResponse(data, MissingRequired(data), mode, warning, inferred.Distinct().ToList(), evidence);
     }
+
+    const string Example = """
+
+
+        WORKED EXAMPLE (different data - do not copy its values):
+        Conversation:
+        Patient: I am Sunita Verma, ID 88231, 62 years old, female. I have had chest pain for 2 days. I have hypertension and take Amlodipine 5 mg once daily.
+        Doctor: BP is 160/100. I suspect angina. Continue Amlodipine 5 mg once daily, start Aspirin 75 mg once daily. Please get an ECG. Come back in 1 week.
+        Output:
+        {"patient_name":"Sunita Verma","patient_id":"88231","age":62,"sex":"female","chief_complaint":"chest pain","duration":"2 days","vitals":{"bp_systolic":160,"bp_diastolic":100},"history":["hypertension"],"medications":[{"name":"Amlodipine","dose":"5 mg","frequency":"once daily","action":"continue"},{"name":"Aspirin","dose":"75 mg","frequency":"once daily","action":"start"}],"investigations":["ECG"],"diagnosis":"angina","follow_up_date":"2026-12-21","evidence":{"patient_name":"Sunita Verma","patient_id":"88231","age":"62 years old","sex":"female","chief_complaint":"chest pain","duration":"2 days","vitals.bp_systolic":"160/100","vitals.bp_diastolic":"160/100","history":"hypertension","medications[0].name":"Amlodipine","medications[0].dose":"5 mg","medications[0].frequency":"once daily","medications[0].action":"Continue","medications[1].name":"Aspirin","medications[1].dose":"75 mg","medications[1].frequency":"once daily","medications[1].action":"start","investigations":"ECG","diagnosis":"angina","follow_up_date":"in 1 week"},"inferred_fields":["diagnosis","follow_up_date"]}
+        Fill in EVERY field that the conversation states, exactly like the example. Omit any field that is not in the conversation - in particular never answer false for a yes/no field (hazardous, insurance_required) unless the conversation actually says so.
+        """;
 
     static string SystemPrompt() => $"""
         You are a clinical scribe. Read a doctor-patient conversation and call record_consultation with the structured data.

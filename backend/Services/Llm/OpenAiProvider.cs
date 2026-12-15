@@ -42,7 +42,18 @@ public class OpenAiProvider(HttpClient http, IOptions<LlmOptions> options) : ILl
             var msg = JsonNode.Parse(text)!["choices"]![0]!["message"]!;
             var calls = msg["tool_calls"]?.AsArray();
             if (calls is null || calls.Count == 0)
-                return (msg["content"]?.ToString() ?? "").Trim();
+            {
+                var content = (msg["content"]?.ToString() ?? "").Trim();
+                // some small models print the tool call as JSON text instead of a real tool call - run it anyway
+                if (TryParseTextToolCall(content, out var tName, out var tArgs))
+                {
+                    var res = await run.Tools.ExecuteAsync(tName, tArgs, run.Context);
+                    messages.Add(new JsonObject { ["role"] = "assistant", ["content"] = content });
+                    messages.Add(new JsonObject { ["role"] = "user", ["content"] = $"[Result of {tName}]: {res}\nNow continue helping the user. Reply in plain text unless another tool is needed." });
+                    continue;
+                }
+                return content;
+            }
 
             messages.Add(msg.DeepClone());
             foreach (var c in calls)
@@ -53,5 +64,22 @@ public class OpenAiProvider(HttpClient http, IOptions<LlmOptions> options) : ILl
             }
         }
         return "Sorry, I couldn't finish that request. Could you try again?";
+    }
+
+    static bool TryParseTextToolCall(string content, out string name, out string args)
+    {
+        name = args = "";
+        var a = content.IndexOf('{'); var b = content.LastIndexOf('}');
+        if (a < 0 || b <= a) return false;
+        try
+        {
+            if (JsonNode.Parse(content[a..(b + 1)]) is not JsonObject o) return false;
+            var n = o["name"]?.ToString();
+            if (n is null || !ToolDefinitions.All.Any(t => t.Name == n)) return false;
+            name = n;
+            args = (o["parameters"] ?? o["arguments"] ?? o["input"])?.ToJsonString() ?? "{}";
+            return true;
+        }
+        catch { return false; }
     }
 }
