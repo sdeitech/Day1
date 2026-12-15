@@ -1,0 +1,27 @@
+{
+  "patient_id": "P003",
+  "pharmacy": "Hospital Pharmacy System",
+  "as_of": "2026-12-14",
+  "medications": [
+    {
+      "medication": "Metformin",
+      "dose": "1000 mg",
+      "frequency": "twice daily",
+      "start_date": "2020-08-01",
+      "end_date": null,
+      "prescribed_by": "Dr. Anand Mehta",
+      "note": "",
+      "sensitivity": "normal"
+    },
+    {
+      "medication": "Empagliflozin",
+      "dose": "10 mg",
+      "frequency": "once daily",
+      "start_date": "2026-09-05",
+      "end_date": null,
+      "prescribed_by": "Dr. Anand Mehta",
+      "note": "",
+      "sensitivity": "normal"
+    }
+  ]
+}

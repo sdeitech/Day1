@@ -1,0 +1,13 @@
+document_id: NOTE-P004-2026-11-28
+patient_id: P004
+doc_type: clinical_note
+source_system: EHR - Clinical Notes
+author: Dr. Lakshmi Iyer
+date: 2026-11-28
+sensitivity: normal
+---
+Admission note - acute exacerbation of COPD.
+Increasing breathlessness and productive cough x 5 days. SpO2 88% on room air, RR 24.
+Known COPD GOLD 3, ex-smoker (40 pack-years). Aspirin allergy.
+Plan: Admit (bed G-04). Nebulised Salbutamol + Ipratropium 6-hourly, Prednisolone 40 mg OD x 5 days,
+Amoxicillin-Clavulanate 625 mg TDS. Controlled oxygen, target SpO2 88-92%. ABG ordered.

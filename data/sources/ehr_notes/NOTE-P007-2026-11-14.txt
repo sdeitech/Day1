@@ -1,0 +1,12 @@
+document_id: NOTE-P007-2026-11-14
+patient_id: P007
+doc_type: clinical_note
+source_system: EHR - Clinical Notes
+author: Dr. Lakshmi Iyer
+date: 2026-11-14
+sensitivity: normal
+---
+CKD review.
+eGFR 29 (down from 38) - now stage 4. Potassium 5.4 (high). Increasing oedema. BP 158/94.
+Plan: Low-potassium diet counselling. Add Furosemide 20 mg OD. Referral to nephrologist for
+renal replacement therapy planning and AV fistula counselling.

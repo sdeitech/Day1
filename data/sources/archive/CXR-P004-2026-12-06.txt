@@ -1,0 +1,12 @@
+document_id: CXR-P004-2026-12-06
+patient_id: P004
+doc_type: imaging_report
+source_system: Medical Records Archive
+author: Dr. Kiran Shah, Radiology
+date: 2026-12-06
+sensitivity: normal
+---
+Chest X-ray (PA view).
+Hyperinflated lungs consistent with COPD. NEW patchy consolidation in the right lower zone.
+No pneumothorax. No pleural effusion.
+Impression: Right lower lobe pneumonia superimposed on COPD.

@@ -1,0 +1,5 @@
+date,patient_id,bp_systolic,bp_diastolic,heart_rate,spo2,temperature_c,resp_rate,weight_kg,blood_glucose_mgdl,source_device
+2026-09-12,P007,150,89,78,97,36.7,17,70.0,163,OPD triage
+2026-10-10,P007,154,91,80,97,36.7,17,70.8,176,OPD triage
+2026-11-14,P007,158,95,82,96,36.8,17,72.1,183,OPD triage
+2026-12-11,P007,162,96,84,96,36.9,16,72.9,184,OPD triage

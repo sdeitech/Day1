@@ -1,0 +1,37 @@
+{
+  "patient_id": "P005",
+  "pharmacy": "Hospital Pharmacy System",
+  "as_of": "2026-12-14",
+  "medications": [
+    {
+      "medication": "Ceftriaxone (IV)",
+      "dose": "2 g",
+      "frequency": "once daily",
+      "start_date": "2026-11-03",
+      "end_date": "2026-11-10",
+      "prescribed_by": "Dr. Lakshmi Iyer",
+      "note": "",
+      "sensitivity": "normal"
+    },
+    {
+      "medication": "Azithromycin",
+      "dose": "500 mg",
+      "frequency": "once daily",
+      "start_date": "2026-11-03",
+      "end_date": "2026-11-07",
+      "prescribed_by": "Dr. Lakshmi Iyer",
+      "note": "",
+      "sensitivity": "normal"
+    },
+    {
+      "medication": "Amoxicillin-Clavulanate",
+      "dose": "625 mg",
+      "frequency": "three times daily",
+      "start_date": "2026-11-13",
+      "end_date": "2026-11-18",
+      "prescribed_by": "Dr. Lakshmi Iyer",
+      "note": "",
+      "sensitivity": "normal"
+    }
+  ]
+}

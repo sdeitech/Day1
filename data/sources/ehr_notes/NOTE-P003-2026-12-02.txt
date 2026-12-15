@@ -1,0 +1,12 @@
+document_id: NOTE-P003-2026-12-02
+patient_id: P003
+doc_type: clinical_note
+source_system: EHR - Clinical Notes
+author: Dr. Anand Mehta
+date: 2026-12-02
+sensitivity: normal
+---
+Diabetes review.
+HbA1c 7.6% (down from 9.4%). Fasting glucose 138 mg/dL. Weight 87 kg (-5 kg). No hypoglycaemia episodes.
+Foot examination normal. Retinopathy screening still NOT done - patient missed the appointment.
+Plan: Continue Metformin + Empagliflozin. Re-book eye screening. Review in 3 months.

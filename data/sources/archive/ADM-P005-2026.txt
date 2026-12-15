@@ -1,0 +1,11 @@
+document_id: ADM-P005-2026
+patient_id: P005
+doc_type: admin_record
+source_system: Medical Records Archive
+author: Billing & Insurance Desk
+date: 2026-11-13
+sensitivity: normal
+---
+Inpatient billing record.
+Admission 2026-11-03 to 2026-11-13, General Medicine. Payer: CorpCare Group Insurance (employer policy CC-99231).
+Final bill INR 96,750. Claim status: Settled on 2026-11-29.

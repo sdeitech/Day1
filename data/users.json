@@ -1,0 +1,63 @@
+[
+  {
+    "user_id": "u_mehta",
+    "name": "Dr. Anand Mehta",
+    "role": "doctor",
+    "app": "HSS",
+    "department": "Cardiology",
+    "assigned_patients": [
+      "P001",
+      "P002",
+      "P003",
+      "P006"
+    ]
+  },
+  {
+    "user_id": "u_iyer",
+    "name": "Dr. Lakshmi Iyer",
+    "role": "doctor",
+    "app": "HSS",
+    "department": "General Medicine",
+    "assigned_patients": [
+      "P004",
+      "P005",
+      "P007",
+      "P008"
+    ]
+  },
+  {
+    "user_id": "u_anita",
+    "name": "Nurse Anita Desai",
+    "role": "nurse",
+    "app": "HSS",
+    "ward": "Cardiology"
+  },
+  {
+    "user_id": "u_rahul",
+    "name": "Nurse Rahul Verma",
+    "role": "nurse",
+    "app": "HSS",
+    "ward": "General Medicine"
+  },
+  {
+    "user_id": "u_karan",
+    "name": "Karan Malhotra (Intern)",
+    "role": "intern",
+    "app": "HSS",
+    "assigned_patients": []
+  },
+  {
+    "user_id": "u_priya",
+    "name": "Priya Menon",
+    "role": "records_officer",
+    "app": "ESS",
+    "department": "Medical Records"
+  },
+  {
+    "user_id": "u_sameer",
+    "name": "Sameer Joshi",
+    "role": "billing_staff",
+    "app": "ESS",
+    "department": "Billing & Insurance"
+  }
+]

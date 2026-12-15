@@ -1,0 +1,34 @@
+{
+  "report_id": "LAB-P004-2026-11-28-ABG",
+  "patient_id": "P004",
+  "panel": "ABG",
+  "collected_on": "2026-11-28",
+  "ordered_by": "Dr. Lakshmi Iyer",
+  "laboratory": "Central Diagnostics Lab (LIS)",
+  "results": [
+    {
+      "test": "pH",
+      "value": 7.36,
+      "unit": "",
+      "ref_low": 7.35,
+      "ref_high": 7.45,
+      "flag": ""
+    },
+    {
+      "test": "pCO2",
+      "value": 52,
+      "unit": "mmHg",
+      "ref_low": 35,
+      "ref_high": 45,
+      "flag": "H"
+    },
+    {
+      "test": "pO2",
+      "value": 58,
+      "unit": "mmHg",
+      "ref_low": 80,
+      "ref_high": 100,
+      "flag": "L"
+    }
+  ]
+}

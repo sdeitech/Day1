@@ -1,0 +1,12 @@
+document_id: ECHO-P002-2026-10-22
+patient_id: P002
+doc_type: imaging_report
+source_system: Medical Records Archive
+author: Dr. Pooja Rane, Cardiac Imaging
+date: 2026-10-22
+sensitivity: normal
+---
+Transthoracic echocardiogram.
+LV ejection fraction 30% (previous study June 2026: 35%). Global LV hypokinesia. Moderate mitral regurgitation.
+Mildly dilated left atrium. No pericardial effusion.
+Impression: Worsening LV systolic function compared with previous study.

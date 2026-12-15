@@ -1,0 +1,12 @@
+document_id: REF-P001-2026-09-02
+patient_id: P001
+doc_type: referral_letter
+source_system: Medical Records Archive
+author: Dr. S. Rao, Sunrise Family Clinic
+date: 2026-09-02
+sensitivity: normal
+---
+Referral to Cardiology OPD.
+Mr. Ramesh Kumar, 58 years, has had persistently raised blood pressure (160-170/100-105 mmHg) on three
+clinic visits over 6 weeks despite lifestyle advice. Complains of morning headaches. No chest pain.
+Father had a stroke at 62. Kindly evaluate and manage. Known penicillin allergy (rash).

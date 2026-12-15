@@ -1,0 +1,12 @@
+document_id: NOTE-P006-2026-09-18
+patient_id: P006
+doc_type: clinical_note
+source_system: EHR - Clinical Notes
+author: Dr. Anand Mehta
+date: 2026-09-18
+sensitivity: normal
+---
+Post-MI follow-up.
+No angina, no breathlessness. Started cardiac rehab (3 sessions/week). BP 124/78, HR 72.
+Echo: LV ejection fraction 45%, mild anterior wall hypokinesia.
+Plan: Continue all discharge medicines. Lipid panel to be done at 3 months.

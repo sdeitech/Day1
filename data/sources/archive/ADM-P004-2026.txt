@@ -1,0 +1,11 @@
+document_id: ADM-P004-2026
+patient_id: P004
+doc_type: admin_record
+source_system: Medical Records Archive
+author: Billing & Insurance Desk
+date: 2026-11-28
+sensitivity: normal
+---
+Inpatient admission record.
+Admitted 2026-11-28, General Medicine ward, bed G-04. Payer: Self-pay with family deposit INR 50,000.
+Running bill as of 2026-12-12: INR 1,85,400.

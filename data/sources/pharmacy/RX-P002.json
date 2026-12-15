@@ -1,0 +1,57 @@
+{
+  "patient_id": "P002",
+  "pharmacy": "Hospital Pharmacy System",
+  "as_of": "2026-12-14",
+  "medications": [
+    {
+      "medication": "Furosemide",
+      "dose": "40 mg",
+      "frequency": "once daily",
+      "start_date": "2026-06-10",
+      "end_date": "2026-10-20",
+      "prescribed_by": "Dr. Anand Mehta",
+      "note": "increased to 60 mg",
+      "sensitivity": "normal"
+    },
+    {
+      "medication": "Furosemide",
+      "dose": "60 mg",
+      "frequency": "once daily",
+      "start_date": "2026-10-20",
+      "end_date": "2026-12-10",
+      "prescribed_by": "Dr. Anand Mehta",
+      "note": "switched to IV on admission",
+      "sensitivity": "normal"
+    },
+    {
+      "medication": "Furosemide (IV)",
+      "dose": "40 mg",
+      "frequency": "twice daily",
+      "start_date": "2026-12-10",
+      "end_date": null,
+      "prescribed_by": "Dr. Anand Mehta",
+      "note": "",
+      "sensitivity": "normal"
+    },
+    {
+      "medication": "Sacubitril/Valsartan",
+      "dose": "49/51 mg",
+      "frequency": "twice daily",
+      "start_date": "2026-06-10",
+      "end_date": "2026-12-10",
+      "prescribed_by": "Dr. Anand Mehta",
+      "note": "on hold - rising creatinine",
+      "sensitivity": "normal"
+    },
+    {
+      "medication": "Bisoprolol",
+      "dose": "2.5 mg",
+      "frequency": "once daily",
+      "start_date": "2026-06-10",
+      "end_date": null,
+      "prescribed_by": "Dr. Anand Mehta",
+      "note": "",
+      "sensitivity": "normal"
+    }
+  ]
+}

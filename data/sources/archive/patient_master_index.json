@@ -1,0 +1,114 @@
+[
+  {
+    "patient_id": "P001",
+    "mrn": "MRN-100231",
+    "name": "Ramesh Kumar",
+    "age": 58,
+    "gender": "M",
+    "ward": "Cardiology",
+    "attending": "Dr. Anand Mehta",
+    "status": "Outpatient",
+    "primary_diagnosis": "Essential hypertension (uncontrolled at presentation)",
+    "allergies": [
+      "Penicillin"
+    ],
+    "blood_group": "B+"
+  },
+  {
+    "patient_id": "P002",
+    "mrn": "MRN-100245",
+    "name": "Sunita Sharma",
+    "age": 64,
+    "gender": "F",
+    "ward": "Cardiology",
+    "attending": "Dr. Anand Mehta",
+    "status": "Inpatient (admitted 2026-12-10, bed C-12)",
+    "primary_diagnosis": "Heart failure with reduced ejection fraction (HFrEF)",
+    "allergies": [],
+    "blood_group": "O+"
+  },
+  {
+    "patient_id": "P003",
+    "mrn": "MRN-100267",
+    "name": "Arjun Patel",
+    "age": 45,
+    "gender": "M",
+    "ward": "General Medicine",
+    "attending": "Dr. Anand Mehta",
+    "status": "Outpatient",
+    "primary_diagnosis": "Type 2 diabetes mellitus with obesity",
+    "allergies": [
+      "Sulfa drugs"
+    ],
+    "blood_group": "A+"
+  },
+  {
+    "patient_id": "P004",
+    "mrn": "MRN-100289",
+    "name": "Fatima Khan",
+    "age": 71,
+    "gender": "F",
+    "ward": "General Medicine",
+    "attending": "Dr. Lakshmi Iyer",
+    "status": "Inpatient (admitted 2026-11-28, bed G-04)",
+    "primary_diagnosis": "COPD (GOLD 3) with acute exacerbation",
+    "allergies": [
+      "Aspirin"
+    ],
+    "blood_group": "AB+"
+  },
+  {
+    "patient_id": "P005",
+    "mrn": "MRN-100301",
+    "name": "Vikram Singh",
+    "age": 33,
+    "gender": "M",
+    "ward": "General Medicine",
+    "attending": "Dr. Lakshmi Iyer",
+    "status": "Discharged (2026-11-13)",
+    "primary_diagnosis": "Community-acquired pneumonia (left lower lobe)",
+    "allergies": [],
+    "blood_group": "B-"
+  },
+  {
+    "patient_id": "P006",
+    "mrn": "MRN-100322",
+    "name": "Meera Nair",
+    "age": 52,
+    "gender": "F",
+    "ward": "Cardiology",
+    "attending": "Dr. Anand Mehta",
+    "status": "Outpatient (cardiac rehab)",
+    "primary_diagnosis": "Post NSTEMI (Aug 2026), s/p PCI to LAD",
+    "allergies": null,
+    "blood_group": null
+  },
+  {
+    "patient_id": "P007",
+    "mrn": "MRN-100340",
+    "name": "Anil Gupta",
+    "age": 67,
+    "gender": "M",
+    "ward": "Nephrology",
+    "attending": "Dr. Lakshmi Iyer",
+    "status": "Outpatient",
+    "primary_diagnosis": "Chronic kidney disease (diabetic nephropathy), stage 3b progressing to 4",
+    "allergies": [],
+    "blood_group": "O-"
+  },
+  {
+    "patient_id": "P008",
+    "mrn": "MRN-100356",
+    "name": "Kavita Reddy",
+    "age": 40,
+    "gender": "F",
+    "ward": "General Medicine",
+    "attending": "Dr. Lakshmi Iyer",
+    "status": "Outpatient",
+    "primary_diagnosis": "Hypothyroidism (controlled)",
+    "allergies": [
+      "Latex"
+    ],
+    "blood_group": "A-"
+  }
+]

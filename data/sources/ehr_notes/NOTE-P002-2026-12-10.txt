@@ -1,0 +1,14 @@
+document_id: NOTE-P002-2026-12-10
+patient_id: P002
+doc_type: clinical_note
+source_system: EHR - Clinical Notes
+author: Dr. Anand Mehta
+date: 2026-12-10
+sensitivity: normal
+---
+Admission note - acute decompensated heart failure.
+Worsening breathlessness at rest, orthopnoea, paroxysmal nocturnal dyspnoea. SpO2 89% on room air. Weight 74.5 kg.
+Bilateral basal crackles, pedal oedema up to mid-shin. NYHA class III-IV.
+Labs: BNP 1180 pg/mL, creatinine 1.6 mg/dL (up from 1.1), sodium 131 mmol/L (low).
+Plan: Admit to Cardiology ward (bed C-12). IV Furosemide 40 mg BD. Oxygen to keep SpO2 > 92%.
+Daily weights, strict intake/output, daily renal function and electrolytes. Hold Sacubitril/Valsartan while creatinine rising.

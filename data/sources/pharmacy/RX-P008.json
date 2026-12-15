@@ -1,0 +1,27 @@
+{
+  "patient_id": "P008",
+  "pharmacy": "Hospital Pharmacy System",
+  "as_of": "2026-12-14",
+  "medications": [
+    {
+      "medication": "Levothyroxine",
+      "dose": "75 mcg",
+      "frequency": "once daily (empty stomach)",
+      "start_date": "2025-02-10",
+      "end_date": null,
+      "prescribed_by": "Dr. Lakshmi Iyer",
+      "note": "",
+      "sensitivity": "normal"
+    },
+    {
+      "medication": "Sertraline",
+      "dose": "50 mg",
+      "frequency": "once daily",
+      "start_date": "2026-10-15",
+      "end_date": null,
+      "prescribed_by": "Dr. Farhan Ali",
+      "note": "psychiatry prescription",
+      "sensitivity": "restricted"
+    }
+  ]
+}

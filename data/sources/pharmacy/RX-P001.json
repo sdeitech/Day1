@@ -1,0 +1,47 @@
+{
+  "patient_id": "P001",
+  "pharmacy": "Hospital Pharmacy System",
+  "as_of": "2026-12-14",
+  "medications": [
+    {
+      "medication": "Amlodipine",
+      "dose": "5 mg",
+      "frequency": "once daily",
+      "start_date": "2026-09-08",
+      "end_date": "2026-10-06",
+      "prescribed_by": "Dr. Anand Mehta",
+      "note": "dose increased",
+      "sensitivity": "normal"
+    },
+    {
+      "medication": "Amlodipine",
+      "dose": "10 mg",
+      "frequency": "once daily",
+      "start_date": "2026-10-06",
+      "end_date": null,
+      "prescribed_by": "Dr. Anand Mehta",
+      "note": "",
+      "sensitivity": "normal"
+    },
+    {
+      "medication": "Telmisartan",
+      "dose": "40 mg",
+      "frequency": "once daily",
+      "start_date": "2026-10-06",
+      "end_date": null,
+      "prescribed_by": "Dr. Anand Mehta",
+      "note": "",
+      "sensitivity": "normal"
+    },
+    {
+      "medication": "Atorvastatin",
+      "dose": "20 mg",
+      "frequency": "at night",
+      "start_date": "2026-10-06",
+      "end_date": null,
+      "prescribed_by": "Dr. Anand Mehta",
+      "note": "",
+      "sensitivity": "normal"
+    }
+  ]
+}

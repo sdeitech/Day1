@@ -1,0 +1,34 @@
+{
+  "report_id": "LAB-P005-2026-11-12-CBC",
+  "patient_id": "P005",
+  "panel": "CBC",
+  "collected_on": "2026-11-12",
+  "ordered_by": "Dr. Lakshmi Iyer",
+  "laboratory": "Central Diagnostics Lab (LIS)",
+  "results": [
+    {
+      "test": "WBC",
+      "value": 9.1,
+      "unit": "x10^9/L",
+      "ref_low": 4.0,
+      "ref_high": 11.0,
+      "flag": ""
+    },
+    {
+      "test": "CRP",
+      "value": 12,
+      "unit": "mg/L",
+      "ref_low": 0,
+      "ref_high": 5,
+      "flag": "H"
+    },
+    {
+      "test": "Haemoglobin",
+      "value": 14.0,
+      "unit": "g/dL",
+      "ref_low": 13.5,
+      "ref_high": 17.5,
+      "flag": ""
+    }
+  ]
+}

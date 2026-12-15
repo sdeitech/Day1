@@ -1,0 +1,12 @@
+document_id: NOTE-P007-2026-12-11
+patient_id: P007
+doc_type: clinical_note
+source_system: EHR - Clinical Notes
+author: Dr. Lakshmi Iyer
+date: 2026-12-11
+sensitivity: normal
+---
+CKD review.
+eGFR 24, potassium 5.6, haemoglobin 9.9 g/dL - anaemia of CKD. BP 162/96 despite treatment.
+Nephrology appointment confirmed for 2026-12-20.
+Plan: Discuss erythropoiesis-stimulating agent with nephrology. Potassium binder considered.

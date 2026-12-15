@@ -1,0 +1,14 @@
+document_id: NOTE-P001-2026-09-08
+patient_id: P001
+doc_type: clinical_note
+source_system: EHR - Clinical Notes
+author: Dr. Anand Mehta
+date: 2026-09-08
+sensitivity: normal
+---
+Initial cardiology consult.
+History: Referred for uncontrolled hypertension. Morning headaches x 2 months. No chest pain, no breathlessness.
+Exam: BP 168/102 mmHg, HR 92/min. No signs of heart failure. Fundus: grade I hypertensive changes.
+Assessment: Stage 2 essential hypertension.
+Plan: Start Amlodipine 5 mg once daily. Low-salt diet (<5 g/day), brisk walk 30 min daily.
+Ordered lipid panel and renal function tests. Home BP monitoring advised. Follow-up in 4 weeks.

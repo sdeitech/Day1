@@ -1,0 +1,13 @@
+document_id: NOTE-P001-2026-10-06
+patient_id: P001
+doc_type: clinical_note
+source_system: EHR - Clinical Notes
+author: Dr. Anand Mehta
+date: 2026-10-06
+sensitivity: normal
+---
+Follow-up visit.
+BP 152/94 mmHg - partial response to amlodipine 5 mg. Headaches less frequent.
+Labs: LDL cholesterol 168 mg/dL (high). Creatinine 1.0 mg/dL, potassium 4.2 - normal.
+Plan: Increase Amlodipine to 10 mg OD. Add Telmisartan 40 mg OD. Start Atorvastatin 20 mg at night.
+Patient reports mild ankle swelling - likely amlodipine related, monitor. Review in 5 weeks.

@@ -1,0 +1,34 @@
+{
+  "report_id": "LAB-P001-2026-12-05-RENAL",
+  "patient_id": "P001",
+  "panel": "RENAL",
+  "collected_on": "2026-12-05",
+  "ordered_by": "Dr. Anand Mehta",
+  "laboratory": "Central Diagnostics Lab (LIS)",
+  "results": [
+    {
+      "test": "Creatinine",
+      "value": 1.0,
+      "unit": "mg/dL",
+      "ref_low": 0.7,
+      "ref_high": 1.3,
+      "flag": ""
+    },
+    {
+      "test": "Potassium",
+      "value": 4.4,
+      "unit": "mmol/L",
+      "ref_low": 3.5,
+      "ref_high": 5.0,
+      "flag": ""
+    },
+    {
+      "test": "Sodium",
+      "value": 140,
+      "unit": "mmol/L",
+      "ref_low": 135,
+      "ref_high": 145,
+      "flag": ""
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+document_id: NOTE-P001-2026-11-10
+patient_id: P001
+doc_type: nursing_note
+source_system: EHR - Clinical Notes
+author: Nurse Anita Desai
+date: 2026-11-10
+sensitivity: normal
+---
+Nursing follow-up (telephone + home BP log review).
+Home BP log (last 14 days) average 140/88 mmHg. Patient taking all medicines regularly, no missed doses.
+Mild ankle swelling persists, not worsening. Diet counselling reinforced. No headaches this week.

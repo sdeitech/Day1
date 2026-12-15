@@ -1,0 +1,12 @@
+document_id: NOTE-P005-2026-11-07
+patient_id: P005
+doc_type: clinical_note
+source_system: EHR - Clinical Notes
+author: Dr. Lakshmi Iyer
+date: 2026-11-07
+sensitivity: normal
+---
+Progress note.
+Afebrile for 48 hours. SpO2 95% on room air, oxygen stopped. Cough improving.
+Sputum culture: Streptococcus pneumoniae, sensitive to ceftriaxone. CRP falling.
+Plan: Continue IV antibiotics until 2026-11-10 then switch to oral.

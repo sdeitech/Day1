@@ -1,0 +1,12 @@
+document_id: NOTE-P006-2026-11-20
+patient_id: P006
+doc_type: clinical_note
+source_system: EHR - Clinical Notes
+author: Dr. Anand Mehta
+date: 2026-11-20
+sensitivity: normal
+---
+Post-MI follow-up.
+Doing well, walking 3 km daily without symptoms. BP 122/76, HR 70. Tolerating medicines.
+Lipid panel was ordered but patient has not yet given the sample.
+Plan: Complete lipid panel. Continue dual antiplatelet therapy until August 2027.

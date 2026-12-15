@@ -1,0 +1,13 @@
+document_id: NOTE-P003-2026-09-05
+patient_id: P003
+doc_type: clinical_note
+source_system: EHR - Clinical Notes
+author: Dr. Anand Mehta
+date: 2026-09-05
+sensitivity: normal
+---
+Diabetes review.
+Type 2 DM for 6 years. HbA1c 9.4% (poor control). Fasting glucose 212 mg/dL. Weight 92 kg, BMI 31.8.
+On Metformin 1000 mg BD. Sulfa allergy noted.
+Plan: Continue Metformin. Add Empagliflozin 10 mg OD. Dietitian referral. Retinopathy screening to be scheduled.
+Review in 3 months with HbA1c.

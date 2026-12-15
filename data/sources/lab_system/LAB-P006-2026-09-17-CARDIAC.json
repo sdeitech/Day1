@@ -1,0 +1,26 @@
+{
+  "report_id": "LAB-P006-2026-09-17-CARDIAC",
+  "patient_id": "P006",
+  "panel": "CARDIAC",
+  "collected_on": "2026-09-17",
+  "ordered_by": "Dr. Anand Mehta",
+  "laboratory": "Central Diagnostics Lab (LIS)",
+  "results": [
+    {
+      "test": "Troponin I",
+      "value": 0.02,
+      "unit": "ng/mL",
+      "ref_low": 0,
+      "ref_high": 0.04,
+      "flag": ""
+    },
+    {
+      "test": "Creatinine",
+      "value": 0.8,
+      "unit": "mg/dL",
+      "ref_low": 0.6,
+      "ref_high": 1.1,
+      "flag": ""
+    }
+  ]
+}

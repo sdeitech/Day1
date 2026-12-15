@@ -1,0 +1,13 @@
+document_id: NOTE-P004-2026-12-05
+patient_id: P004
+doc_type: clinical_note
+source_system: EHR - Clinical Notes
+author: Dr. Lakshmi Iyer
+date: 2026-12-05
+sensitivity: normal
+---
+Progress note.
+Slight improvement first 3 days, but worsening since 2026-12-03. New fever 37.9 C. WBC 13.6 (rising).
+ABG: pCO2 58 mmHg (up from 52), pO2 54 mmHg - worsening type 2 respiratory failure.
+Plan: Escalate antibiotic to Piperacillin-Tazobactam 4.5 g IV 8-hourly. Start BiPAP at night.
+Chest X-ray ordered. Discuss goals of care with family.

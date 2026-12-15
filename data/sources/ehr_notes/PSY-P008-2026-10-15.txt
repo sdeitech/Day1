@@ -1,0 +1,11 @@
+document_id: PSY-P008-2026-10-15
+patient_id: P008
+doc_type: psych_note
+source_system: EHR - Clinical Notes
+author: Dr. Farhan Ali, Psychiatry
+date: 2026-10-15
+sensitivity: restricted
+---
+Psychiatry consultation (RESTRICTED - sensitive).
+Diagnosis: Generalised anxiety disorder with secondary insomnia. No suicidal ideation.
+Plan: Sertraline 50 mg OD. Cognitive behavioural therapy - 8 sessions. Review in 6 weeks.

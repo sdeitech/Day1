@@ -1,0 +1,11 @@
+document_id: NOTE-P003-2026-10-17
+patient_id: P003
+doc_type: dietitian_note
+source_system: EHR - Clinical Notes
+author: Ms. Neha Kapoor, Dietitian
+date: 2026-10-17
+sensitivity: normal
+---
+Dietitian consultation.
+1800 kcal/day diabetic meal plan provided, reduced refined carbs and sugary drinks.
+Patient has already lost 2 kg since September. Motivated. Walking 20 minutes daily.

@@ -1,0 +1,8 @@
+date,patient_id,bp_systolic,bp_diastolic,heart_rate,spo2,temperature_c,resp_rate,weight_kg,blood_glucose_mgdl,source_device
+2026-09-18,P006,122,79,72,98,36.7,15,66.0,,Cardiac rehab unit
+2026-10-02,P006,125,76,71,98,36.7,15,65.8,,Cardiac rehab unit
+2026-10-16,P006,123,77,72,98,36.7,15,65.6,,Cardiac rehab unit
+2026-10-30,P006,121,76,69,98,36.8,14,65.4,,Cardiac rehab unit
+2026-11-13,P006,123,78,73,98,36.7,14,65.2,,Cardiac rehab unit
+2026-11-27,P006,121,75,68,98,36.7,16,65.2,,Cardiac rehab unit
+2026-12-11,P006,123,75,71,98,36.8,15,65.0,,Cardiac rehab unit

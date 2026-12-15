@@ -1,0 +1,10 @@
+# Secrets: never upload
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Audit log (who accessed which patient)
+logs/

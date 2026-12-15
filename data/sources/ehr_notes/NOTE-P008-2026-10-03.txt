@@ -1,0 +1,11 @@
+document_id: NOTE-P008-2026-10-03
+patient_id: P008
+doc_type: clinical_note
+source_system: EHR - Clinical Notes
+author: Dr. Lakshmi Iyer
+date: 2026-10-03
+sensitivity: normal
+---
+General medicine review.
+Hypothyroidism well controlled on Levothyroxine 75 mcg OD. TSH 2.1 mIU/L (normal).
+Reports poor sleep and excessive worry for 3 months. Referred to psychiatry (internal referral).

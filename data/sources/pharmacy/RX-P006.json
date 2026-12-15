@@ -1,0 +1,57 @@
+{
+  "patient_id": "P006",
+  "pharmacy": "Hospital Pharmacy System",
+  "as_of": "2026-12-14",
+  "medications": [
+    {
+      "medication": "Aspirin",
+      "dose": "75 mg",
+      "frequency": "once daily",
+      "start_date": "2026-08-21",
+      "end_date": null,
+      "prescribed_by": "Dr. Anand Mehta",
+      "note": "",
+      "sensitivity": "normal"
+    },
+    {
+      "medication": "Ticagrelor",
+      "dose": "90 mg",
+      "frequency": "twice daily",
+      "start_date": "2026-08-21",
+      "end_date": null,
+      "prescribed_by": "Dr. Anand Mehta",
+      "note": "continue until Aug 2027",
+      "sensitivity": "normal"
+    },
+    {
+      "medication": "Atorvastatin",
+      "dose": "80 mg",
+      "frequency": "once daily",
+      "start_date": "2026-08-21",
+      "end_date": null,
+      "prescribed_by": "Dr. Anand Mehta",
+      "note": "",
+      "sensitivity": "normal"
+    },
+    {
+      "medication": "Metoprolol",
+      "dose": "25 mg",
+      "frequency": "twice daily",
+      "start_date": "2026-08-21",
+      "end_date": null,
+      "prescribed_by": "Dr. Anand Mehta",
+      "note": "",
+      "sensitivity": "normal"
+    },
+    {
+      "medication": "Ramipril",
+      "dose": "2.5 mg",
+      "frequency": "once daily",
+      "start_date": "2026-08-21",
+      "end_date": null,
+      "prescribed_by": "Dr. Anand Mehta",
+      "note": "",
+      "sensitivity": "normal"
+    }
+  ]
+}

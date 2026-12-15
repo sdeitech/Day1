@@ -1,0 +1,13 @@
+document_id: NOTE-P002-2026-09-15
+patient_id: P002
+doc_type: clinical_note
+source_system: EHR - Clinical Notes
+author: Dr. Anand Mehta
+date: 2026-09-15
+sensitivity: normal
+---
+Heart failure clinic review.
+Known HFrEF (EF 35% in June 2026). NYHA class II. Weight 68 kg. No orthopnoea.
+Medicines: Furosemide 40 mg OD, Sacubitril/Valsartan 49/51 mg BD, Bisoprolol 2.5 mg OD.
+BNP 420 pg/mL. Sodium 136, creatinine 1.1.
+Plan: Continue. Daily weight at home; report gain of >2 kg in 3 days. Review 5 weeks.

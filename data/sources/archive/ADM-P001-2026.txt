@@ -1,0 +1,12 @@
+document_id: ADM-P001-2026
+patient_id: P001
+doc_type: admin_record
+source_system: Medical Records Archive
+author: Billing & Insurance Desk
+date: 2026-09-08
+sensitivity: normal
+---
+Patient registration and billing record.
+Payer: HealthSecure Insurance (policy HS-PL-778812), OPD cover.
+OPD visits billed: 2026-09-08, 2026-10-06, 2026-12-08. Lab billing: lipid panel x2, renal panel x2.
+Outstanding balance: INR 0.

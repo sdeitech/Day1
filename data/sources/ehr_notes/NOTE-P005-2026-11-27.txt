@@ -1,0 +1,11 @@
+document_id: NOTE-P005-2026-11-27
+patient_id: P005
+doc_type: clinical_note
+source_system: EHR - Clinical Notes
+author: Dr. Lakshmi Iyer
+date: 2026-11-27
+sensitivity: normal
+---
+Post-discharge follow-up.
+Asymptomatic, back to work. Chest clear on auscultation.
+Repeat chest X-ray ordered today - report awaited.

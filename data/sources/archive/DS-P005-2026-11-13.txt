@@ -1,0 +1,14 @@
+document_id: DS-P005-2026-11-13
+patient_id: P005
+doc_type: discharge_summary
+source_system: Medical Records Archive
+author: Dr. Lakshmi Iyer
+date: 2026-11-13
+sensitivity: normal
+---
+Discharge summary.
+Admitted 2026-11-03, discharged 2026-11-13. Diagnosis: Community-acquired pneumonia, left lower lobe (S. pneumoniae).
+Course: Treated with IV Ceftriaxone + Azithromycin, switched to oral on day 8. Fever settled by day 3.
+At discharge: Temp 36.8 C, SpO2 98% RA, WBC 9.1, CRP 12.
+Discharge medicines: Amoxicillin-Clavulanate 625 mg TDS x 5 days, Paracetamol as needed.
+Follow-up: OPD in 2 weeks with repeat chest X-ray.

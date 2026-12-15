@@ -1,0 +1,13 @@
+document_id: DS-P006-2026-08-21
+patient_id: P006
+doc_type: discharge_summary
+source_system: Medical Records Archive
+author: Dr. Anand Mehta
+date: 2026-08-21
+sensitivity: normal
+---
+Discharge summary.
+Admitted 2026-08-17 with chest pain. Diagnosis: NSTEMI. Coronary angiogram: 90% proximal LAD stenosis.
+Procedure: PCI with drug-eluting stent to LAD on 2026-08-18. Uncomplicated recovery.
+Discharge medicines: Aspirin 75 mg OD, Ticagrelor 90 mg BD, Atorvastatin 80 mg OD, Metoprolol 25 mg BD, Ramipril 2.5 mg OD.
+Follow-up: Cardiac rehab programme; cardiology OPD in 4 weeks.

@@ -1,0 +1,15 @@
+date,patient_id,bp_systolic,bp_diastolic,heart_rate,spo2,temperature_c,resp_rate,weight_kg,blood_glucose_mgdl,source_device
+2026-09-08,P001,169,100,91,97,36.8,16,84.2,107,OPD triage / home BP monitor
+2026-09-15,P001,165,99,89,97,36.7,15,83.9,110,OPD triage / home BP monitor
+2026-09-22,P001,161,100,91,97,36.8,16,83.4,106,OPD triage / home BP monitor
+2026-09-29,P001,162,97,86,97,36.8,16,83.5,110,OPD triage / home BP monitor
+2026-10-06,P001,157,98,86,97,36.8,16,83.3,109,OPD triage / home BP monitor
+2026-10-13,P001,155,93,84,97,36.7,15,82.6,106,OPD triage / home BP monitor
+2026-10-20,P001,152,93,84,97,36.7,16,82.7,108,OPD triage / home BP monitor
+2026-10-27,P001,147,93,81,97,36.8,16,82.4,108,OPD triage / home BP monitor
+2026-11-03,P001,148,92,81,97,36.7,15,82.0,110,OPD triage / home BP monitor
+2026-11-10,P001,145,89,82,98,36.8,15,81.8,104,OPD triage / home BP monitor
+2026-11-17,P001,141,87,80,98,36.7,15,82.0,105,OPD triage / home BP monitor
+2026-11-24,P001,135,85,76,98,36.8,15,81.2,104,OPD triage / home BP monitor
+2026-12-01,P001,138,86,80,98,36.6,16,81.3,105,OPD triage / home BP monitor
+2026-12-08,P001,131,85,74,98,36.7,16,81.2,102,OPD triage / home BP monitor

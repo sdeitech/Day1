@@ -1,0 +1,11 @@
+document_id: ADM-P002-2026
+patient_id: P002
+doc_type: admin_record
+source_system: Medical Records Archive
+author: Billing & Insurance Desk
+date: 2026-12-10
+sensitivity: normal
+---
+Inpatient admission record.
+Admitted 2026-12-10, Cardiology ward, bed C-12. Payer: Government Senior Citizen Health Scheme (ID GSCHS-55120).
+Pre-authorisation approved for 7 days. Estimated cost INR 1,20,000.

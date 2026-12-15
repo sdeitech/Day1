@@ -1,0 +1,42 @@
+{
+  "report_id": "LAB-P001-2026-09-09-LIPID",
+  "patient_id": "P001",
+  "panel": "LIPID",
+  "collected_on": "2026-09-09",
+  "ordered_by": "Dr. Anand Mehta",
+  "laboratory": "Central Diagnostics Lab (LIS)",
+  "results": [
+    {
+      "test": "Total cholesterol",
+      "value": 246,
+      "unit": "mg/dL",
+      "ref_low": 0,
+      "ref_high": 200,
+      "flag": "H"
+    },
+    {
+      "test": "LDL cholesterol",
+      "value": 168,
+      "unit": "mg/dL",
+      "ref_low": 0,
+      "ref_high": 100,
+      "flag": "H"
+    },
+    {
+      "test": "HDL cholesterol",
+      "value": 38,
+      "unit": "mg/dL",
+      "ref_low": 40,
+      "ref_high": null,
+      "flag": "L"
+    },
+    {
+      "test": "Triglycerides",
+      "value": 198,
+      "unit": "mg/dL",
+      "ref_low": 0,
+      "ref_high": 150,
+      "flag": "H"
+    }
+  ]
+}

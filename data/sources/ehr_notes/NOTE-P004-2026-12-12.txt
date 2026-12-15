@@ -1,0 +1,11 @@
+document_id: NOTE-P004-2026-12-12
+patient_id: P004
+doc_type: nursing_note
+source_system: EHR - Clinical Notes
+author: Nurse Rahul Verma
+date: 2026-12-12
+sensitivity: normal
+---
+Nursing note (night shift).
+On BiPAP overnight. SpO2 86-88% on 2 L oxygen when off BiPAP. RR 27/min. Appears fatigued, eating poorly.
+Daughter informed of condition by Dr. Iyer. Fall-risk precautions in place.

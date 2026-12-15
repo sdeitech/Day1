@@ -1,0 +1,12 @@
+document_id: NOTE-P005-2026-11-03
+patient_id: P005
+doc_type: clinical_note
+source_system: EHR - Clinical Notes
+author: Dr. Lakshmi Iyer
+date: 2026-11-03
+sensitivity: normal
+---
+Admission note - community-acquired pneumonia.
+Fever 39.4 C, productive cough, breathlessness x 4 days. RR 26, SpO2 90% RA, HR 112.
+Chest X-ray: left lower lobe consolidation. CURB-65 score 1.
+Plan: Admit. IV Ceftriaxone 2 g OD + oral Azithromycin 500 mg OD. Oxygen to SpO2 > 94%. Sputum culture sent.

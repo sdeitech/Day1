@@ -1,0 +1,13 @@
+document_id: NOTE-P001-2026-12-08
+patient_id: P001
+doc_type: clinical_note
+source_system: EHR - Clinical Notes
+author: Dr. Anand Mehta
+date: 2026-12-08
+sensitivity: normal
+---
+Follow-up visit.
+BP 132/84 mmHg - significant improvement from 168/102 at presentation. Headaches fully resolved.
+Repeat lipid panel: LDL 118 mg/dL (down from 168). Renal function stable.
+Assessment: Hypertension now well controlled on amlodipine 10 mg + telmisartan 40 mg. Dyslipidaemia improving.
+Plan: Continue current medicines. Continue lifestyle measures. Next review in 3 months.

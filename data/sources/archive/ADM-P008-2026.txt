@@ -1,0 +1,10 @@
+document_id: ADM-P008-2026
+patient_id: P008
+doc_type: admin_record
+source_system: Medical Records Archive
+author: Billing & Insurance Desk
+date: 2026-10-03
+sensitivity: normal
+---
+Patient registration and billing record.
+Payer: HealthSecure Insurance (policy HS-PL-901144). OPD visits billed: 2026-10-03, 2026-10-15.

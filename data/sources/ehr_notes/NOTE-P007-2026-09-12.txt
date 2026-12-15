@@ -1,0 +1,12 @@
+document_id: NOTE-P007-2026-09-12
+patient_id: P007
+doc_type: clinical_note
+source_system: EHR - Clinical Notes
+author: Dr. Lakshmi Iyer
+date: 2026-09-12
+sensitivity: normal
+---
+CKD review.
+Diabetic nephropathy. eGFR 38 mL/min/1.73m2 (stage 3b). BP 150/90. Mild pedal oedema.
+On Insulin glargine 18 units, Losartan 50 mg OD.
+Plan: Tighten BP control, low-salt diet, avoid NSAIDs. Repeat renal panel in 2 months.

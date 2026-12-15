@@ -1,0 +1,11 @@
+document_id: NOTE-P002-2026-11-24
+patient_id: P002
+doc_type: nursing_note
+source_system: EHR - Clinical Notes
+author: Nurse Anita Desai
+date: 2026-11-24
+sensitivity: normal
+---
+Telephone follow-up.
+Patient reports swelling of both ankles and needs 3 pillows to sleep (orthopnoea). Weight today 72.8 kg.
+Adherent to medicines but finds fluid restriction difficult. Escalated to Dr. Mehta - advised to attend OPD urgently.

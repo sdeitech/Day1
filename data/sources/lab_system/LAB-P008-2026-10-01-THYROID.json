@@ -1,0 +1,26 @@
+{
+  "report_id": "LAB-P008-2026-10-01-THYROID",
+  "patient_id": "P008",
+  "panel": "THYROID",
+  "collected_on": "2026-10-01",
+  "ordered_by": "Dr. Lakshmi Iyer",
+  "laboratory": "Central Diagnostics Lab (LIS)",
+  "results": [
+    {
+      "test": "TSH",
+      "value": 2.1,
+      "unit": "mIU/L",
+      "ref_low": 0.4,
+      "ref_high": 4.0,
+      "flag": ""
+    },
+    {
+      "test": "Free T4",
+      "value": 1.2,
+      "unit": "ng/dL",
+      "ref_low": 0.8,
+      "ref_high": 1.8,
+      "flag": ""
+    }
+  ]
+}

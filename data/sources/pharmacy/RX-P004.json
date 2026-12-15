@@ -1,0 +1,57 @@
+{
+  "patient_id": "P004",
+  "pharmacy": "Hospital Pharmacy System",
+  "as_of": "2026-12-14",
+  "medications": [
+    {
+      "medication": "Salbutamol + Ipratropium (nebulised)",
+      "dose": "2.5 mg + 500 mcg",
+      "frequency": "6-hourly",
+      "start_date": "2026-11-28",
+      "end_date": null,
+      "prescribed_by": "Dr. Lakshmi Iyer",
+      "note": "",
+      "sensitivity": "normal"
+    },
+    {
+      "medication": "Prednisolone",
+      "dose": "40 mg",
+      "frequency": "once daily",
+      "start_date": "2026-11-28",
+      "end_date": "2026-12-02",
+      "prescribed_by": "Dr. Lakshmi Iyer",
+      "note": "5-day course completed",
+      "sensitivity": "normal"
+    },
+    {
+      "medication": "Amoxicillin-Clavulanate",
+      "dose": "625 mg",
+      "frequency": "three times daily",
+      "start_date": "2026-11-28",
+      "end_date": "2026-12-05",
+      "prescribed_by": "Dr. Lakshmi Iyer",
+      "note": "escalated",
+      "sensitivity": "normal"
+    },
+    {
+      "medication": "Piperacillin-Tazobactam (IV)",
+      "dose": "4.5 g",
+      "frequency": "8-hourly",
+      "start_date": "2026-12-05",
+      "end_date": null,
+      "prescribed_by": "Dr. Lakshmi Iyer",
+      "note": "",
+      "sensitivity": "normal"
+    },
+    {
+      "medication": "Tiotropium inhaler",
+      "dose": "18 mcg",
+      "frequency": "once daily",
+      "start_date": "2024-03-01",
+      "end_date": null,
+      "prescribed_by": "Dr. Lakshmi Iyer",
+      "note": "",
+      "sensitivity": "normal"
+    }
+  ]
+}
