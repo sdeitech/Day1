@@ -31,6 +31,12 @@ builder.Services.AddHttpClient<OpenAiExtractor>(c => c.Timeout = TimeSpan.FromSe
 builder.Services.AddScoped<ConsultationService>();
 builder.Services.AddScoped<ShipmentService>();
 
+// knowledge agent (RAG): synthetic corpus is built once at startup
+builder.Services.AddSingleton<Backend.Rag.RagCorpus>();
+builder.Services.AddSingleton<Backend.Rag.AccessPolicy>();
+builder.Services.AddHttpClient<TextCompleter>(c => c.Timeout = TimeSpan.FromSeconds(300));
+builder.Services.AddScoped<Backend.Rag.RagAgent>();
+
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .SetIsOriginAllowed(origin => new Uri(origin).IsLoopback)
     .AllowAnyHeader().AllowAnyMethod()));

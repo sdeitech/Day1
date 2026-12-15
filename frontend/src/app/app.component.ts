@@ -4,31 +4,37 @@ import { BookingStore } from './booking-store.service';
 import { ChatPanelComponent } from './chat-panel.component';
 import { ConsultationComponent } from './consultation.component';
 import { DashboardPanelComponent } from './dashboard-panel.component';
+import { KnowledgeAgentComponent } from './knowledge-agent.component';
 import { ShipmentComponent } from './shipment.component';
 
-type TabId = 'booking' | 'scribe' | 'ship';
+type TabId = 'booking' | 'scribe' | 'ship' | 'rag';
 
 interface Tab { id: TabId; label: string; }
-interface Day { date: string; title: string; summary: string; tabs: Tab[]; }
+interface Day { n: number; date: string; title: string; summary: string; tabs: Tab[]; }
 
 /** One entry per working day. Add a new object here each day - the newest date is shown on top. */
 const DAYS: Day[] = [
   {
-    date: '2026-12-11', title: 'Universal Booking Agent',
+    n: 1, date: '2026-12-11', title: 'Universal Booking Agent',
     summary: 'Chat agent that books clinic and florist appointments with tool calling.',
     tabs: [{ id: 'booking', label: '💬 Booking Agent' }],
   },
   {
-    date: '2026-12-12', title: 'Extraction agents',
+    n: 2, date: '2026-12-12', title: 'Extraction agents',
     summary: 'Turn conversations into structured data: clinical notes and shipment bookings.',
     tabs: [{ id: 'scribe', label: '🩺 Consultation Scribe' }, { id: 'ship', label: '🚚 Shipment Desk' }],
+  },
+  {
+    n: 4, date: '2026-12-15', title: 'Knowledge Intelligence Agent',
+    summary: 'RAG + LLM over many documents: citations, access control and "not available" instead of guessing.',
+    tabs: [{ id: 'rag', label: '🧠 Knowledge Agent' }],
   },
 ];
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [ChatPanelComponent, DashboardPanelComponent, ConsultationComponent, ShipmentComponent, DatePipe],
+  imports: [ChatPanelComponent, DashboardPanelComponent, ConsultationComponent, ShipmentComponent, KnowledgeAgentComponent, DatePipe],
   template: `
     <aside class="days">
       <div class="brand">✦ Daily work</div>
@@ -61,6 +67,7 @@ const DAYS: Day[] = [
         }
         @case ('scribe') { <app-consultation class="scribe" /> }
         @case ('ship') { <app-shipment class="scribe" /> }
+        @case ('rag') { <app-knowledge-agent class="scribe" /> }
       }
     </div>
   `,
@@ -97,7 +104,7 @@ export class AppComponent implements OnInit {
 
   /** newest day first; n = day number counted from the first day */
   days = computed(() =>
-    [...DAYS].sort((a, b) => a.date.localeCompare(b.date)).map((d, i) => ({ ...d, n: i + 1 })).reverse());
+    [...DAYS].sort((a, b) => a.date.localeCompare(b.date)).reverse());
 
   dayDate = signal<string>(DAYS.map(d => d.date).sort().reverse()[0]);   // start on the latest day
   activeDay = computed(() => this.days().find(d => d.date === this.dayDate()) ?? this.days()[0]);
