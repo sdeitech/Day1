@@ -1,0 +1,38 @@
+{
+  "dr_mehta": {
+    "name": "Dr. Anil Mehta (Physician)",
+    "domain": "hss",
+    "subjects": ["P001", "P002"],
+    "clearance": "restricted"
+  },
+  "nurse_priya": {
+    "name": "Nurse Priya Nair",
+    "domain": "hss",
+    "subjects": ["P001"],
+    "clearance": "standard"
+  },
+  "dr_khan": {
+    "name": "Dr. Farah Khan (Nephrologist)",
+    "domain": "hss",
+    "subjects": ["P003"],
+    "clearance": "restricted"
+  },
+  "sara_director": {
+    "name": "Sara Thomas (Director, PMO)",
+    "domain": "ess",
+    "subjects": ["*"],
+    "clearance": "confidential"
+  },
+  "rahul_analyst": {
+    "name": "Rahul Verma (Analyst, Atlas team)",
+    "domain": "ess",
+    "subjects": ["ATLAS", "BEACON"],
+    "clearance": "internal"
+  },
+  "amit_intern": {
+    "name": "Amit Joshi (Intern)",
+    "domain": "ess",
+    "subjects": ["*"],
+    "clearance": "public"
+  }
+}

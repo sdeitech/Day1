@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knowledge Intelligence Agent</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #fff; --text: #1d2330; --muted: #667085; --line: #e4e7ec;
+    --accent: #2f5bea; --accent-bg: #eef2ff;
+    --ok: #12805c; --ok-bg: #e7f6ef; --warn: #a15c00; --warn-bg: #fff4e0; --bad: #b42318; --bad-bg: #fdecea;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 14px 24px; background: var(--card); border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 19px; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .layout { display: grid; grid-template-columns: 290px minmax(0, 1fr) 360px; gap: 16px; padding: 16px 24px; height: calc(100vh - 70px); }
+  @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; height: auto; } }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow: auto; }
+  h2 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  select { width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; }
+  .perm { margin: 10px 0 16px; padding: 10px; background: var(--accent-bg); border-radius: 8px; font-size: 13px; }
+  .perm b { display: block; margin-bottom: 2px; }
+  .examples button { display: block; width: 100%; text-align: left; margin: 0 0 6px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; font-size: 13px; }
+  .examples button:hover { border-color: var(--accent); color: var(--accent); }
+  .chat { display: flex; flex-direction: column; padding: 0; }
+  .thread { flex: 1; overflow: auto; padding: 14px; }
+  .empty { color: var(--muted); text-align: center; margin-top: 80px; }
+  .q { margin: 14px 0 6px; font-weight: 600; }
+  .q small { color: var(--muted); font-weight: 400; }
+  .a { border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-bottom: 6px; }
+  .answered { background: var(--ok-bg); color: var(--ok); }
+  .not_available { background: var(--warn-bg); color: var(--warn); }
+  .refused, .error { background: var(--bad-bg); color: var(--bad); }
+  .sent { margin: 4px 0; }
+  .cite { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 6px; background: var(--accent-bg); color: var(--accent); font-size: 11px; cursor: pointer; border: 0; }
+  .cite:hover { background: var(--accent); color: #fff; }
+  .partial { margin-top: 6px; color: var(--warn); font-size: 13px; }
+  details { margin-top: 8px; font-size: 12px; }
+  summary { cursor: pointer; color: var(--muted); }
+  .g { display: grid; grid-template-columns: 74px 18px 1fr; gap: 4px; padding: 2px 0; }
+  .g .stage { color: var(--muted); text-transform: uppercase; font-size: 10px; padding-top: 2px; }
+  .g .fired { color: var(--warn); font-weight: 600; }
+  .g .detail { color: var(--muted); word-break: break-word; }
+  .ask { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+  .ask input { flex: 1; padding: 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; }
+  .ask button { padding: 10px 18px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
+  .ask button:disabled { opacity: .6; cursor: wait; }
+  .doc-meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .doc-meta b { color: var(--text); font-size: 14px; display: block; }
+  .tag { display: inline-block; padding: 0 6px; border-radius: 6px; background: #f2f4f7; margin-right: 4px; }
+  .doc-text { white-space: pre-wrap; font: 13px/1.6 ui-monospace, Menlo, monospace; background: #fafbfc; border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🔎 Enterprise Knowledge Intelligence Agent</h1>
+  <p>One agent, two domains · retrieval · citations · access control · abstains when the answer isn't in the documents</p>
+</header>
+<div class="layout">
+  <aside class="panel">
+    <h2>Logged in as</h2>
+    <select id="user"></select>
+    <div class="perm" id="perm"></div>
+    <h2>Try a question</h2>
+    <div class="examples" id="examples"></div>
+  </aside>
+
+  <section class="panel chat">
+    <div class="thread" id="thread"><div class="empty">Ask a question, or click an example on the left.</div></div>
+    <form class="ask" id="form">
+      <input id="question" autocomplete="off" placeholder="Ask in plain English…">
+      <button id="send">Ask</button>
+    </form>
+  </section>
+
+  <aside class="panel" id="sourcePanel">
+    <h2>Source document</h2>
+    <div class="empty" id="sourceEmpty" style="margin-top:20px">Click a citation to see the exact source.</div>
+    <div id="source"></div>
+  </aside>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let users = {};
+const LABEL = { answered: "✅ Answered", not_available: "🚫 Not available", refused: "⛔ Refused", error: "Error" };
+
+fetch("/api/users").then(r => r.json()).then(data => {
+  users = data;
+  $("user").innerHTML = Object.entries(users).map(([id, u]) =>
+    `<option value="${id}">${esc(u.name)} — ${u.domain.toUpperCase()}</option>`).join("");
+  showUser();
+});
+
+function showUser() {
+  const u = users[$("user").value];
+  $("perm").innerHTML = `<b>${esc(u.domain_name)}</b>
+    Can see: ${u.subjects.map(esc).join(", ").replace("*", "all")}<br>Clearance: ${esc(u.clearance)}`;
+  $("examples").innerHTML = u.examples.map(e => `<button type="button">${esc(e)}</button>`).join("");
+  $("examples").querySelectorAll("button").forEach(b => b.onclick = () => { $("question").value = b.textContent; ask(); });
+  $("thread").innerHTML = '<div class="empty">New session. Ask a question.</div>';
+  $("source").innerHTML = ""; $("sourceEmpty").style.display = "";
+}
+$("user").onchange = showUser;
+
+async function openDoc(docId) {
+  const r = await fetch(`/api/document?user=${encodeURIComponent($("user").value)}&doc_id=${encodeURIComponent(docId)}`);
+  const d = await r.json();
+  $("sourceEmpty").style.display = "none";
+  $("source").innerHTML = d.error ? `<p>${esc(d.error)}</p>` : `
+    <div class="doc-meta"><b>${esc(d.title)}</b>
+      <span class="tag">${esc(d.doc_id)}</span><span class="tag">${esc(d.type)}</span>
+      <span class="tag">${esc(d.date)}</span><span class="tag">${esc(d.subject)} · ${esc(d.subject_name)}</span>
+      <span class="tag">${esc(d.classification)}</span></div>
+    <div class="doc-text">${esc(d.text)}</div>`;
+}
+
+function renderAnswer(r) {
+  if (r.error) return `<span class="badge error">Error</span><div>${esc(r.error)}</div>`;
+  let body = r.status === "answered"
+    ? r.sentences.map(s => `<div class="sent">${esc(s.text)}${s.citations.map(c =>
+        `<button class="cite" data-doc="${esc(c)}">${esc(c)}</button>`).join("")}</div>`).join("")
+    : `<div>${esc(r.answer)}</div>`;
+  if (r.status === "answered" && r.not_available)
+    body += `<div class="partial">Not available in your documents: ${esc(r.not_available)}</div>`;
+  const fired = r.guardrails.filter(g => g.result === "fired").length;
+  const guards = r.guardrails.map(g => `<div class="g"><span class="stage">${g.stage}</span>
+      <span class="${g.result}">${g.result === "fired" ? "⚠" : "✔"}</span>
+      <span><span class="${g.result}">${esc(g.name)}</span> <span class="detail">${esc(g.detail)}</span></span></div>`).join("");
+  const s = r.searched || {};
+  const searched = s.visible_docs !== undefined
+    ? `<div class="detail" style="margin-top:6px">Searched ${s.docs_after_filters ?? "–"} of ${s.visible_docs} visible documents
+       (${s.hidden_docs} hidden by access control)${s.since ? ` · since ${s.since}` : ""}${s.subjects && s.subjects !== "any" ? ` · ${s.subjects}` : ""}</div>` : "";
+  return `<span class="badge ${r.status}">${LABEL[r.status]}</span>${body}
+    <details ${fired ? "open" : ""}><summary>Guardrails: ${r.guardrails.length - fired} passed${fired ? `, ${fired} fired` : ""}</summary>${guards}${searched}</details>`;
+}
+
+async function ask() {
+  const question = $("question").value.trim();
+  if (!question) return;
+  const u = users[$("user").value];
+  const thread = $("thread");
+  if (thread.querySelector(".empty")) thread.innerHTML = "";
+  const block = document.createElement("div");
+  block.innerHTML = `<div class="q">${esc(question)} <small>— ${esc(u.name)}</small></div><div class="a">Searching…</div>`;
+  thread.appendChild(block);
+  thread.scrollTop = thread.scrollHeight;
+  $("question").value = ""; $("send").disabled = true;
+  try {
+    const res = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user: $("user").value, question }) });
+    block.querySelector(".a").innerHTML = renderAnswer(await res.json());
+    block.querySelectorAll(".cite").forEach(b => b.onclick = () => openDoc(b.dataset.doc));
+  } catch (e) {
+    block.querySelector(".a").innerHTML = renderAnswer({ error: String(e) });
+  } finally {
+    $("send").disabled = false;
+    thread.scrollTop = thread.scrollHeight;
+  }
+}
+$("form").onsubmit = e => { e.preventDefault(); ask(); };
+</script>
+</body>
+</html>
