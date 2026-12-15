@@ -1,0 +1,292 @@
+<div class="page-shell" [class.theme-clinic]="activeService === 'clinic'" [class.theme-flowers]="activeService === 'flowers'">
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand" (click)="backToSelection()" role="button" tabindex="0" (keydown.enter)="backToSelection()">
+      <div class="brand-mark">
+        <span class="dot dot-clinic"></span>
+        <span class="dot dot-flowers"></span>
+      </div>
+      <div>
+        <div class="brand-title">Care &amp; Bloom Concierge</div>
+        <div class="brand-sub">City Health Clinic &bull; Bloom Flower Shop</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button
+        type="button"
+        class="bookings-btn"
+        (click)="showConfirmationsDrawer = !showConfirmationsDrawer"
+      >
+        <span>Confirmations</span>
+        @if (confirmations.length > 0) {
+          <span class="badge">{{ confirmations.length }}</span>
+        }
+      </button>
+    </div>
+  </header>
+
+  <!-- Friendly Setup Banner (only if backend unreachable or Groq key missing) -->
+  @if (!backendReachable) {
+    <div class="notice-banner notice-warn">
+      Booking assistant is offline right now. Please start the Python backend server on port 8000.
+    </div>
+  } @else if (!groqConfigured) {
+    <div class="notice-banner notice-info">
+      Assistant setup needed: add your Groq API key to <code>backend/.env</code> and restart the backend to enable live replies.
+    </div>
+  }
+
+  <!-- Main Workspace -->
+  <main class="main-area">
+    <!-- Dual Service Selector Cards (always accessible; hero layout before selection, compact switcher once chatting) -->
+    <section class="service-selector" [class.compact]="activeService !== null">
+      @if (activeService === null) {
+        <div class="hero-copy">
+          <h1>How can we help you today?</h1>
+          <p>Choose a service below to chat in plain English and complete your booking in moments.</p>
+        </div>
+      }
+
+      <div class="service-cards">
+        <button
+          type="button"
+          class="service-card card-clinic"
+          [class.selected]="activeService === 'clinic'"
+          (click)="selectService('clinic')"
+        >
+          <div class="card-icon clinic-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+              <rect x="3" y="3" width="18" height="18" rx="5" />
+            </svg>
+          </div>
+          <div class="card-body">
+            <div class="card-title">Clinic Appointment</div>
+            <div class="card-org">City Health Clinic</div>
+            @if (activeService === null) {
+              <div class="card-desc">
+                Find pediatricians, dermatologists, dentists &amp; general physicians, check open slots, and confirm your visit.
+              </div>
+              <span class="card-cta">Open Clinic Chat &rarr;</span>
+            }
+          </div>
+        </button>
+
+        <button
+          type="button"
+          class="service-card card-flowers"
+          [class.selected]="activeService === 'flowers'"
+          (click)="selectService('flowers')"
+        >
+          <div class="card-icon flowers-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22v-9" stroke-linecap="round" />
+              <path d="M12 13c-3.5 0-6-2.5-6-6 0-1.5.5-2.8 1.4-3.8C9 4.5 10.7 5 12 6.5 13.3 5 15 4.5 16.6 3.2c.9 1 1.4 2.3 1.4 3.8 0 3.5-2.5 6-6 6Z" />
+              <path d="M12 18c-2.8 0-4.5-1.5-5-3.5 2 0 3.8.8 5 2.5 1.2-1.7 3-2.5 5-2.5-.5 2-2.2 3.5-5 3.5Z" />
+            </svg>
+          </div>
+          <div class="card-body">
+            <div class="card-title">Flowers Orders</div>
+            <div class="card-org">Bloom Flower Shop</div>
+            @if (activeService === null) {
+              <div class="card-desc">
+                Browse fresh bouquets, check live stock, add a gift card note, and schedule doorstep delivery.
+              </div>
+              <span class="card-cta">Open Flower Shop Chat &rarr;</span>
+            }
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Active Chatbot Panel -->
+    @if (activeService !== null) {
+      <section class="chat-panel">
+        <div class="chat-header">
+          <div class="chat-header-left">
+            <span class="status-dot"></span>
+            <div>
+              <div class="chat-title">
+                {{ activeService === 'clinic' ? 'City Health Clinic — Appointments' : 'Bloom Flower Shop — Delivery Orders' }}
+              </div>
+              <div class="chat-subtitle">
+                {{ activeService === 'clinic' ? 'Plain-English doctor & slot booking' : 'Fresh bouquet lookup & delivery scheduling' }}
+              </div>
+            </div>
+          </div>
+          <button type="button" class="reset-btn" (click)="resetCurrentChat()" [disabled]="isLoading">
+            New Chat
+          </button>
+        </div>
+
+        <!-- Message Thread -->
+        <div class="messages-scroll" #messagesContainer>
+          @for (msg of currentMessages; track msg.id) {
+            <div class="message-row" [class.row-user]="msg.sender === 'user'" [class.row-assistant]="msg.sender === 'assistant'">
+              <div class="bubble" [class.bubble-user]="msg.sender === 'user'" [class.bubble-assistant]="msg.sender === 'assistant'" [class.bubble-blocked]="msg.blocked">
+                <div class="bubble-text">
+                  @for (seg of parseFormattedSegments(msg.text); track $index) {
+                    @if (seg.bold) {
+                      <strong>{{ seg.text }}</strong>
+                    } @else {
+                      <span>{{ seg.text }}</span>
+                    }
+                  }
+                </div>
+                <div class="bubble-time">{{ msg.timestamp }}</div>
+              </div>
+
+              <!-- Confirmation Card (only shown on confirmed bookings/orders) -->
+              @if (msg.confirmationCard; as card) {
+                <div class="confirmation-card" [class.conf-clinic]="card.type === 'clinic'" [class.conf-flowers]="card.type === 'flowers'">
+                  <div class="conf-header">
+                    <div>
+                      <div class="conf-provider">{{ card.provider }}</div>
+                      <div class="conf-title">{{ card.title }}</div>
+                    </div>
+                    <span class="conf-badge">{{ card.status }}</span>
+                  </div>
+
+                  <div class="conf-ref">
+                    Reference: <strong>{{ card.reference_code }}</strong>
+                  </div>
+
+                  @if (card.type === 'clinic') {
+                    <div class="conf-grid">
+                      <div class="conf-item">
+                        <span class="conf-label">Doctor</span>
+                        <span class="conf-val">{{ card.doctor_name }} ({{ card.specialty }})</span>
+                      </div>
+                      <div class="conf-item">
+                        <span class="conf-label">Date &amp; Time</span>
+                        <span class="conf-val">{{ card.date }} at {{ card.time }}</span>
+                      </div>
+                      <div class="conf-item">
+                        <span class="conf-label">Location</span>
+                        <span class="conf-val">{{ card.location }}</span>
+                      </div>
+                      <div class="conf-item">
+                        <span class="conf-label">Patient</span>
+                        <span class="conf-val">{{ card.patient_name }} &bull; {{ card.patient_phone }}</span>
+                      </div>
+                      <div class="conf-item">
+                        <span class="conf-label">Visit Reason</span>
+                        <span class="conf-val">{{ card.reason }}</span>
+                      </div>
+                      <div class="conf-item">
+                        <span class="conf-label">Consultation Fee</span>
+                        <span class="conf-val">{{ card.fee }}</span>
+                      </div>
+                    </div>
+                  } @else {
+                    <div class="conf-grid">
+                      <div class="conf-item">
+                        <span class="conf-label">Arrangement</span>
+                        <span class="conf-val">{{ card.quantity }} &times; {{ card.item_name }}</span>
+                      </div>
+                      <div class="conf-item">
+                        <span class="conf-label">Total</span>
+                        <span class="conf-val">{{ card.total_price }}</span>
+                      </div>
+                      <div class="conf-item">
+                        <span class="conf-label">Recipient</span>
+                        <span class="conf-val">{{ card.recipient_name }}</span>
+                      </div>
+                      <div class="conf-item">
+                        <span class="conf-label">Delivery</span>
+                        <span class="conf-val">{{ card.delivery_date }} &bull; {{ card.delivery_window }}</span>
+                      </div>
+                      <div class="conf-item full-span">
+                        <span class="conf-label">Address</span>
+                        <span class="conf-val">{{ card.delivery_address }}</span>
+                      </div>
+                      @if (card.card_message) {
+                        <div class="conf-item full-span">
+                          <span class="conf-label">Gift Card Note</span>
+                          <span class="conf-val">"{{ card.card_message }}"</span>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+
+          @if (isLoading) {
+            <div class="message-row row-assistant">
+              <div class="bubble bubble-assistant typing-bubble">
+                <span class="typing-dots">
+                  <span></span><span></span><span></span>
+                </span>
+                <span class="typing-label">Checking availability...</span>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Quick Starter Prompts -->
+        @if (currentMessages.length <= 1 && !isLoading) {
+          <div class="quick-prompts">
+            @for (prompt of quickPrompts[activeService]; track prompt) {
+              <button type="button" class="prompt-chip" (click)="usePrompt(prompt)">
+                {{ prompt }}
+              </button>
+            }
+          </div>
+        }
+
+        <!-- Composer -->
+        <form class="composer" (ngSubmit)="sendMessage()">
+          <textarea
+            name="draftMessage"
+            [(ngModel)]="draftMessage"
+            (keydown)="onKeyDown($event)"
+            rows="1"
+            maxlength="1000"
+            [disabled]="isLoading"
+            [placeholder]="activeService === 'clinic' ? 'Type a message, e.g. I need a pediatrician tomorrow...' : 'Type a message, e.g. Order red roses for tomorrow...'"
+          ></textarea>
+          <button type="submit" class="send-btn" [disabled]="isLoading || !draftMessage.trim()">
+            Send
+          </button>
+        </form>
+      </section>
+    }
+  </main>
+
+  <!-- Confirmations Drawer -->
+  @if (showConfirmationsDrawer) {
+    <div class="drawer-backdrop" (click)="showConfirmationsDrawer = false">
+      <aside class="drawer" (click)="$event.stopPropagation()">
+        <div class="drawer-head">
+          <h2>Your Confirmations</h2>
+          <button type="button" class="close-btn" (click)="showConfirmationsDrawer = false">&times;</button>
+        </div>
+        @if (confirmations.length === 0) {
+          <p class="empty-drawer">No confirmed bookings or flower orders in this session yet.</p>
+        } @else {
+          <div class="drawer-list">
+            @for (c of confirmations; track c.reference_code) {
+              <div class="mini-card" [class.mini-clinic]="c.type === 'clinic'" [class.mini-flowers]="c.type === 'flowers'">
+                <div class="mini-top">
+                  <strong>{{ c.reference_code }}</strong>
+                  <span>{{ c.status }}</span>
+                </div>
+                <div class="mini-provider">{{ c.provider }}</div>
+                @if (c.type === 'clinic') {
+                  <div class="mini-detail">{{ c.doctor_name }} &bull; {{ c.date }} at {{ c.time }}</div>
+                  <div class="mini-detail">Patient: {{ c.patient_name }}</div>
+                } @else {
+                  <div class="mini-detail">{{ c.quantity }} &times; {{ c.item_name }} ({{ c.total_price }})</div>
+                  <div class="mini-detail">To {{ c.recipient_name }} &bull; {{ c.delivery_date }}</div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </aside>
+    </div>
+  }
+</div>
