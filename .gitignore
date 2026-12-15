@@ -6,3 +6,9 @@ dist/
 .vs/
 *.user
 *.suo
+
+# Local dev artifacts
+*.db
+*.db-shm
+*.db-wal
+logs/
