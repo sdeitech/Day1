@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-platform.local/schemas/logistics-extraction.schema.json",
+  "title": "Logistics extraction envelope",
+  "type": "object",
+  "required": ["data", "field_confidence", "evidence"],
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": ["customer_name", "company", "contact_phone", "contact_email", "origin_city", "origin_pincode", "destination_city", "destination_pincode", "commodity", "package_type", "package_count", "weight_kg", "dimensions", "hazardous", "pickup_date", "vehicle_type", "insurance_required"],
+      "additionalProperties": false,
+      "properties": {
+        "customer_name": { "type": ["string", "null"] },
+        "company": { "type": ["string", "null"] },
+        "contact_phone": { "type": ["string", "null"] },
+        "contact_email": { "type": ["string", "null"] },
+        "origin_city": { "type": ["string", "null"] },
+        "origin_pincode": { "type": ["string", "null"] },
+        "destination_city": { "type": ["string", "null"] },
+        "destination_pincode": { "type": ["string", "null"] },
+        "commodity": { "type": ["string", "null"] },
+        "package_type": { "type": ["string", "null"] },
+        "package_count": { "type": ["integer", "null"], "minimum": 0 },
+        "weight_kg": { "type": ["number", "null"], "minimum": 0 },
+        "dimensions": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "length": { "type": ["number", "null"], "minimum": 0 },
+            "width": { "type": ["number", "null"], "minimum": 0 },
+            "height": { "type": ["number", "null"], "minimum": 0 },
+            "unit": { "type": ["string", "null"], "enum": ["cm", "in", null] }
+          }
+        },
+        "hazardous": { "type": ["boolean", "null"] },
+        "pickup_date": { "type": ["string", "null"], "format": "date" },
+        "vehicle_type": { "type": ["string", "null"] },
+        "insurance_required": { "type": ["boolean", "null"] }
+      }
+    },
+    "field_confidence": {
+      "type": "object",
+      "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "field_status": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "enum": ["explicit", "inferred", "missing", "conflicting"] }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["field", "message"],
+        "additionalProperties": false,
+        "properties": {
+          "field": { "type": "string" },
+          "message": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-platform.local/schemas/clinical-extraction.schema.json",
+  "title": "Clinical extraction envelope",
+  "type": "object",
+  "required": ["data", "field_confidence", "evidence"],
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": ["patient_name", "patient_id", "age", "sex", "chief_complaint", "duration", "vitals", "history", "medications", "investigations", "diagnosis", "follow_up_date"],
+      "additionalProperties": false,
+      "properties": {
+        "patient_name": { "type": ["string", "null"] },
+        "patient_id": { "type": ["string", "null"] },
+        "age": { "type": ["integer", "null"], "minimum": 0, "maximum": 150 },
+        "sex": { "type": ["string", "null"], "enum": ["Male", "Female", "Other", null] },
+        "chief_complaint": { "type": ["string", "null"] },
+        "duration": { "type": ["string", "null"] },
+        "vitals": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "bp_systolic": { "type": ["integer", "null"], "minimum": 40, "maximum": 300 },
+            "bp_diastolic": { "type": ["integer", "null"], "minimum": 20, "maximum": 200 }
+          }
+        },
+        "history": { "type": "array", "items": { "type": "string" } },
+        "medications": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "dose", "frequency", "action"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": ["string", "null"] },
+              "dose": { "type": ["string", "null"] },
+              "frequency": { "type": ["string", "null"] },
+              "action": { "type": ["string", "null"], "enum": ["start", "continue", "stop", null] }
+            }
+          }
+        },
+        "investigations": { "type": "array", "items": { "type": "string" } },
+        "diagnosis": { "type": ["string", "null"] },
+        "follow_up_date": { "type": ["string", "null"], "format": "date" }
+      }
+    },
+    "field_confidence": {
+      "type": "object",
+      "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "field_status": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "enum": ["explicit", "inferred", "missing", "conflicting"] }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["field", "message"],
+        "additionalProperties": false,
+        "properties": {
+          "field": { "type": "string" },
+          "message": { "type": "string" }
+        }
+      }
+    }
+  }
+}
