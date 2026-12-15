@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Booking Desk</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-agent="triage">
+  <aside id="sidebar">
+    <div class="brand">Booking Desk</div>
+    <button id="new-chat" class="primary" type="button">New chat</button>
+
+    <fieldset class="modes">
+      <legend>Service</legend>
+      <label><input type="radio" name="runtime" value="auto"><span>Both</span></label>
+      <label><input type="radio" name="runtime" value="clinic"><span>Clinic</span></label>
+      <label><input type="radio" name="runtime" value="florist"><span>Florist</span></label>
+    </fieldset>
+
+    <section id="doctors-section">
+      <h2>CareWell Clinic</h2>
+      <ul id="doctors" class="catalog"></ul>
+    </section>
+    <section id="products-section">
+      <h2>Bloom &amp; Petal Florist</h2>
+      <ul id="products" class="catalog"></ul>
+    </section>
+  </aside>
+  <div id="scrim"></div>
+
+  <main>
+    <header>
+      <button id="menu" type="button" aria-label="Show services" aria-controls="sidebar" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div>
+        <h1 id="agent-name">Front desk</h1>
+        <p id="agent-role"></p>
+      </div>
+    </header>
+
+    <div id="scroll">
+      <div id="welcome">
+        <h2 id="welcome-title"></h2>
+        <p id="welcome-text"></p>
+        <div id="suggestions"></div>
+      </div>
+      <div id="messages" role="log" aria-live="polite"></div>
+    </div>
+
+    <form id="composer">
+      <textarea id="input" rows="1" maxlength="2000" placeholder="Type your message" aria-label="Message"></textarea>
+      <button id="send" class="primary" type="submit" aria-label="Send message">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+      </button>
+    </form>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
