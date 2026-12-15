@@ -1,4 +1,5 @@
 using Backend.Data;
+using Backend.Knowledge;
 using Backend.Models;
 using Backend.Services;
 using Microsoft.EntityFrameworkCore;
@@ -20,8 +21,19 @@ builder.Services.AddScoped<BookingTools>();
 builder.Services.AddScoped<MockChatEngine>();
 builder.Services.AddScoped<AnthropicChatEngine>();
 
+// ---- Enterprise Knowledge Intelligence Agent (HSS + ESS): separate SQLite file, RAG pipeline, access control
+builder.Services.AddDbContext<KnowledgeDbContext>(o =>
+    o.UseSqlite(builder.Configuration.GetConnectionString("Knowledge") ?? "Data Source=knowledge.db"));
+builder.Services.AddSingleton<IEmbeddingService, HashingEmbeddingService>();
+builder.Services.AddScoped<KnowledgeAuth>();
+builder.Services.AddScoped<HybridRetriever>();
+builder.Services.AddScoped<DocumentIngestionService>();
+builder.Services.AddScoped<KnowledgeSeeder>();
+builder.Services.AddScoped<LlmAnswerGenerator>();
+builder.Services.AddScoped<KnowledgeSearchService>();
+
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
-    .WithOrigins("http://localhost:57621", "http://127.0.0.1:4200")
+    .WithOrigins("http://localhost:4200", "http://127.0.0.1:4200")
     .AllowAnyHeader()
     .AllowAnyMethod()));
 
@@ -33,6 +45,10 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.EnsureCreated();
     SeedData.Seed(db);
+
+    var kb = scope.ServiceProvider.GetRequiredService<KnowledgeDbContext>();
+    kb.Database.EnsureCreated();
+    scope.ServiceProvider.GetRequiredService<KnowledgeSeeder>().Seed();
 }
 
 app.UseSwagger();
