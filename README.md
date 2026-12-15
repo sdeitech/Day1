@@ -186,6 +186,48 @@ User message ─► AgentOrchestrator
 - *"Birthday flowers under $60"* → product cards → *Add to order* → price summary → recipient/address/date →
   order card with `FLW-XXXXXXXX`. *"Track my order"* / *"Cancel FLW-…"*.
 
+## Intake Agent — voice/text → structured record + SOAP note
+
+Staff-only page **Intake Agent** (`/intake`). You type, paste, record or upload audio for a **clinical consultation**
+or a **shipment booking**. The agent pulls out every key in the schema, gives each one a status and drafts a note:
+
+| Status | Meaning | How it is decided |
+|---|---|---|
+| `EXTRACTED` | Stated in the input | The model must quote the input verbatim; the server checks the quote really occurs in the input, and for numbers / phone / PIN codes that the quote contains the value itself. Otherwise it is downgraded to `INFERRED`. |
+| `INFERRED` | Derived from the input, needs a check | Relative dates ("review in 2 weeks"), unit conversions (tonnes → kg), expanded abbreviations (BD → twice daily), sex from pronouns, spoken digits… The note says why. |
+| `MISSING` | Not in the input | Blank, "unknown", contradictory or unreadable values. Required keys still missing are listed (including sub-keys such as `medications[3].dose`). |
+
+- **Schemas** (`extraction/schema/ExtractionSchemas.java`):
+  *Clinical* `patient_name*, patient_id*, age*, sex*, chief_complaint*, duration*, vitals.bp_systolic, vitals.bp_diastolic,
+  history[], medications[] {name*, dose*, frequency*, action: start|continue|stop}, investigations[], diagnosis, follow_up_date`.
+  *Logistics* `customer_name*, company*, contact_phone*, contact_email, origin_city*, origin_pincode*, destination_city*,
+  destination_pincode*, commodity*, package_type, package_count*, weight_kg*, dimensions, hazardous*, pickup_date*,
+  vehicle_type, insurance_required`.
+- **Notes are built from fields, not by the LLM**: the clinical schema produces a **SOAP note** (Patient / S / O / A / P),
+  the logistics schema a **shipment summary**. Inferred lines are marked, missing ones say "Not documented", so the note
+  never contains anything that is not in the structured record. Copy or download as text.
+- **Status is maintained per record**: add more input (e.g. dictate the missing items or a correction) and the agent
+  re-reads all inputs; the response lists every key whose status or value changed. Records are private to their creator.
+- **Voice**: *Record* / *Audio file* send audio to `POST /api/extractions/transcribe` (OpenAI-compatible
+  `/audio/transcriptions`, default `whisper-1`, with a domain vocabulary hint). The transcript lands in the editable text
+  box for correction before extraction. If server transcription is not available, the page falls back to the
+  browser's own dictation (Web Speech API, Chrome/Edge/Safari).
+- **Warnings** (never change a status): out-of-range age/BP/weight, systolic ≤ diastolic, PIN code ≠ 6 digits, invalid
+  email, dates in the past.
+
+| Variable | Default | Notes |
+|---|---|---|
+| `TRANSCRIPTION_API_KEY` | _(OPENAI_API_KEY)_ | Key for speech-to-text. |
+| `TRANSCRIPTION_BASE_URL` | _(OPENAI_BASE_URL)_ | E.g. `https://api.openai.com/v1` or Groq `https://api.groq.com/openai/v1`. OpenRouter has no transcription endpoint. |
+| `TRANSCRIPTION_MODEL` | `whisper-1` | Groq: `whisper-large-v3`. |
+| `EXTRACTION_MAX_INPUT_CHARS` / `EXTRACTION_MAX_TRANSCRIPT_CHARS` | 20000 / 60000 | Per input / per record. |
+
+With `OPENAI_FREE_MODELS_ONLY=true` server transcription is disabled (speech-to-text models are paid) and the browser's dictation is used.
+
+API (STAFF/ADMIN): `GET /api/extractions/config`, `GET /api/extractions?schema=`, `POST /api/extractions {schemaId, text, mode: TEXT|VOICE}`,
+`GET /api/extractions/{id}`, `POST /api/extractions/{id}/inputs {text, mode}`, `DELETE /api/extractions/{id}`,
+`POST /api/extractions/transcribe` (multipart `file`, optional `schemaId`, `language`).
+
 ## Business rules
 
 **Clinic:** weekly availability windows per doctor (ISO day, start, end, slot length); slots = windows − active

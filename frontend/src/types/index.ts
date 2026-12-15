@@ -254,3 +254,102 @@ export interface FloristStats {
   openOrders: number
   ordersLast24h: number
 }
+
+// ---------- Intake agent (voice / text extraction) ----------
+export type FieldStatus = 'EXTRACTED' | 'INFERRED' | 'MISSING'
+export type InputMode = 'TEXT' | 'VOICE'
+export type FieldType =
+  | 'TEXT' | 'INTEGER' | 'NUMBER' | 'BOOLEAN' | 'DATE' | 'ENUM' | 'EMAIL' | 'PHONE' | 'PINCODE' | 'TEXT_LIST' | 'OBJECT_LIST'
+export type FieldValue = string | number | boolean | null
+
+export interface SchemaField {
+  key: string
+  label: string
+  section: string
+  type: FieldType
+  required: boolean
+  description: string
+  options: string[]
+  itemFields: SchemaField[]
+}
+
+export interface ExtractionSchema {
+  id: string
+  name: string
+  description: string
+  documentType: string
+  fields: SchemaField[]
+}
+
+export interface ExtractionConfig {
+  aiConfigured: boolean
+  transcriptionAvailable: boolean
+  maxInputChars: number
+  maxAudioMb: number
+  schemas: ExtractionSchema[]
+}
+
+export interface FieldResult {
+  key: string
+  label: string
+  section: string
+  type: FieldType
+  required: boolean
+  status: FieldStatus
+  value?: FieldValue
+  evidence?: string
+  note?: string
+  items?: ItemResult[]
+}
+
+export interface ItemResult {
+  status: FieldStatus
+  value?: FieldValue
+  evidence?: string
+  note?: string
+  fields?: FieldResult[]
+}
+
+export interface ExtractionResult {
+  schemaId: string
+  fields: FieldResult[]
+  summary: { total: number; extracted: number; inferred: number; missing: number; missingRequired: string[]; complete: boolean }
+  warnings: { key: string; message: string }[]
+  changes: { key: string; label: string; from: FieldStatus; to: FieldStatus; valueChanged: boolean }[]
+}
+
+export interface DocLine {
+  label: string
+  text: string
+  status: FieldStatus
+  sourceKeys: string[]
+}
+
+export interface GeneratedDocument {
+  type: string
+  title: string
+  sections: { key: string; heading: string; lines: DocLine[] }[]
+  text: string
+}
+
+export interface ExtractionSessionSummary {
+  id: number
+  schemaId: string
+  schemaName: string
+  title: string
+  extracted: number
+  inferred: number
+  missing: number
+  missingRequired: number
+  complete: boolean
+  revision: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ExtractionSessionDetail {
+  session: ExtractionSessionSummary
+  inputs: { seq: number; mode: InputMode; content: string; createdAt: string }[]
+  result: ExtractionResult
+  document: GeneratedDocument
+}

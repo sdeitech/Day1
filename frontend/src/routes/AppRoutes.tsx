@@ -18,6 +18,7 @@ const ConversationsPage = lazy(() => import('../pages/ConversationsPage'))
 const ProfilePage = lazy(() => import('../pages/ProfilePage'))
 const SettingsPage = lazy(() => import('../pages/SettingsPage'))
 const AdminUsersPage = lazy(() => import('../pages/AdminUsersPage'))
+const IntakePage = lazy(() => import('../pages/IntakePage'))
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'))
 
 export default function AppRoutes() {
@@ -35,6 +36,7 @@ export default function AppRoutes() {
           <Route path="/chat/clinic" element={<AgentChatPage key="clinic" agent="CLINIC" />} />
           <Route path="/chat/florist" element={<AgentChatPage key="florist" agent="FLORIST" />} />
           <Route path="/history" element={<ConversationsPage />} />
+          <Route path="/intake" element={<ProtectedRoute roles={['STAFF', 'ADMIN']}><IntakePage /></ProtectedRoute>} />
           <Route path="/clinic/doctors" element={<DoctorsPage />} />
           <Route path="/clinic/appointments" element={<AppointmentsPage />} />
           <Route path="/florist/products" element={<ProductsPage />} />

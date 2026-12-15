@@ -7,6 +7,9 @@ app:
     openai:
       api-key: ""
     timezone: UTC
+  extraction:
+    transcription:
+      api-key: ""
 logging:
   level:
     org.testcontainers: WARN

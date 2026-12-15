@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Bot, CalendarDays, ClipboardList, Flower2, History, LayoutDashboard, LogOut, Menu, Settings, ShoppingBag,
+  AudioLines, Bot, CalendarDays, ClipboardList, Flower2, History, LayoutDashboard, LogOut, Menu, Settings, ShoppingBag,
   Stethoscope, UserCircle, Users, X, type LucideIcon,
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
@@ -35,6 +35,7 @@ export default function AppLayout() {
       items: [
         { to: '/chat/clinic', label: 'Clinic Assistant', icon: Stethoscope },
         { to: '/chat/florist', label: 'Florist Assistant', icon: Flower2 },
+        { to: '/intake', label: 'Intake Agent', icon: AudioLines, show: staff },
         { to: '/history', label: 'Conversation History', icon: History },
       ],
     },

@@ -20,8 +20,9 @@ spring:
     locations: classpath:db/migration
   servlet:
     multipart:
-      max-file-size: 5MB
-      max-request-size: 6MB
+      # Audio recordings for the intake agent can be up to 25 MB; product images enforce their own 5 MB limit.
+      max-file-size: 25MB
+      max-request-size: 26MB
   jackson:
     default-property-inclusion: non_null
     serialization:
@@ -55,6 +56,16 @@ app:
     max-tool-iterations: ${AI_MAX_TOOL_ITERATIONS:8}
     history-window: ${AI_HISTORY_WINDOW:40}
     timezone: ${APP_TIMEZONE:UTC}
+  extraction:
+    max-input-chars: ${EXTRACTION_MAX_INPUT_CHARS:20000}
+    max-transcript-chars: ${EXTRACTION_MAX_TRANSCRIPT_CHARS:60000}
+    transcription:
+      # Any OpenAI-compatible /audio/transcriptions endpoint. Blank key / URL = reuse the OpenAI chat settings.
+      api-key: ${TRANSCRIPTION_API_KEY:}
+      base-url: ${TRANSCRIPTION_BASE_URL:}
+      model: ${TRANSCRIPTION_MODEL:whisper-1}
+      timeout-seconds: ${TRANSCRIPTION_TIMEOUT_SECONDS:120}
+      max-file-mb: 25
   clinic:
     name: ${CLINIC_NAME:CityCare Clinic}
     booking-window-days: 60
