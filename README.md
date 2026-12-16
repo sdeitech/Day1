@@ -139,3 +139,31 @@ Same switch as the booking agent (`Llm:UseMock=false` + key). The LLM only recei
 * `HashingEmbeddingService` is a dependency-free feature-hashing embedding; implement `IEmbeddingService` with a real embedding model
   and move chunk vectors to a vector store (Azure AI Search / pgvector / SQL Server vector) for thousands of patients.
 * Seed data is synthetic; real ingestion would read the SmartCare document tables and file store.
+
+---
+
+# Trends and Prediction (16 Dec tab) - HSS risk flags + ESS demand forecast
+
+Based on the assignment doc "Trends and prediction: HSS and ESS use cases explained". Code: `backend/Forecasting/`, UI: `frontend/src/app/trends-prediction.component.ts`.
+All data is synthetic, generated deterministically in memory at first request (no database). The doc's CSV files were not available, so equivalent data is generated.
+
+* `GET /api/forecast/hss?threshold=0.5&patientId=P003` - 40 patients, ~3 readings/day (1 Sep - 30 Nov 2026) with injected gaps
+  (duplicates, missed readings, impossible values, replaced devices). Cleaned, daily features (today, previous-7-day average, change, risk today),
+  target `risk_next_day` (SpO2 < 92 or systolic BP >= 160 tomorrow). Train 1 Sep - 29 Oct (labels up to 30 Oct), test from 31 Oct.
+  Baseline = "same status as today"; model = logistic regression (class-weighted, written in C#). Returns TP/FP/FN/TN, recall/precision/accuracy,
+  flags for tomorrow, a worked feature row and the data-gap counts. The UI threshold slider shows the recall vs false-alarm trade-off.
+* `GET /api/forecast/ess?flower=Rose` - Rose, Marigold, Tulip, Lily daily sales Jan 2025 - Nov 2026 (weekend effect, Valentine's and Diwali windows,
+  promotions, stockouts, spelling variants, missing dates). Features from past days only (lag 1/7/14, 7- and 28-day averages, weekday, promotion, events).
+  Train to 31 Aug 2026, test 1 Sep - 30 Nov. Baseline = same day last week; model = ridge regression per flower. Returns MAE and WAPE, per-flower table,
+  forecast vs actual, tomorrow's forecast, gap counts and a stockout example.
+* Leakage rules followed: split by date, averages end the day before, no same-day stockout/waste features, no whole-file averages for missing values.
+* A flag is a request for clinician review, never a diagnosis.
+
+## Use your own data (16 Dec tab)
+Each of the HSS / ESS views has a **Download sample CSV**, **Use my own CSV** and **Reset to demo data** control.
+* HSS CSV: `patient_id, timestamp, heart_rate, systolic_bp, spo2` (+ optional `device_id`), 14+ days.
+* ESS CSV: `date, flower, units_sold` (+ optional `opening_stock, stockout_flag, promotion, price, units_wasted`), 60+ days.
+* Header names are matched loosely (case, spaces and underscores ignored; common aliases accepted). Unreadable rows are skipped and counted in a warning.
+* The train/test split, cleaning, gap counts, baseline and model are all recomputed for the uploaded file. Bad files return a plain error message.
+* The uploaded dataset is held in memory (one shared dataset per server, lost on restart) and nothing is written to disk.
+* API: `POST /api/forecast/{hss|ess}/upload` (multipart `file`), `POST .../reset`, `GET .../sample`.

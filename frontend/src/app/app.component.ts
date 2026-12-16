@@ -3,6 +3,7 @@ import { AppState } from './app-state.service';
 import { ChatPanelComponent } from './chat-panel.component';
 import { DashboardPanelComponent } from './dashboard-panel.component';
 import { KnowledgeAgentComponent } from './knowledge-agent.component';
+import { TrendsPredictionComponent } from './trends-prediction.component';
 
 interface DayTab {
   id: string;
@@ -15,13 +16,14 @@ interface DayTab {
 /** Add one entry per day; the newest date is opened by default. */
 const DAY_TABS: DayTab[] = [
   { id: 'booking', date: '2026-12-11', title: 'Universal AI Booking Agent', subtitle: 'Chat + live bookings' },
-  { id: 'hss', date: '2026-12-15', title: 'Enterprise Knowledge Agent', subtitle: 'RAG search - HSS + ESS' }
+  { id: 'hss', date: '2026-12-15', title: 'Enterprise Knowledge Agent', subtitle: 'RAG search - HSS + ESS' },
+  { id: 'trends', date: '2026-12-16', title: 'Trends and Prediction', subtitle: 'Risk flags + demand forecast' }
 ];
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [ChatPanelComponent, DashboardPanelComponent, KnowledgeAgentComponent],
+  imports: [ChatPanelComponent, DashboardPanelComponent, KnowledgeAgentComponent, TrendsPredictionComponent],
   template: `
     <header class="top">
       <div class="brand"><span class="logo">AI</span> Daily Assignments</div>
@@ -63,6 +65,7 @@ const DAY_TABS: DayTab[] = [
             </div>
           }
           @case ('hss') { <app-knowledge-agent /> }
+          @case ('trends') { <app-trends-prediction /> }
         }
       </main>
     </div>

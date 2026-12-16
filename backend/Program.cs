@@ -32,8 +32,12 @@ builder.Services.AddScoped<KnowledgeSeeder>();
 builder.Services.AddScoped<LlmAnswerGenerator>();
 builder.Services.AddScoped<KnowledgeSearchService>();
 
+// ---- Trends and prediction (HSS risk flags, ESS demand forecast): synthetic data, built once in memory
+builder.Services.AddSingleton<Backend.Forecasting.HssForecastService>();
+builder.Services.AddSingleton<Backend.Forecasting.EssForecastService>();
+
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
-    .WithOrigins("http://localhost:4200", "http://127.0.0.1:4200")
+    .WithOrigins("http://localhost:63079", "http://127.0.0.1:4200")
     .AllowAnyHeader()
     .AllowAnyMethod()));
 
