@@ -1,0 +1,7 @@
+pandas>=2.2
+scikit-learn>=1.5
+cryptography>=43
+matplotlib>=3.9
+certifi
+streamlit>=1.40
+pytest>=8

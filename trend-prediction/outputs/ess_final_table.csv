@@ -1,0 +1,1441 @@
+date,weekday,flower,baseline,forecast,sold,error
+2025-02-01,Saturday,Baby's breath,49,85,52,33
+2025-02-01,Saturday,Carnation,93,98,66,32
+2025-02-01,Saturday,Daisy,42,40,25,15
+2025-02-01,Saturday,Hydrangea,0,30,31,1
+2025-02-01,Saturday,Lily,38,75,141,66
+2025-02-01,Saturday,Lisianthus,101,61,101,40
+2025-02-01,Saturday,Peony,50,31,94,63
+2025-02-01,Saturday,Pink rose,0,26,63,37
+2025-02-01,Saturday,Red rose,84,69,63,6
+2025-02-01,Saturday,Sunflower,27,65,27,38
+2025-02-01,Saturday,Tulip,63,80,43,37
+2025-02-01,Saturday,White rose,12,35,121,86
+2025-02-02,Sunday,Baby's breath,75,78,60,18
+2025-02-02,Sunday,Carnation,45,97,45,52
+2025-02-02,Sunday,Daisy,43,35,0,35
+2025-02-02,Sunday,Hydrangea,0,25,59,34
+2025-02-02,Sunday,Lily,103,99,28,71
+2025-02-02,Sunday,Lisianthus,46,74,34,40
+2025-02-02,Sunday,Peony,0,45,27,18
+2025-02-02,Sunday,Pink rose,0,42,72,30
+2025-02-02,Sunday,Red rose,72,76,58,18
+2025-02-02,Sunday,Sunflower,63,54,37,17
+2025-02-02,Sunday,Tulip,0,65,44,21
+2025-02-02,Sunday,White rose,0,59,152,93
+2025-02-03,Monday,Baby's breath,0,65,22,43
+2025-02-03,Monday,Carnation,43,75,79,4
+2025-02-03,Monday,Daisy,32,13,0,13
+2025-02-03,Monday,Hydrangea,36,19,56,37
+2025-02-03,Monday,Lily,43,56,28,28
+2025-02-03,Monday,Lisianthus,58,43,0,43
+2025-02-03,Monday,Peony,24,14,0,14
+2025-02-03,Monday,Pink rose,0,33,134,101
+2025-02-03,Monday,Red rose,14,58,194,136
+2025-02-03,Monday,Sunflower,18,39,0,39
+2025-02-03,Monday,Tulip,5,49,0,49
+2025-02-03,Monday,White rose,0,54,68,14
+2025-02-04,Tuesday,Baby's breath,82,58,53,5
+2025-02-04,Tuesday,Carnation,131,82,14,68
+2025-02-04,Tuesday,Daisy,0,15,12,3
+2025-02-04,Tuesday,Hydrangea,11,23,30,7
+2025-02-04,Tuesday,Lily,84,58,69,11
+2025-02-04,Tuesday,Lisianthus,0,38,40,2
+2025-02-04,Tuesday,Peony,30,4,25,21
+2025-02-04,Tuesday,Pink rose,0,50,17,33
+2025-02-04,Tuesday,Red rose,24,94,140,46
+2025-02-04,Tuesday,Sunflower,43,33,40,7
+2025-02-04,Tuesday,Tulip,56,40,56,16
+2025-02-04,Tuesday,White rose,0,40,0,40
+2025-02-05,Wednesday,Baby's breath,57,62,121,59
+2025-02-05,Wednesday,Carnation,120,62,67,5
+2025-02-05,Wednesday,Daisy,10,14,0,14
+2025-02-05,Wednesday,Hydrangea,16,8,66,58
+2025-02-05,Wednesday,Lily,51,63,70,7
+2025-02-05,Wednesday,Lisianthus,44,42,28,14
+2025-02-05,Wednesday,Peony,0,14,25,11
+2025-02-05,Wednesday,Pink rose,32,23,0,23
+2025-02-05,Wednesday,Red rose,103,84,46,38
+2025-02-05,Wednesday,Sunflower,0,41,55,14
+2025-02-05,Wednesday,Tulip,0,48,80,32
+2025-02-05,Wednesday,White rose,13,24,135,111
+2025-02-06,Thursday,Baby's breath,30,81,128,47
+2025-02-06,Thursday,Carnation,118,73,92,19
+2025-02-06,Thursday,Daisy,0,13,64,51
+2025-02-06,Thursday,Hydrangea,5,25,0,25
+2025-02-06,Thursday,Lily,0,69,81,12
+2025-02-06,Thursday,Lisianthus,29,41,158,117
+2025-02-06,Thursday,Peony,13,22,24,2
+2025-02-06,Thursday,Pink rose,0,24,95,71
+2025-02-06,Thursday,Red rose,40,67,111,44
+2025-02-06,Thursday,Sunflower,68,45,12,33
+2025-02-06,Thursday,Tulip,6,56,114,58
+2025-02-06,Thursday,White rose,55,59,283,224
+2025-02-07,Friday,Baby's breath,57,86,0,86
+2025-02-07,Friday,Carnation,45,83,47,36
+2025-02-07,Friday,Daisy,23,30,40,10
+2025-02-07,Friday,Hydrangea,0,12,69,57
+2025-02-07,Friday,Lily,5,76,151,75
+2025-02-07,Friday,Lisianthus,13,74,82,8
+2025-02-07,Friday,Peony,31,19,0,19
+2025-02-07,Friday,Pink rose,6,50,0,50
+2025-02-07,Friday,Red rose,10,91,128,37
+2025-02-07,Friday,Sunflower,62,37,84,47
+2025-02-07,Friday,Tulip,112,65,105,40
+2025-02-07,Friday,White rose,0,101,70,31
+2025-02-08,Saturday,Baby's breath,52,77,102,25
+2025-02-08,Saturday,Carnation,66,92,53,39
+2025-02-08,Saturday,Daisy,25,43,28,15
+2025-02-08,Saturday,Hydrangea,31,45,15,30
+2025-02-08,Saturday,Lily,141,110,126,16
+2025-02-08,Saturday,Lisianthus,101,77,38,39
+2025-02-08,Saturday,Peony,94,35,26,9
+2025-02-08,Saturday,Pink rose,63,50,122,72
+2025-02-08,Saturday,Red rose,63,116,85,31
+2025-02-08,Saturday,Sunflower,27,74,74,0
+2025-02-08,Saturday,Tulip,43,86,209,123
+2025-02-08,Saturday,White rose,121,75,90,15
+2025-02-09,Sunday,Baby's breath,60,95,92,3
+2025-02-09,Sunday,Carnation,45,88,146,58
+2025-02-09,Sunday,Daisy,0,36,0,36
+2025-02-09,Sunday,Hydrangea,59,32,4,28
+2025-02-09,Sunday,Lily,28,105,84,21
+2025-02-09,Sunday,Lisianthus,34,63,23,40
+2025-02-09,Sunday,Peony,27,32,66,34
+2025-02-09,Sunday,Pink rose,72,68,64,4
+2025-02-09,Sunday,Red rose,58,102,221,119
+2025-02-09,Sunday,Sunflower,37,68,14,54
+2025-02-09,Sunday,Tulip,44,106,30,76
+2025-02-09,Sunday,White rose,152,73,117,44
+2025-02-10,Monday,Baby's breath,22,79,45,34
+2025-02-10,Monday,Carnation,79,93,6,87
+2025-02-10,Monday,Daisy,0,13,43,30
+2025-02-10,Monday,Hydrangea,56,7,0,7
+2025-02-10,Monday,Lily,28,80,83,3
+2025-02-10,Monday,Lisianthus,0,44,27,17
+2025-02-10,Monday,Peony,0,32,31,1
+2025-02-10,Monday,Pink rose,134,36,0,36
+2025-02-10,Monday,Red rose,194,114,51,63
+2025-02-10,Monday,Sunflower,0,39,19,20
+2025-02-10,Monday,Tulip,0,50,118,68
+2025-02-10,Monday,White rose,68,64,0,64
+2025-02-11,Tuesday,Baby's breath,53,82,25,57
+2025-02-11,Tuesday,Carnation,14,76,57,19
+2025-02-11,Tuesday,Daisy,12,36,118,82
+2025-02-11,Tuesday,Hydrangea,30,14,17,3
+2025-02-11,Tuesday,Lily,69,93,20,73
+2025-02-11,Tuesday,Lisianthus,40,57,0,57
+2025-02-11,Tuesday,Peony,25,31,13,18
+2025-02-11,Tuesday,Pink rose,17,34,0,34
+2025-02-11,Tuesday,Red rose,140,87,441,354
+2025-02-11,Tuesday,Sunflower,40,50,50,0
+2025-02-11,Tuesday,Tulip,56,84,193,109
+2025-02-11,Tuesday,White rose,0,51,0,51
+2025-02-12,Wednesday,Baby's breath,121,85,171,86
+2025-02-12,Wednesday,Carnation,67,95,71,24
+2025-02-12,Wednesday,Daisy,0,63,0,63
+2025-02-12,Wednesday,Hydrangea,66,26,51,25
+2025-02-12,Wednesday,Lily,70,87,33,54
+2025-02-12,Wednesday,Lisianthus,28,61,44,17
+2025-02-12,Wednesday,Peony,25,25,0,25
+2025-02-12,Wednesday,Pink rose,0,42,420,378
+2025-02-12,Wednesday,Red rose,46,196,87,109
+2025-02-12,Wednesday,Sunflower,55,66,26,40
+2025-02-12,Wednesday,Tulip,80,113,140,27
+2025-02-12,Wednesday,White rose,135,57,0,57
+2025-02-13,Thursday,Baby's breath,128,131,121,10
+2025-02-13,Thursday,Carnation,92,111,50,61
+2025-02-13,Thursday,Daisy,64,50,0,50
+2025-02-13,Thursday,Hydrangea,0,47,56,9
+2025-02-13,Thursday,Lily,81,98,82,16
+2025-02-13,Thursday,Lisianthus,158,81,0,81
+2025-02-13,Thursday,Peony,24,26,24,2
+2025-02-13,Thursday,Pink rose,95,163,180,17
+2025-02-13,Thursday,Red rose,111,138,277,139
+2025-02-13,Thursday,Sunflower,12,75,71,4
+2025-02-13,Thursday,Tulip,114,116,184,68
+2025-02-13,Thursday,White rose,283,61,315,254
+2025-02-14,Friday,Baby's breath,0,138,45,93
+2025-02-14,Friday,Carnation,47,119,109,10
+2025-02-14,Friday,Daisy,40,62,0,62
+2025-02-14,Friday,Hydrangea,69,65,0,65
+2025-02-14,Friday,Lily,151,120,30,90
+2025-02-14,Friday,Lisianthus,82,83,49,34
+2025-02-14,Friday,Peony,0,53,26,27
+2025-02-14,Friday,Pink rose,0,141,419,278
+2025-02-14,Friday,Red rose,128,203,59,144
+2025-02-14,Friday,Sunflower,84,97,86,11
+2025-02-14,Friday,Tulip,105,146,37,109
+2025-02-14,Friday,White rose,70,156,249,93
+2025-02-15,Saturday,Baby's breath,102,128,95,33
+2025-02-15,Saturday,Carnation,53,141,60,81
+2025-02-15,Saturday,Daisy,28,69,34,35
+2025-02-15,Saturday,Hydrangea,15,62,18,44
+2025-02-15,Saturday,Lily,126,116,109,7
+2025-02-15,Saturday,Lisianthus,38,100,49,51
+2025-02-15,Saturday,Peony,26,61,45,16
+2025-02-15,Saturday,Pink rose,122,215,0,215
+2025-02-15,Saturday,Red rose,85,171,712,541
+2025-02-15,Saturday,Sunflower,74,106,25,81
+2025-02-15,Saturday,Tulip,209,115,80,35
+2025-02-15,Saturday,White rose,90,164,0,164
+2025-02-16,Sunday,Baby's breath,92,123,280,157
+2025-02-16,Sunday,Carnation,146,113,118,5
+2025-02-16,Sunday,Daisy,0,62,87,25
+2025-02-16,Sunday,Hydrangea,4,46,58,12
+2025-02-16,Sunday,Lily,84,114,56,58
+2025-02-16,Sunday,Lisianthus,23,84,91,7
+2025-02-16,Sunday,Peony,66,46,22,24
+2025-02-16,Sunday,Pink rose,64,117,47,70
+2025-02-16,Sunday,Red rose,221,317,263,54
+2025-02-16,Sunday,Sunflower,14,78,49,29
+2025-02-16,Sunday,Tulip,30,111,122,11
+2025-02-16,Sunday,White rose,117,98,210,112
+2025-02-17,Monday,Baby's breath,45,140,178,38
+2025-02-17,Monday,Carnation,6,101,145,44
+2025-02-17,Monday,Daisy,43,47,65,18
+2025-02-17,Monday,Hydrangea,0,32,33,1
+2025-02-17,Monday,Lily,83,75,24,51
+2025-02-17,Monday,Lisianthus,27,68,0,68
+2025-02-17,Monday,Peony,31,9,24,15
+2025-02-17,Monday,Pink rose,0,114,238,124
+2025-02-17,Monday,Red rose,51,211,198,13
+2025-02-17,Monday,Sunflower,19,54,51,3
+2025-02-17,Monday,Tulip,118,94,47,47
+2025-02-17,Monday,White rose,0,131,0,131
+2025-02-18,Tuesday,Baby's breath,25,114,104,10
+2025-02-18,Tuesday,Carnation,57,98,171,73
+2025-02-18,Tuesday,Daisy,118,31,19,12
+2025-02-18,Tuesday,Hydrangea,17,16,0,16
+2025-02-18,Tuesday,Lily,20,58,39,19
+2025-02-18,Tuesday,Lisianthus,0,38,61,23
+2025-02-18,Tuesday,Peony,13,11,97,86
+2025-02-18,Tuesday,Pink rose,0,147,0,147
+2025-02-18,Tuesday,Red rose,441,186,19,167
+2025-02-18,Tuesday,Sunflower,50,46,31,15
+2025-02-18,Tuesday,Tulip,193,66,64,2
+2025-02-18,Tuesday,White rose,0,76,0,76
+2025-02-19,Wednesday,Baby's breath,171,96,0,96
+2025-02-19,Wednesday,Carnation,71,106,161,55
+2025-02-19,Wednesday,Daisy,0,18,0,18
+2025-02-19,Wednesday,Hydrangea,51,9,0,9
+2025-02-19,Wednesday,Lily,33,59,30,29
+2025-02-19,Wednesday,Lisianthus,44,48,54,6
+2025-02-19,Wednesday,Peony,0,33,43,10
+2025-02-19,Wednesday,Pink rose,420,85,101,16
+2025-02-19,Wednesday,Red rose,87,133,60,73
+2025-02-19,Wednesday,Sunflower,26,38,24,14
+2025-02-19,Wednesday,Tulip,140,62,167,105
+2025-02-19,Wednesday,White rose,0,76,50,26
+2025-02-20,Thursday,Baby's breath,121,71,159,88
+2025-02-20,Thursday,Carnation,50,109,98,11
+2025-02-20,Thursday,Daisy,0,17,37,20
+2025-02-20,Thursday,Hydrangea,56,6,43,37
+2025-02-20,Thursday,Lily,82,58,69,11
+2025-02-20,Thursday,Lisianthus,0,52,0,52
+2025-02-20,Thursday,Peony,24,23,26,3
+2025-02-20,Thursday,Pink rose,180,101,56,45
+2025-02-20,Thursday,Red rose,277,133,0,133
+2025-02-20,Thursday,Sunflower,71,36,95,59
+2025-02-20,Thursday,Tulip,184,87,139,52
+2025-02-20,Thursday,White rose,315,78,62,16
+2025-02-21,Friday,Baby's breath,45,109,62,47
+2025-02-21,Friday,Carnation,109,98,80,18
+2025-02-21,Friday,Daisy,0,29,45,16
+2025-02-21,Friday,Hydrangea,0,11,0,11
+2025-02-21,Friday,Lily,30,74,81,7
+2025-02-21,Friday,Lisianthus,49,41,57,16
+2025-02-21,Friday,Peony,26,23,0,23
+2025-02-21,Friday,Pink rose,419,77,199,122
+2025-02-21,Friday,Red rose,59,118,0,118
+2025-02-21,Friday,Sunflower,86,56,24,32
+2025-02-21,Friday,Tulip,37,84,0,84
+2025-02-21,Friday,White rose,249,68,0,68
+2025-02-22,Saturday,Baby's breath,95,108,153,45
+2025-02-22,Saturday,Carnation,60,114,35,79
+2025-02-22,Saturday,Daisy,34,50,6,44
+2025-02-22,Saturday,Hydrangea,18,19,28,9
+2025-02-22,Saturday,Lily,109,93,75,18
+2025-02-22,Saturday,Lisianthus,49,69,8,61
+2025-02-22,Saturday,Peony,45,38,0,38
+2025-02-22,Saturday,Pink rose,0,123,74,49
+2025-02-22,Saturday,Red rose,712,113,68,45
+2025-02-22,Saturday,Sunflower,25,59,99,40
+2025-02-22,Saturday,Tulip,80,74,167,93
+2025-02-22,Saturday,White rose,0,69,0,69
+2025-02-23,Sunday,Baby's breath,280,120,27,93
+2025-02-23,Sunday,Carnation,118,98,87,11
+2025-02-23,Sunday,Daisy,87,35,73,38
+2025-02-23,Sunday,Hydrangea,58,20,0,20
+2025-02-23,Sunday,Lily,56,88,125,37
+2025-02-23,Sunday,Lisianthus,91,53,5,48
+2025-02-23,Sunday,Peony,22,37,9,28
+2025-02-23,Sunday,Pink rose,47,89,53,36
+2025-02-23,Sunday,Red rose,263,108,0,108
+2025-02-23,Sunday,Sunflower,49,70,29,41
+2025-02-23,Sunday,Tulip,122,102,180,78
+2025-02-23,Sunday,White rose,210,59,0,59
+2025-02-24,Monday,Baby's breath,178,72,5,67
+2025-02-24,Monday,Carnation,145,90,84,6
+2025-02-24,Monday,Daisy,65,33,46,13
+2025-02-24,Monday,Hydrangea,33,0,27,27
+2025-02-24,Monday,Lily,24,85,59,26
+2025-02-24,Monday,Lisianthus,0,33,91,58
+2025-02-24,Monday,Peony,24,23,18,5
+2025-02-24,Monday,Pink rose,238,59,197,138
+2025-02-24,Monday,Red rose,198,60,26,34
+2025-02-24,Monday,Sunflower,51,38,22,16
+2025-02-24,Monday,Tulip,47,93,73,20
+2025-02-24,Monday,White rose,0,32,23,9
+2025-02-25,Tuesday,Baby's breath,104,66,64,2
+2025-02-25,Tuesday,Carnation,171,89,44,45
+2025-02-25,Tuesday,Daisy,19,32,67,35
+2025-02-25,Tuesday,Hydrangea,0,1,25,24
+2025-02-25,Tuesday,Lily,39,72,39,33
+2025-02-25,Tuesday,Lisianthus,61,52,39,13
+2025-02-25,Tuesday,Peony,97,14,16,2
+2025-02-25,Tuesday,Pink rose,0,91,45,46
+2025-02-25,Tuesday,Red rose,19,65,81,16
+2025-02-25,Tuesday,Sunflower,31,38,26,12
+2025-02-25,Tuesday,Tulip,64,77,22,55
+2025-02-25,Tuesday,White rose,0,37,0,37
+2025-02-26,Wednesday,Baby's breath,0,78,0,78
+2025-02-26,Wednesday,Carnation,161,75,59,16
+2025-02-26,Wednesday,Daisy,0,34,27,7
+2025-02-26,Wednesday,Hydrangea,0,12,17,5
+2025-02-26,Wednesday,Lily,30,68,112,44
+2025-02-26,Wednesday,Lisianthus,54,42,40,2
+2025-02-26,Wednesday,Peony,43,12,17,5
+2025-02-26,Wednesday,Pink rose,101,62,55,7
+2025-02-26,Wednesday,Red rose,60,81,89,8
+2025-02-26,Wednesday,Sunflower,24,38,44,6
+2025-02-26,Wednesday,Tulip,167,64,47,17
+2025-02-26,Wednesday,White rose,50,28,207,179
+2025-02-27,Thursday,Baby's breath,159,62,0,62
+2025-02-27,Thursday,Carnation,98,78,4,74
+2025-02-27,Thursday,Daisy,37,28,72,44
+2025-02-27,Thursday,Hydrangea,43,11,0,11
+2025-02-27,Thursday,Lily,69,88,87,1
+2025-02-27,Thursday,Lisianthus,0,44,34,10
+2025-02-27,Thursday,Peony,26,8,54,46
+2025-02-27,Thursday,Pink rose,56,62,65,3
+2025-02-27,Thursday,Red rose,0,87,82,5
+2025-02-27,Thursday,Sunflower,95,45,49,4
+2025-02-27,Thursday,Tulip,139,68,0,68
+2025-02-27,Thursday,White rose,62,81,0,81
+2025-02-28,Friday,Baby's breath,62,60,0,60
+2025-02-28,Friday,Carnation,80,66,115,49
+2025-02-28,Friday,Daisy,45,40,0,40
+2025-02-28,Friday,Hydrangea,0,13,0,13
+2025-02-28,Friday,Lily,81,85,46,39
+2025-02-28,Friday,Lisianthus,57,46,18,28
+2025-02-28,Friday,Peony,0,13,0,13
+2025-02-28,Friday,Pink rose,199,66,0,66
+2025-02-28,Friday,Red rose,0,89,0,89
+2025-02-28,Friday,Sunflower,24,48,79,31
+2025-02-28,Friday,Tulip,0,61,37,24
+2025-02-28,Friday,White rose,0,39,46,7
+2025-03-01,Saturday,Baby's breath,153,76,82,6
+2025-03-01,Saturday,Carnation,35,109,101,8
+2025-03-01,Saturday,Daisy,6,43,101,58
+2025-03-01,Saturday,Hydrangea,28,30,48,18
+2025-03-01,Saturday,Lily,75,95,180,85
+2025-03-01,Saturday,Lisianthus,8,61,0,61
+2025-03-01,Saturday,Peony,0,21,25,4
+2025-03-01,Saturday,Pink rose,74,64,26,38
+2025-03-01,Saturday,Red rose,68,97,23,74
+2025-03-01,Saturday,Sunflower,99,71,75,4
+2025-03-01,Saturday,Tulip,167,84,205,121
+2025-03-01,Saturday,White rose,0,63,64,1
+2025-03-02,Sunday,Baby's breath,27,93,175,82
+2025-03-02,Sunday,Carnation,87,103,123,20
+2025-03-02,Sunday,Daisy,73,61,235,174
+2025-03-02,Sunday,Hydrangea,0,43,0,43
+2025-03-02,Sunday,Lily,125,120,59,61
+2025-03-02,Sunday,Lisianthus,5,51,81,30
+2025-03-02,Sunday,Peony,9,38,34,4
+2025-03-02,Sunday,Pink rose,53,63,30,33
+2025-03-02,Sunday,Red rose,0,88,40,48
+2025-03-02,Sunday,Sunflower,29,67,70,3
+2025-03-02,Sunday,Tulip,180,116,67,49
+2025-03-02,Sunday,White rose,0,64,21,43
+2025-03-03,Monday,Baby's breath,5,100,124,24
+2025-03-03,Monday,Carnation,84,93,51,42
+2025-03-03,Monday,Daisy,46,79,79,0
+2025-03-03,Monday,Hydrangea,27,15,16,1
+2025-03-03,Monday,Lily,59,78,61,17
+2025-03-03,Monday,Lisianthus,91,53,89,36
+2025-03-03,Monday,Peony,18,22,45,23
+2025-03-03,Monday,Pink rose,197,42,0,42
+2025-03-03,Monday,Red rose,26,73,22,51
+2025-03-03,Monday,Sunflower,22,51,12,39
+2025-03-03,Monday,Tulip,73,70,0,70
+2025-03-03,Monday,White rose,23,38,21,17
+2025-03-04,Tuesday,Baby's breath,64,95,175,80
+2025-03-04,Tuesday,Carnation,44,79,137,58
+2025-03-04,Tuesday,Daisy,67,48,89,41
+2025-03-04,Tuesday,Hydrangea,25,19,68,49
+2025-03-04,Tuesday,Lily,39,82,72,10
+2025-03-04,Tuesday,Lisianthus,39,59,97,38
+2025-03-04,Tuesday,Peony,16,33,11,22
+2025-03-04,Tuesday,Pink rose,45,31,8,23
+2025-03-04,Tuesday,Red rose,81,66,35,31
+2025-03-04,Tuesday,Sunflower,26,39,7,32
+2025-03-04,Tuesday,Tulip,22,54,55,1
+2025-03-04,Tuesday,White rose,0,37,14,23
+2025-03-05,Wednesday,Baby's breath,0,106,153,47
+2025-03-05,Wednesday,Carnation,59,98,100,2
+2025-03-05,Wednesday,Daisy,27,51,0,51
+2025-03-05,Wednesday,Hydrangea,17,18,8,10
+2025-03-05,Wednesday,Lily,112,77,7,70
+2025-03-05,Wednesday,Lisianthus,40,59,68,9
+2025-03-05,Wednesday,Peony,17,21,10,11
+2025-03-05,Wednesday,Pink rose,55,28,0,28
+2025-03-05,Wednesday,Red rose,89,61,43,18
+2025-03-05,Wednesday,Sunflower,44,32,32,0
+2025-03-05,Wednesday,Tulip,47,66,56,10
+2025-03-05,Wednesday,White rose,207,29,0,29
+2025-03-06,Thursday,Baby's breath,0,110,85,25
+2025-03-06,Thursday,Carnation,4,94,135,41
+2025-03-06,Thursday,Daisy,72,33,61,28
+2025-03-06,Thursday,Hydrangea,0,15,22,7
+2025-03-06,Thursday,Lily,87,64,55,9
+2025-03-06,Thursday,Lisianthus,34,59,78,19
+2025-03-06,Thursday,Peony,54,28,16,12
+2025-03-06,Thursday,Pink rose,65,22,70,48
+2025-03-06,Thursday,Red rose,82,62,19,43
+2025-03-06,Thursday,Sunflower,49,39,53,14
+2025-03-06,Thursday,Tulip,0,73,120,47
+2025-03-06,Thursday,White rose,0,26,31,5
+2025-03-07,Friday,Baby's breath,0,99,31,68
+2025-03-07,Friday,Carnation,115,107,55,52
+2025-03-07,Friday,Daisy,0,50,51,1
+2025-03-07,Friday,Hydrangea,0,19,16,3
+2025-03-07,Friday,Lily,46,83,115,32
+2025-03-07,Friday,Lisianthus,18,65,52,13
+2025-03-07,Friday,Peony,0,37,67,30
+2025-03-07,Friday,Pink rose,0,41,46,5
+2025-03-07,Friday,Red rose,0,54,18,36
+2025-03-07,Friday,Sunflower,79,45,33,12
+2025-03-07,Friday,Tulip,37,87,199,112
+2025-03-07,Friday,White rose,46,30,0,30
+2025-03-08,Saturday,Baby's breath,82,106,67,39
+2025-03-08,Saturday,Carnation,101,108,212,104
+2025-03-08,Saturday,Daisy,101,64,148,84
+2025-03-08,Saturday,Hydrangea,48,37,11,26
+2025-03-08,Saturday,Lily,180,119,300,181
+2025-03-08,Saturday,Lisianthus,0,79,93,14
+2025-03-08,Saturday,Peony,25,73,149,76
+2025-03-08,Saturday,Pink rose,26,54,73,19
+2025-03-08,Saturday,Red rose,23,70,26,44
+2025-03-08,Saturday,Sunflower,75,59,121,62
+2025-03-08,Saturday,Tulip,205,126,159,33
+2025-03-08,Saturday,White rose,64,40,0,40
+2025-03-09,Sunday,Baby's breath,175,106,142,36
+2025-03-09,Sunday,Carnation,123,143,366,223
+2025-03-09,Sunday,Daisy,235,79,16,63
+2025-03-09,Sunday,Hydrangea,0,32,23,9
+2025-03-09,Sunday,Lily,59,171,287,116
+2025-03-09,Sunday,Lisianthus,81,84,104,20
+2025-03-09,Sunday,Peony,34,75,57,18
+2025-03-09,Sunday,Pink rose,30,55,20,35
+2025-03-09,Sunday,Red rose,40,67,75,8
+2025-03-09,Sunday,Sunflower,70,73,52,21
+2025-03-09,Sunday,Tulip,67,114,94,20
+2025-03-09,Sunday,White rose,21,35,18,17
+2025-03-10,Monday,Baby's breath,124,106,119,13
+2025-03-10,Monday,Carnation,51,170,339,169
+2025-03-10,Monday,Daisy,79,32,109,77
+2025-03-10,Monday,Hydrangea,16,20,0,20
+2025-03-10,Monday,Lily,61,165,158,7
+2025-03-10,Monday,Lisianthus,89,72,40,32
+2025-03-10,Monday,Peony,45,48,41,7
+2025-03-10,Monday,Pink rose,0,33,8,25
+2025-03-10,Monday,Red rose,22,61,65,4
+2025-03-10,Monday,Sunflower,12,44,50,6
+2025-03-10,Monday,Tulip,0,90,61,29
+2025-03-10,Monday,White rose,21,16,86,70
+2025-03-11,Tuesday,Baby's breath,175,101,200,99
+2025-03-11,Tuesday,Carnation,137,174,82,92
+2025-03-11,Tuesday,Daisy,89,54,70,16
+2025-03-11,Tuesday,Hydrangea,68,17,0,17
+2025-03-11,Tuesday,Lily,72,145,88,57
+2025-03-11,Tuesday,Lisianthus,97,58,102,44
+2025-03-11,Tuesday,Peony,11,42,0,42
+2025-03-11,Tuesday,Pink rose,8,30,25,5
+2025-03-11,Tuesday,Red rose,35,59,61,2
+2025-03-11,Tuesday,Sunflower,7,46,0,46
+2025-03-11,Tuesday,Tulip,55,80,90,10
+2025-03-11,Tuesday,White rose,14,33,0,33
+2025-03-12,Wednesday,Baby's breath,153,118,232,114
+2025-03-12,Wednesday,Carnation,100,119,124,5
+2025-03-12,Wednesday,Daisy,0,45,24,21
+2025-03-12,Wednesday,Hydrangea,8,17,6,11
+2025-03-12,Wednesday,Lily,7,134,75,59
+2025-03-12,Wednesday,Lisianthus,68,70,81,11
+2025-03-12,Wednesday,Peony,10,32,60,28
+2025-03-12,Wednesday,Pink rose,0,31,0,31
+2025-03-12,Wednesday,Red rose,43,52,0,52
+2025-03-12,Wednesday,Sunflower,32,33,44,11
+2025-03-12,Wednesday,Tulip,56,79,84,5
+2025-03-12,Wednesday,White rose,0,13,28,15
+2025-03-13,Thursday,Baby's breath,85,130,87,43
+2025-03-13,Thursday,Carnation,135,128,23,105
+2025-03-13,Thursday,Daisy,61,37,0,37
+2025-03-13,Thursday,Hydrangea,22,12,0,12
+2025-03-13,Thursday,Lily,55,131,56,75
+2025-03-13,Thursday,Lisianthus,78,64,186,122
+2025-03-13,Thursday,Peony,16,51,67,16
+2025-03-13,Thursday,Pink rose,70,23,17,6
+2025-03-13,Thursday,Red rose,19,38,0,38
+2025-03-13,Thursday,Sunflower,53,45,21,24
+2025-03-13,Thursday,Tulip,120,73,141,68
+2025-03-13,Thursday,White rose,31,19,16,3
+2025-03-14,Friday,Baby's breath,31,103,165,62
+2025-03-14,Friday,Carnation,55,109,133,24
+2025-03-14,Friday,Daisy,51,32,0,32
+2025-03-14,Friday,Hydrangea,16,13,27,14
+2025-03-14,Friday,Lily,115,122,75,47
+2025-03-14,Friday,Lisianthus,52,94,20,74
+2025-03-14,Friday,Peony,67,55,29,26
+2025-03-14,Friday,Pink rose,46,26,0,26
+2025-03-14,Friday,Red rose,18,38,22,16
+2025-03-14,Friday,Sunflower,33,42,100,58
+2025-03-14,Friday,Tulip,199,90,153,63
+2025-03-14,Friday,White rose,0,17,0,17
+2025-03-15,Saturday,Baby's breath,67,143,344,201
+2025-03-15,Saturday,Carnation,212,147,71,76
+2025-03-15,Saturday,Daisy,148,49,15,34
+2025-03-15,Saturday,Hydrangea,11,29,13,16
+2025-03-15,Saturday,Lily,300,135,68,67
+2025-03-15,Saturday,Lisianthus,93,74,56,18
+2025-03-15,Saturday,Peony,149,60,5,55
+2025-03-15,Saturday,Pink rose,73,37,14,23
+2025-03-15,Saturday,Red rose,26,60,17,43
+2025-03-15,Saturday,Sunflower,121,79,14,65
+2025-03-15,Saturday,Tulip,159,114,30,84
+2025-03-15,Saturday,White rose,0,30,12,18
+2025-03-16,Sunday,Baby's breath,142,182,88,94
+2025-03-16,Sunday,Carnation,366,120,135,15
+2025-03-16,Sunday,Daisy,16,48,51,3
+2025-03-16,Sunday,Hydrangea,23,20,0,20
+2025-03-16,Sunday,Lily,287,113,30,83
+2025-03-16,Sunday,Lisianthus,104,76,46,30
+2025-03-16,Sunday,Peony,57,52,74,22
+2025-03-16,Sunday,Pink rose,20,36,57,21
+2025-03-16,Sunday,Red rose,75,45,51,6
+2025-03-16,Sunday,Sunflower,52,56,35,21
+2025-03-16,Sunday,Tulip,94,78,75,3
+2025-03-16,Sunday,White rose,18,29,0,29
+2025-03-17,Monday,Baby's breath,119,109,358,249
+2025-03-17,Monday,Carnation,339,109,89,20
+2025-03-17,Monday,Daisy,109,37,0,37
+2025-03-17,Monday,Hydrangea,0,0,19,19
+2025-03-17,Monday,Lily,158,77,57,20
+2025-03-17,Monday,Lisianthus,40,58,28,30
+2025-03-17,Monday,Peony,41,43,62,19
+2025-03-17,Monday,Pink rose,8,27,0,27
+2025-03-17,Monday,Red rose,65,33,31,2
+2025-03-17,Monday,Sunflower,50,43,85,42
+2025-03-17,Monday,Tulip,61,68,26,42
+2025-03-17,Monday,White rose,86,8,0,8
+2025-03-18,Tuesday,Baby's breath,200,173,258,85
+2025-03-18,Tuesday,Carnation,82,99,19,80
+2025-03-18,Tuesday,Daisy,70,25,0,25
+2025-03-18,Tuesday,Hydrangea,0,2,64,62
+2025-03-18,Tuesday,Lily,88,80,54,26
+2025-03-18,Tuesday,Lisianthus,102,53,60,7
+2025-03-18,Tuesday,Peony,0,53,0,53
+2025-03-18,Tuesday,Pink rose,25,14,28,14
+2025-03-18,Tuesday,Red rose,61,27,26,1
+2025-03-18,Tuesday,Sunflower,0,57,55,2
+2025-03-18,Tuesday,Tulip,90,58,0,58
+2025-03-18,Tuesday,White rose,0,9,0,9
+2025-03-19,Wednesday,Baby's breath,232,152,124,28
+2025-03-19,Wednesday,Carnation,124,78,29,49
+2025-03-19,Wednesday,Daisy,24,18,119,101
+2025-03-19,Wednesday,Hydrangea,6,15,0,15
+2025-03-19,Wednesday,Lily,75,73,121,48
+2025-03-19,Wednesday,Lisianthus,81,57,107,50
+2025-03-19,Wednesday,Peony,60,36,18,18
+2025-03-19,Wednesday,Pink rose,0,17,16,1
+2025-03-19,Wednesday,Red rose,0,27,65,38
+2025-03-19,Wednesday,Sunflower,44,48,71,23
+2025-03-19,Wednesday,Tulip,84,48,0,48
+2025-03-19,Wednesday,White rose,28,6,0,6
+2025-03-20,Thursday,Baby's breath,87,127,0,127
+2025-03-20,Thursday,Carnation,23,81,99,18
+2025-03-20,Thursday,Daisy,0,50,0,50
+2025-03-20,Thursday,Hydrangea,0,5,0,5
+2025-03-20,Thursday,Lily,56,93,37,56
+2025-03-20,Thursday,Lisianthus,186,69,226,157
+2025-03-20,Thursday,Peony,67,35,32,3
+2025-03-20,Thursday,Pink rose,17,19,29,10
+2025-03-20,Thursday,Red rose,0,38,0,38
+2025-03-20,Thursday,Sunflower,21,56,60,4
+2025-03-20,Thursday,Tulip,141,48,11,37
+2025-03-20,Thursday,White rose,16,8,37,29
+2025-03-21,Friday,Baby's breath,165,97,216,119
+2025-03-21,Friday,Carnation,133,96,85,11
+2025-03-21,Friday,Daisy,0,27,0,27
+2025-03-21,Friday,Hydrangea,27,6,104,98
+2025-03-21,Friday,Lily,75,75,73,2
+2025-03-21,Friday,Lisianthus,20,101,121,20
+2025-03-21,Friday,Peony,29,45,9,36
+2025-03-21,Friday,Pink rose,0,23,11,12
+2025-03-21,Friday,Red rose,22,27,0,27
+2025-03-21,Friday,Sunflower,100,54,0,54
+2025-03-21,Friday,Tulip,153,46,0,46
+2025-03-21,Friday,White rose,0,18,34,16
+2025-03-22,Saturday,Baby's breath,344,160,83,77
+2025-03-22,Saturday,Carnation,71,114,50,64
+2025-03-22,Saturday,Daisy,15,46,156,110
+2025-03-22,Saturday,Hydrangea,13,58,56,2
+2025-03-22,Saturday,Lily,68,103,139,36
+2025-03-22,Saturday,Lisianthus,56,103,117,14
+2025-03-22,Saturday,Peony,5,51,62,11
+2025-03-22,Saturday,Pink rose,14,36,22,14
+2025-03-22,Saturday,Red rose,17,46,21,25
+2025-03-22,Saturday,Sunflower,14,59,0,59
+2025-03-22,Saturday,Tulip,30,59,206,147
+2025-03-22,Saturday,White rose,12,38,9,29
+2025-03-23,Sunday,Baby's breath,88,126,229,103
+2025-03-23,Sunday,Carnation,135,102,128,26
+2025-03-23,Sunday,Daisy,51,78,21,57
+2025-03-23,Sunday,Hydrangea,0,42,0,42
+2025-03-23,Sunday,Lily,30,112,74,38
+2025-03-23,Sunday,Lisianthus,46,102,89,13
+2025-03-23,Sunday,Peony,74,52,32,20
+2025-03-23,Sunday,Pink rose,57,31,26,5
+2025-03-23,Sunday,Red rose,51,47,46,1
+2025-03-23,Sunday,Sunflower,35,51,54,3
+2025-03-23,Sunday,Tulip,75,104,0,104
+2025-03-23,Sunday,White rose,0,25,15,10
+2025-03-24,Monday,Baby's breath,358,139,109,30
+2025-03-24,Monday,Carnation,89,103,93,10
+2025-03-24,Monday,Daisy,0,36,57,21
+2025-03-24,Monday,Hydrangea,19,14,0,14
+2025-03-24,Monday,Lily,57,81,30,51
+2025-03-24,Monday,Lisianthus,28,80,56,24
+2025-03-24,Monday,Peony,62,32,27,5
+2025-03-24,Monday,Pink rose,0,14,0,14
+2025-03-24,Monday,Red rose,31,37,4,33
+2025-03-24,Monday,Sunflower,85,45,0,45
+2025-03-24,Monday,Tulip,26,40,40,0
+2025-03-24,Monday,White rose,0,12,0,12
+2025-03-25,Tuesday,Baby's breath,258,113,172,59
+2025-03-25,Tuesday,Carnation,19,95,81,14
+2025-03-25,Tuesday,Daisy,0,44,81,37
+2025-03-25,Tuesday,Hydrangea,64,16,68,52
+2025-03-25,Tuesday,Lily,54,71,0,71
+2025-03-25,Tuesday,Lisianthus,60,73,133,60
+2025-03-25,Tuesday,Peony,0,24,71,47
+2025-03-25,Tuesday,Pink rose,28,8,46,38
+2025-03-25,Tuesday,Red rose,26,28,41,13
+2025-03-25,Tuesday,Sunflower,55,31,0,31
+2025-03-25,Tuesday,Tulip,0,53,38,15
+2025-03-25,Tuesday,White rose,0,9,14,5
+2025-03-26,Wednesday,Baby's breath,124,127,72,55
+2025-03-26,Wednesday,Carnation,29,91,26,65
+2025-03-26,Wednesday,Daisy,119,46,21,25
+2025-03-26,Wednesday,Hydrangea,0,27,25,2
+2025-03-26,Wednesday,Lily,121,59,9,50
+2025-03-26,Wednesday,Lisianthus,107,88,100,12
+2025-03-26,Wednesday,Peony,18,30,117,87
+2025-03-26,Wednesday,Pink rose,16,19,0,19
+2025-03-26,Wednesday,Red rose,65,29,0,29
+2025-03-26,Wednesday,Sunflower,71,28,65,37
+2025-03-26,Wednesday,Tulip,0,48,19,29
+2025-03-26,Wednesday,White rose,0,13,9,4
+2025-03-27,Thursday,Baby's breath,0,108,87,21
+2025-03-27,Thursday,Carnation,99,78,66,12
+2025-03-27,Thursday,Daisy,0,36,14,22
+2025-03-27,Thursday,Hydrangea,0,20,15,5
+2025-03-27,Thursday,Lily,37,59,37,22
+2025-03-27,Thursday,Lisianthus,226,81,124,43
+2025-03-27,Thursday,Peony,32,48,42,6
+2025-03-27,Thursday,Pink rose,29,8,13,5
+2025-03-27,Thursday,Red rose,0,21,10,11
+2025-03-27,Thursday,Sunflower,60,39,16,23
+2025-03-27,Thursday,Tulip,11,45,262,217
+2025-03-27,Thursday,White rose,37,11,60,49
+2025-03-28,Friday,Baby's breath,216,113,162,49
+2025-03-28,Friday,Carnation,85,90,31,59
+2025-03-28,Friday,Daisy,0,38,0,38
+2025-03-28,Friday,Hydrangea,104,19,13,6
+2025-03-28,Friday,Lily,73,67,52,15
+2025-03-28,Friday,Lisianthus,121,87,0,87
+2025-03-28,Friday,Peony,9,26,79,53
+2025-03-28,Friday,Pink rose,11,13,0,13
+2025-03-28,Friday,Red rose,0,24,21,3
+2025-03-28,Friday,Sunflower,0,37,35,2
+2025-03-28,Friday,Tulip,0,107,115,8
+2025-03-28,Friday,White rose,34,27,25,2
+2025-03-29,Saturday,Baby's breath,83,153,122,31
+2025-03-29,Saturday,Carnation,50,99,115,16
+2025-03-29,Saturday,Daisy,156,50,33,17
+2025-03-29,Saturday,Hydrangea,56,41,26,15
+2025-03-29,Saturday,Lily,139,86,117,31
+2025-03-29,Saturday,Lisianthus,117,76,86,10
+2025-03-29,Saturday,Peony,62,54,45,9
+2025-03-29,Saturday,Pink rose,22,30,0,30
+2025-03-29,Saturday,Red rose,21,43,80,37
+2025-03-29,Saturday,Sunflower,0,58,49,9
+2025-03-29,Saturday,Tulip,206,91,259,168
+2025-03-29,Saturday,White rose,9,38,25,13
+2025-03-30,Sunday,Baby's breath,229,135,363,228
+2025-03-30,Sunday,Carnation,128,113,136,23
+2025-03-30,Sunday,Daisy,21,51,155,104
+2025-03-30,Sunday,Hydrangea,0,40,8,32
+2025-03-30,Sunday,Lily,74,95,76,19
+2025-03-30,Sunday,Lisianthus,89,89,79,10
+2025-03-30,Sunday,Peony,32,50,109,59
+2025-03-30,Sunday,Pink rose,26,26,0,26
+2025-03-30,Sunday,Red rose,46,52,34,18
+2025-03-30,Sunday,Sunflower,54,56,63,7
+2025-03-30,Sunday,Tulip,0,122,66,56
+2025-03-30,Sunday,White rose,15,33,0,33
+2025-03-31,Monday,Baby's breath,109,180,252,72
+2025-03-31,Monday,Carnation,93,101,36,65
+2025-03-31,Monday,Daisy,57,61,0,61
+2025-03-31,Monday,Hydrangea,0,16,18,2
+2025-03-31,Monday,Lily,30,72,24,48
+2025-03-31,Monday,Lisianthus,56,71,60,11
+2025-03-31,Monday,Peony,27,49,107,58
+2025-03-31,Monday,Pink rose,0,11,27,16
+2025-03-31,Monday,Red rose,4,26,26,0
+2025-03-31,Monday,Sunflower,0,44,44,0
+2025-03-31,Monday,Tulip,40,65,86,21
+2025-03-31,Monday,White rose,0,12,0,12
+2025-04-01,Tuesday,Baby's breath,172,160,384,224
+2025-04-01,Tuesday,Carnation,81,80,88,8
+2025-04-01,Tuesday,Daisy,81,27,17,10
+2025-04-01,Tuesday,Hydrangea,68,20,49,29
+2025-04-01,Tuesday,Lily,0,60,122,62
+2025-04-01,Tuesday,Lisianthus,133,68,228,160
+2025-04-01,Tuesday,Peony,71,53,0,53
+2025-04-01,Tuesday,Pink rose,46,15,38,23
+2025-04-01,Tuesday,Red rose,41,27,79,52
+2025-04-01,Tuesday,Sunflower,0,42,61,19
+2025-04-01,Tuesday,Tulip,38,71,0,71
+2025-04-01,Tuesday,White rose,14,12,59,47
+2025-04-02,Wednesday,Baby's breath,72,191,304,113
+2025-04-02,Wednesday,Carnation,26,89,224,135
+2025-04-02,Wednesday,Daisy,21,29,53,24
+2025-04-02,Wednesday,Hydrangea,25,26,45,19
+2025-04-02,Wednesday,Lily,9,84,83,1
+2025-04-02,Wednesday,Lisianthus,100,106,132,26
+2025-04-02,Wednesday,Peony,117,30,45,15
+2025-04-02,Wednesday,Pink rose,0,11,0,11
+2025-04-02,Wednesday,Red rose,0,42,52,10
+2025-04-02,Wednesday,Sunflower,65,44,57,13
+2025-04-02,Wednesday,Tulip,19,50,0,50
+2025-04-02,Wednesday,White rose,9,21,0,21
+2025-04-03,Thursday,Baby's breath,87,181,0,181
+2025-04-03,Thursday,Carnation,66,126,96,30
+2025-04-03,Thursday,Daisy,14,36,0,36
+2025-04-03,Thursday,Hydrangea,15,31,0,31
+2025-04-03,Thursday,Lily,37,82,40,42
+2025-04-03,Thursday,Lisianthus,124,91,25,66
+2025-04-03,Thursday,Peony,42,41,133,92
+2025-04-03,Thursday,Pink rose,13,5,34,29
+2025-04-03,Thursday,Red rose,10,38,72,34
+2025-04-03,Thursday,Sunflower,16,46,39,7
+2025-04-03,Thursday,Tulip,262,46,43,3
+2025-04-03,Thursday,White rose,60,10,15,5
+2025-04-04,Friday,Baby's breath,162,118,88,30
+2025-04-04,Friday,Carnation,31,103,111,8
+2025-04-04,Friday,Daisy,0,26,0,26
+2025-04-04,Friday,Hydrangea,13,26,0,26
+2025-04-04,Friday,Lily,52,74,0,74
+2025-04-04,Friday,Lisianthus,0,70,80,10
+2025-04-04,Friday,Peony,79,80,70,10
+2025-04-04,Friday,Pink rose,0,16,0,16
+2025-04-04,Friday,Red rose,21,48,0,48
+2025-04-04,Friday,Sunflower,35,43,40,3
+2025-04-04,Friday,Tulip,115,57,0,57
+2025-04-04,Friday,White rose,25,15,34,19
+2025-04-05,Saturday,Baby's breath,122,153,187,34
+2025-04-05,Saturday,Carnation,115,124,108,16
+2025-04-05,Saturday,Daisy,33,45,77,32
+2025-04-05,Saturday,Hydrangea,26,39,187,148
+2025-04-05,Saturday,Lily,117,81,286,205
+2025-04-05,Saturday,Lisianthus,86,101,175,74
+2025-04-05,Saturday,Peony,45,92,252,160
+2025-04-05,Saturday,Pink rose,0,27,0,27
+2025-04-05,Saturday,Red rose,80,52,121,69
+2025-04-05,Saturday,Sunflower,49,62,120,58
+2025-04-05,Saturday,Tulip,259,64,46,18
+2025-04-05,Saturday,White rose,25,36,0,36
+2025-04-06,Sunday,Baby's breath,363,168,477,309
+2025-04-06,Sunday,Carnation,136,119,115,4
+2025-04-06,Sunday,Daisy,155,51,0,51
+2025-04-06,Sunday,Hydrangea,8,81,35,46
+2025-04-06,Sunday,Lily,76,141,282,141
+2025-04-06,Sunday,Lisianthus,79,119,173,54
+2025-04-06,Sunday,Peony,109,129,44,85
+2025-04-06,Sunday,Pink rose,0,22,103,81
+2025-04-06,Sunday,Red rose,34,75,85,10
+2025-04-06,Sunday,Sunflower,63,77,0,77
+2025-04-06,Sunday,Tulip,66,61,210,149
+2025-04-06,Sunday,White rose,0,25,0,25
+2025-04-07,Monday,Baby's breath,252,218,56,162
+2025-04-07,Monday,Carnation,36,104,94,10
+2025-04-07,Monday,Daisy,0,18,87,69
+2025-04-07,Monday,Hydrangea,18,37,186,149
+2025-04-07,Monday,Lily,24,131,70,61
+2025-04-07,Monday,Lisianthus,60,106,172,66
+2025-04-07,Monday,Peony,107,63,166,103
+2025-04-07,Monday,Pink rose,27,30,62,32
+2025-04-07,Monday,Red rose,26,57,137,80
+2025-04-07,Monday,Sunflower,44,33,105,72
+2025-04-07,Monday,Tulip,86,86,74,12
+2025-04-07,Monday,White rose,0,9,0,9
+2025-04-08,Tuesday,Baby's breath,384,125,120,5
+2025-04-08,Tuesday,Carnation,88,99,158,59
+2025-04-08,Tuesday,Daisy,17,41,0,41
+2025-04-08,Tuesday,Hydrangea,49,72,58,14
+2025-04-08,Tuesday,Lily,122,94,48,46
+2025-04-08,Tuesday,Lisianthus,228,110,82,28
+2025-04-08,Tuesday,Peony,0,91,123,32
+2025-04-08,Tuesday,Pink rose,38,26,0,26
+2025-04-08,Tuesday,Red rose,79,72,60,12
+2025-04-08,Tuesday,Sunflower,61,57,58,1
+2025-04-08,Tuesday,Tulip,0,66,66,0
+2025-04-08,Tuesday,White rose,59,8,0,8
+2025-04-09,Wednesday,Baby's breath,304,129,225,96
+2025-04-09,Wednesday,Carnation,224,109,96,13
+2025-04-09,Wednesday,Daisy,53,18,103,85
+2025-04-09,Wednesday,Hydrangea,45,43,0,43
+2025-04-09,Wednesday,Lily,83,87,131,44
+2025-04-09,Wednesday,Lisianthus,132,85,247,162
+2025-04-09,Wednesday,Peony,45,89,0,89
+2025-04-09,Wednesday,Pink rose,0,10,7,3
+2025-04-09,Wednesday,Red rose,52,52,0,52
+2025-04-09,Wednesday,Sunflower,57,48,46,2
+2025-04-09,Wednesday,Tulip,0,60,0,60
+2025-04-09,Wednesday,White rose,0,6,83,77
+2025-04-10,Thursday,Baby's breath,0,157,81,76
+2025-04-10,Thursday,Carnation,96,97,195,98
+2025-04-10,Thursday,Daisy,0,44,0,44
+2025-04-10,Thursday,Hydrangea,0,30,73,43
+2025-04-10,Thursday,Lily,40,111,62,49
+2025-04-10,Thursday,Lisianthus,25,128,106,22
+2025-04-10,Thursday,Peony,133,64,20,44
+2025-04-10,Thursday,Pink rose,34,16,0,16
+2025-04-10,Thursday,Red rose,72,43,0,43
+2025-04-10,Thursday,Sunflower,39,47,18,29
+2025-04-10,Thursday,Tulip,43,50,136,86
+2025-04-10,Thursday,White rose,15,27,0,27
+2025-04-11,Friday,Baby's breath,88,129,412,283
+2025-04-11,Friday,Carnation,111,123,112,11
+2025-04-11,Friday,Daisy,0,25,63,38
+2025-04-11,Friday,Hydrangea,0,49,7,42
+2025-04-11,Friday,Lily,0,103,0,103
+2025-04-11,Friday,Lisianthus,80,101,195,94
+2025-04-11,Friday,Peony,70,54,6,48
+2025-04-11,Friday,Pink rose,0,18,153,135
+2025-04-11,Friday,Red rose,0,48,76,28
+2025-04-11,Friday,Sunflower,40,43,10,33
+2025-04-11,Friday,Tulip,0,79,345,266
+2025-04-11,Friday,White rose,34,11,0,11
+2025-04-12,Saturday,Baby's breath,187,222,140,82
+2025-04-12,Saturday,Carnation,108,126,179,53
+2025-04-12,Saturday,Daisy,77,57,22,35
+2025-04-12,Saturday,Hydrangea,187,45,96,51
+2025-04-12,Saturday,Lily,286,102,225,123
+2025-04-12,Saturday,Lisianthus,175,141,209,68
+2025-04-12,Saturday,Peony,252,60,0,60
+2025-04-12,Saturday,Pink rose,0,72,57,15
+2025-04-12,Saturday,Red rose,121,80,47,33
+2025-04-12,Saturday,Sunflower,120,57,65,8
+2025-04-12,Saturday,Tulip,46,152,195,43
+2025-04-12,Saturday,White rose,0,28,0,28
+2025-04-13,Sunday,Baby's breath,477,155,108,47
+2025-04-13,Sunday,Carnation,115,137,262,125
+2025-04-13,Sunday,Daisy,0,48,234,186
+2025-04-13,Sunday,Hydrangea,35,57,71,14
+2025-04-13,Sunday,Lily,282,143,25,118
+2025-04-13,Sunday,Lisianthus,173,140,139,1
+2025-04-13,Sunday,Peony,44,49,256,207
+2025-04-13,Sunday,Pink rose,103,46,98,52
+2025-04-13,Sunday,Red rose,85,69,142,73
+2025-04-13,Sunday,Sunflower,0,66,21,45
+2025-04-13,Sunday,Tulip,210,116,82,34
+2025-04-13,Sunday,White rose,0,23,10,13
+2025-04-14,Monday,Baby's breath,56,130,22,108
+2025-04-14,Monday,Carnation,94,142,155,13
+2025-04-14,Monday,Daisy,87,79,101,22
+2025-04-14,Monday,Hydrangea,186,36,15,21
+2025-04-14,Monday,Lily,70,84,17,67
+2025-04-14,Monday,Lisianthus,172,109,117,8
+2025-04-14,Monday,Peony,166,101,99,2
+2025-04-14,Monday,Pink rose,62,39,10,29
+2025-04-14,Monday,Red rose,137,69,115,46
+2025-04-14,Monday,Sunflower,105,37,138,101
+2025-04-14,Monday,Tulip,74,74,162,88
+2025-04-14,Monday,White rose,0,15,0,15
+2025-04-15,Tuesday,Baby's breath,120,109,97,12
+2025-04-15,Tuesday,Carnation,158,122,41,81
+2025-04-15,Tuesday,Daisy,0,56,39,17
+2025-04-15,Tuesday,Hydrangea,58,24,77,53
+2025-04-15,Tuesday,Lily,48,81,169,88
+2025-04-15,Tuesday,Lisianthus,82,108,135,27
+2025-04-15,Tuesday,Peony,123,86,91,5
+2025-04-15,Tuesday,Pink rose,0,22,49,27
+2025-04-15,Tuesday,Red rose,60,67,18,49
+2025-04-15,Tuesday,Sunflower,58,66,65,1
+2025-04-15,Tuesday,Tulip,66,93,75,18
+2025-04-15,Tuesday,White rose,0,14,43,29
+2025-04-16,Wednesday,Baby's breath,225,116,0,116
+2025-04-16,Wednesday,Carnation,96,96,43,53
+2025-04-16,Wednesday,Daisy,103,39,0,39
+2025-04-16,Wednesday,Hydrangea,0,32,41,9
+2025-04-16,Wednesday,Lily,131,110,96,14
+2025-04-16,Wednesday,Lisianthus,247,107,136,29
+2025-04-16,Wednesday,Peony,0,93,21,72
+2025-04-16,Wednesday,Pink rose,7,29,0,29
+2025-04-16,Wednesday,Red rose,0,44,37,7
+2025-04-16,Wednesday,Sunflower,46,48,27,21
+2025-04-16,Wednesday,Tulip,0,77,169,92
+2025-04-16,Wednesday,White rose,83,19,62,43
+2025-04-17,Thursday,Baby's breath,81,91,103,12
+2025-04-17,Thursday,Carnation,195,93,75,18
+2025-04-17,Thursday,Daisy,0,32,100,68
+2025-04-17,Thursday,Hydrangea,73,28,79,51
+2025-04-17,Thursday,Lily,62,96,72,24
+2025-04-17,Thursday,Lisianthus,106,107,36,71
+2025-04-17,Thursday,Peony,20,88,0,88
+2025-04-17,Thursday,Pink rose,0,20,0,20
+2025-04-17,Thursday,Red rose,0,52,130,78
+2025-04-17,Thursday,Sunflower,18,41,45,4
+2025-04-17,Thursday,Tulip,136,100,0,100
+2025-04-17,Thursday,White rose,0,27,0,27
+2025-04-18,Friday,Baby's breath,412,111,66,45
+2025-04-18,Friday,Carnation,112,101,93,8
+2025-04-18,Friday,Daisy,63,57,0,57
+2025-04-18,Friday,Hydrangea,7,41,45,4
+2025-04-18,Friday,Lily,0,94,106,12
+2025-04-18,Friday,Lisianthus,195,84,61,23
+2025-04-18,Friday,Peony,6,98,41,57
+2025-04-18,Friday,Pink rose,153,18,132,114
+2025-04-18,Friday,Red rose,76,74,81,7
+2025-04-18,Friday,Sunflower,10,48,36,12
+2025-04-18,Friday,Tulip,345,58,84,26
+2025-04-18,Friday,White rose,0,16,17,1
+2025-04-19,Saturday,Baby's breath,140,120,178,58
+2025-04-19,Saturday,Carnation,179,121,116,5
+2025-04-19,Saturday,Daisy,22,55,170,115
+2025-04-19,Saturday,Hydrangea,96,63,52,11
+2025-04-19,Saturday,Lily,225,121,261,140
+2025-04-19,Saturday,Lisianthus,209,104,235,131
+2025-04-19,Saturday,Peony,0,131,37,94
+2025-04-19,Saturday,Pink rose,57,67,18,49
+2025-04-19,Saturday,Red rose,47,87,29,58
+2025-04-19,Saturday,Sunflower,65,68,83,15
+2025-04-19,Saturday,Tulip,195,91,0,91
+2025-04-19,Saturday,White rose,0,41,38,3
+2025-04-20,Sunday,Baby's breath,108,145,129,16
+2025-04-20,Sunday,Carnation,262,118,136,18
+2025-04-20,Sunday,Daisy,234,83,44,39
+2025-04-20,Sunday,Hydrangea,71,57,0,57
+2025-04-20,Sunday,Lily,25,155,160,5
+2025-04-20,Sunday,Lisianthus,139,139,0,139
+2025-04-20,Sunday,Peony,256,114,15,99
+2025-04-20,Sunday,Pink rose,98,38,0,38
+2025-04-20,Sunday,Red rose,142,67,71,4
+2025-04-20,Sunday,Sunflower,21,72,0,72
+2025-04-20,Sunday,Tulip,82,67,78,11
+2025-04-20,Sunday,White rose,10,40,112,72
+2025-04-21,Monday,Baby's breath,22,115,198,83
+2025-04-21,Monday,Carnation,155,105,105,0
+2025-04-21,Monday,Daisy,101,39,110,71
+2025-04-21,Monday,Hydrangea,15,31,21,10
+2025-04-21,Monday,Lily,17,118,18,100
+2025-04-21,Monday,Lisianthus,117,70,259,189
+2025-04-21,Monday,Peony,99,83,99,16
+2025-04-21,Monday,Pink rose,10,17,9,8
+2025-04-21,Monday,Red rose,115,57,0,57
+2025-04-21,Monday,Sunflower,138,37,71,34
+2025-04-21,Monday,Tulip,162,71,0,71
+2025-04-21,Monday,White rose,0,40,64,24
+2025-04-22,Tuesday,Baby's breath,97,137,68,69
+2025-04-22,Tuesday,Carnation,41,102,94,8
+2025-04-22,Tuesday,Daisy,39,55,52,3
+2025-04-22,Tuesday,Hydrangea,77,34,34,0
+2025-04-22,Tuesday,Lily,169,87,122,35
+2025-04-22,Tuesday,Lisianthus,135,128,28,100
+2025-04-22,Tuesday,Peony,91,84,23,61
+2025-04-22,Tuesday,Pink rose,49,19,111,92
+2025-04-22,Tuesday,Red rose,18,41,53,12
+2025-04-22,Tuesday,Sunflower,65,52,20,32
+2025-04-22,Tuesday,Tulip,75,51,135,84
+2025-04-22,Tuesday,White rose,43,33,128,95
+2025-04-23,Wednesday,Baby's breath,0,110,343,233
+2025-04-23,Wednesday,Carnation,43,99,77,22
+2025-04-23,Wednesday,Daisy,0,44,0,44
+2025-04-23,Wednesday,Hydrangea,41,40,17,23
+2025-04-23,Wednesday,Lily,96,109,41,68
+2025-04-23,Wednesday,Lisianthus,136,77,44,33
+2025-04-23,Wednesday,Peony,21,54,185,131
+2025-04-23,Wednesday,Pink rose,0,40,24,16
+2025-04-23,Wednesday,Red rose,37,48,0,48
+2025-04-23,Wednesday,Sunflower,27,39,5,34
+2025-04-23,Wednesday,Tulip,169,76,96,20
+2025-04-23,Wednesday,White rose,62,47,93,46
+2025-04-24,Thursday,Baby's breath,103,175,77,98
+2025-04-24,Thursday,Carnation,75,98,107,9
+2025-04-24,Thursday,Daisy,100,31,92,61
+2025-04-24,Thursday,Hydrangea,79,32,94,62
+2025-04-24,Thursday,Lily,72,91,214,123
+2025-04-24,Thursday,Lisianthus,36,80,154,74
+2025-04-24,Thursday,Peony,0,89,48,41
+2025-04-24,Thursday,Pink rose,0,25,0,25
+2025-04-24,Thursday,Red rose,130,34,63,29
+2025-04-24,Thursday,Sunflower,45,40,38,2
+2025-04-24,Thursday,Tulip,0,84,52,32
+2025-04-24,Thursday,White rose,0,45,0,45
+2025-04-25,Friday,Baby's breath,66,127,37,90
+2025-04-25,Friday,Carnation,93,107,269,162
+2025-04-25,Friday,Daisy,0,56,0,56
+2025-04-25,Friday,Hydrangea,45,50,81,31
+2025-04-25,Friday,Lily,106,134,97,37
+2025-04-25,Friday,Lisianthus,61,109,116,7
+2025-04-25,Friday,Peony,41,63,124,61
+2025-04-25,Friday,Pink rose,132,21,0,21
+2025-04-25,Friday,Red rose,81,51,39,12
+2025-04-25,Friday,Sunflower,36,51,36,15
+2025-04-25,Friday,Tulip,84,72,73,1
+2025-04-25,Friday,White rose,17,27,0,27
+2025-04-26,Saturday,Baby's breath,178,130,101,29
+2025-04-26,Saturday,Carnation,116,165,53,112
+2025-04-26,Saturday,Daisy,170,51,0,51
+2025-04-26,Saturday,Hydrangea,52,60,10,50
+2025-04-26,Saturday,Lily,261,128,201,73
+2025-04-26,Saturday,Lisianthus,235,119,79,40
+2025-04-26,Saturday,Peony,37,104,78,26
+2025-04-26,Saturday,Pink rose,18,38,43,5
+2025-04-26,Saturday,Red rose,29,65,61,4
+2025-04-26,Saturday,Sunflower,83,67,12,55
+2025-04-26,Saturday,Tulip,0,92,230,138
+2025-04-26,Saturday,White rose,38,42,47,5
+2025-04-27,Sunday,Baby's breath,129,136,226,90
+2025-04-27,Sunday,Carnation,136,114,131,17
+2025-04-27,Sunday,Daisy,44,47,154,107
+2025-04-27,Sunday,Hydrangea,0,42,62,20
+2025-04-27,Sunday,Lily,160,143,79,64
+2025-04-27,Sunday,Lisianthus,0,105,238,133
+2025-04-27,Sunday,Peony,15,86,89,3
+2025-04-27,Sunday,Pink rose,0,44,36,8
+2025-04-27,Sunday,Red rose,71,64,58,6
+2025-04-27,Sunday,Sunflower,0,55,35,20
+2025-04-27,Sunday,Tulip,78,122,0,122
+2025-04-27,Sunday,White rose,112,44,49,5
+2025-04-28,Monday,Baby's breath,198,144,149,5
+2025-04-28,Monday,Carnation,105,114,179,65
+2025-04-28,Monday,Daisy,110,63,36,27
+2025-04-28,Monday,Hydrangea,21,40,0,40
+2025-04-28,Monday,Lily,18,104,108,4
+2025-04-28,Monday,Lisianthus,259,124,107,17
+2025-04-28,Monday,Peony,99,85,114,29
+2025-04-28,Monday,Pink rose,9,25,49,24
+2025-04-28,Monday,Red rose,0,50,44,6
+2025-04-28,Monday,Sunflower,71,43,51,8
+2025-04-28,Monday,Tulip,0,55,99,44
+2025-04-28,Monday,White rose,64,27,59,32
+2025-04-29,Tuesday,Baby's breath,68,130,65,65
+2025-04-29,Tuesday,Carnation,94,126,162,36
+2025-04-29,Tuesday,Daisy,52,37,73,36
+2025-04-29,Tuesday,Hydrangea,34,30,66,36
+2025-04-29,Tuesday,Lily,122,110,70,40
+2025-04-29,Tuesday,Lisianthus,28,100,101,1
+2025-04-29,Tuesday,Peony,23,101,13,88
+2025-04-29,Tuesday,Pink rose,111,28,27,1
+2025-04-29,Tuesday,Red rose,53,48,57,9
+2025-04-29,Tuesday,Sunflower,20,48,21,27
+2025-04-29,Tuesday,Tulip,135,77,98,21
+2025-04-29,Tuesday,White rose,128,29,70,41
+2025-04-30,Wednesday,Baby's breath,343,98,83,15
+2025-04-30,Wednesday,Carnation,77,123,81,42
+2025-04-30,Wednesday,Daisy,0,43,0,43
+2025-04-30,Wednesday,Hydrangea,17,36,77,41
+2025-04-30,Wednesday,Lily,41,97,101,4
+2025-04-30,Wednesday,Lisianthus,44,101,191,90
+2025-04-30,Wednesday,Peony,185,67,123,56
+2025-04-30,Wednesday,Pink rose,24,19,0,19
+2025-04-30,Wednesday,Red rose,0,48,124,76
+2025-04-30,Wednesday,Sunflower,5,40,102,62
+2025-04-30,Wednesday,Tulip,96,74,245,171
+2025-04-30,Wednesday,White rose,93,30,0,30
+2025-05-01,Thursday,Baby's breath,77,104,286,182
+2025-05-01,Thursday,Carnation,107,107,247,140
+2025-05-01,Thursday,Daisy,92,28,0,28
+2025-05-01,Thursday,Hydrangea,94,45,0,45
+2025-05-01,Thursday,Lily,214,104,69,35
+2025-05-01,Thursday,Lisianthus,154,123,74,49
+2025-05-01,Thursday,Peony,48,92,76,16
+2025-05-01,Thursday,Pink rose,0,14,0,14
+2025-05-01,Thursday,Red rose,63,67,0,67
+2025-05-01,Thursday,Sunflower,38,60,79,19
+2025-05-01,Thursday,Tulip,52,107,0,107
+2025-05-01,Thursday,White rose,0,15,115,100
+2025-05-02,Friday,Baby's breath,37,158,124,34
+2025-05-02,Friday,Carnation,269,146,119,27
+2025-05-02,Friday,Daisy,0,29,0,29
+2025-05-02,Friday,Hydrangea,81,31,0,31
+2025-05-02,Friday,Lily,97,99,76,23
+2025-05-02,Friday,Lisianthus,116,100,0,100
+2025-05-02,Friday,Peony,124,82,107,25
+2025-05-02,Friday,Pink rose,0,18,88,70
+2025-05-02,Friday,Red rose,39,42,38,4
+2025-05-02,Friday,Sunflower,36,60,63,3
+2025-05-02,Friday,Tulip,73,60,66,6
+2025-05-02,Friday,White rose,0,48,0,48
+2025-05-03,Saturday,Baby's breath,101,144,38,106
+2025-05-03,Saturday,Carnation,53,140,264,124
+2025-05-03,Saturday,Daisy,0,50,101,51
+2025-05-03,Saturday,Hydrangea,10,52,115,63
+2025-05-03,Saturday,Lily,201,123,291,168
+2025-05-03,Saturday,Lisianthus,79,102,162,60
+2025-05-03,Saturday,Peony,78,99,126,27
+2025-05-03,Saturday,Pink rose,43,55,0,55
+2025-05-03,Saturday,Red rose,61,65,36,29
+2025-05-03,Saturday,Sunflower,12,79,116,37
+2025-05-03,Saturday,Tulip,230,88,0,88
+2025-05-03,Saturday,White rose,47,41,40,1
+2025-05-04,Sunday,Baby's breath,226,116,208,92
+2025-05-04,Sunday,Carnation,131,170,250,80
+2025-05-04,Sunday,Daisy,154,65,21,44
+2025-05-04,Sunday,Hydrangea,62,70,102,32
+2025-05-04,Sunday,Lily,79,168,137,31
+2025-05-04,Sunday,Lisianthus,238,128,0,128
+2025-05-04,Sunday,Peony,89,103,117,14
+2025-05-04,Sunday,Pink rose,36,31,0,31
+2025-05-04,Sunday,Red rose,58,65,38,27
+2025-05-04,Sunday,Sunflower,35,87,59,28
+2025-05-04,Sunday,Tulip,0,68,65,3
+2025-05-04,Sunday,White rose,49,50,0,50
+2025-05-05,Monday,Baby's breath,149,134,159,25
+2025-05-05,Monday,Carnation,179,154,132,22
+2025-05-05,Monday,Daisy,36,32,45,13
+2025-05-05,Monday,Hydrangea,0,49,119,70
+2025-05-05,Monday,Lily,108,119,322,203
+2025-05-05,Monday,Lisianthus,107,77,0,77
+2025-05-05,Monday,Peony,114,80,25,55
+2025-05-05,Monday,Pink rose,49,13,55,42
+2025-05-05,Monday,Red rose,44,49,67,18
+2025-05-05,Monday,Sunflower,51,62,31,31
+2025-05-05,Monday,Tulip,99,61,67,6
+2025-05-05,Monday,White rose,59,26,0,26
+2025-05-06,Tuesday,Baby's breath,65,127,40,87
+2025-05-06,Tuesday,Carnation,162,130,250,120
+2025-05-06,Tuesday,Daisy,73,38,0,38
+2025-05-06,Tuesday,Hydrangea,66,60,0,60
+2025-05-06,Tuesday,Lily,70,169,223,54
+2025-05-06,Tuesday,Lisianthus,101,72,102,30
+2025-05-06,Tuesday,Peony,13,56,41,15
+2025-05-06,Tuesday,Pink rose,27,34,44,10
+2025-05-06,Tuesday,Red rose,57,57,46,11
+2025-05-06,Tuesday,Sunflower,21,55,25,30
+2025-05-06,Tuesday,Tulip,98,58,33,25
+2025-05-06,Tuesday,White rose,70,28,54,26
+2025-05-07,Wednesday,Baby's breath,83,103,305,202
+2025-05-07,Wednesday,Carnation,81,157,446,289
+2025-05-07,Wednesday,Daisy,0,27,0,27
+2025-05-07,Wednesday,Hydrangea,77,32,0,32
+2025-05-07,Wednesday,Lily,101,154,1126,972
+2025-05-07,Wednesday,Lisianthus,191,84,63,21
+2025-05-07,Wednesday,Peony,123,70,0,70
+2025-05-07,Wednesday,Pink rose,0,34,0,34
+2025-05-07,Wednesday,Red rose,124,48,0,48
+2025-05-07,Wednesday,Sunflower,102,48,104,56
+2025-05-07,Wednesday,Tulip,245,40,0,40
+2025-05-07,Wednesday,White rose,0,39,91,52
+2025-05-08,Thursday,Baby's breath,286,187,478,291
+2025-05-08,Thursday,Carnation,247,238,458,220
+2025-05-08,Thursday,Daisy,0,57,0,57
+2025-05-08,Thursday,Hydrangea,0,64,10,54
+2025-05-08,Thursday,Lily,69,414,297,117
+2025-05-08,Thursday,Lisianthus,74,105,332,227
+2025-05-08,Thursday,Peony,76,86,0,86
+2025-05-08,Thursday,Pink rose,0,55,40,15
+2025-05-08,Thursday,Red rose,0,70,0,70
+2025-05-08,Thursday,Sunflower,79,94,53,41
+2025-05-08,Thursday,Tulip,0,59,0,59
+2025-05-08,Thursday,White rose,115,74,81,7
+2025-05-09,Friday,Baby's breath,124,267,445,178
+2025-05-09,Friday,Carnation,119,285,345,60
+2025-05-09,Friday,Daisy,0,86,101,15
+2025-05-09,Friday,Hydrangea,0,93,77,16
+2025-05-09,Friday,Lily,76,288,565,277
+2025-05-09,Friday,Lisianthus,0,203,221,18
+2025-05-09,Friday,Peony,107,120,58,62
+2025-05-09,Friday,Pink rose,88,92,62,30
+2025-05-09,Friday,Red rose,38,100,67,33
+2025-05-09,Friday,Sunflower,63,112,119,7
+2025-05-09,Friday,Tulip,66,87,61,26
+2025-05-09,Friday,White rose,0,102,76,26
+2025-05-10,Saturday,Baby's breath,38,321,1532,1211
+2025-05-10,Saturday,Carnation,264,311,616,305
+2025-05-10,Saturday,Daisy,101,155,134,21
+2025-05-10,Saturday,Hydrangea,115,150,0,150
+2025-05-10,Saturday,Lily,291,409,771,362
+2025-05-10,Saturday,Lisianthus,162,229,338,109
+2025-05-10,Saturday,Peony,126,192,55,137
+2025-05-10,Saturday,Pink rose,0,144,80,64
+2025-05-10,Saturday,Red rose,36,162,195,33
+2025-05-10,Saturday,Sunflower,116,171,96,75
+2025-05-10,Saturday,Tulip,0,146,14,132
+2025-05-10,Saturday,White rose,40,147,70,77
+2025-05-11,Sunday,Baby's breath,208,620,462,158
+2025-05-11,Sunday,Carnation,250,407,1026,619
+2025-05-11,Sunday,Daisy,21,189,115,74
+2025-05-11,Sunday,Hydrangea,102,155,46,109
+2025-05-11,Sunday,Lily,137,502,617,115
+2025-05-11,Sunday,Lisianthus,0,287,190,97
+2025-05-11,Sunday,Peony,117,210,110,100
+2025-05-11,Sunday,Pink rose,0,173,119,54
+2025-05-11,Sunday,Red rose,38,212,272,60
+2025-05-11,Sunday,Sunflower,59,191,198,7
+2025-05-11,Sunday,Tulip,65,154,39,115
+2025-05-11,Sunday,White rose,0,170,0,170
+2025-05-12,Monday,Baby's breath,159,366,151,215
+2025-05-12,Monday,Carnation,132,478,288,190
+2025-05-12,Monday,Daisy,45,141,34,107
+2025-05-12,Monday,Hydrangea,119,123,159,36
+2025-05-12,Monday,Lily,322,445,821,376
+2025-05-12,Monday,Lisianthus,0,215,45,170
+2025-05-12,Monday,Peony,25,174,29,145
+2025-05-12,Monday,Pink rose,55,138,38,100
+2025-05-12,Monday,Red rose,67,191,169,22
+2025-05-12,Monday,Sunflower,31,173,190,17
+2025-05-12,Monday,Tulip,67,116,6,110
+2025-05-12,Monday,White rose,0,111,0,111
+2025-05-13,Tuesday,Baby's breath,40,280,335,55
+2025-05-13,Tuesday,Carnation,250,302,588,286
+2025-05-13,Tuesday,Daisy,0,94,99,5
+2025-05-13,Tuesday,Hydrangea,0,121,0,121
+2025-05-13,Tuesday,Lily,223,491,222,269
+2025-05-13,Tuesday,Lisianthus,102,158,245,87
+2025-05-13,Tuesday,Peony,41,121,0,121
+2025-05-13,Tuesday,Pink rose,44,91,13,78
+2025-05-13,Tuesday,Red rose,46,145,103,42
+2025-05-13,Tuesday,Sunflower,25,151,0,151
+2025-05-13,Tuesday,Tulip,33,79,41,38
+2025-05-13,Tuesday,White rose,54,83,0,83
+2025-05-14,Wednesday,Baby's breath,305,293,181,112
+2025-05-14,Wednesday,Carnation,446,343,172,171
+2025-05-14,Wednesday,Daisy,0,81,42,39
+2025-05-14,Wednesday,Hydrangea,0,57,60,3
+2025-05-14,Wednesday,Lily,1126,323,171,152
+2025-05-14,Wednesday,Lisianthus,63,176,0,176
+2025-05-14,Wednesday,Peony,0,72,132,60
+2025-05-14,Wednesday,Pink rose,0,54,0,54
+2025-05-14,Wednesday,Red rose,0,108,71,37
+2025-05-14,Wednesday,Sunflower,104,79,60,19
+2025-05-14,Wednesday,Tulip,0,60,9,51
+2025-05-14,Wednesday,White rose,91,48,0,48
+2025-05-15,Thursday,Baby's breath,478,229,41,188
+2025-05-15,Thursday,Carnation,458,225,231,6
+2025-05-15,Thursday,Daisy,0,44,17,27
+2025-05-15,Thursday,Hydrangea,10,44,169,125
+2025-05-15,Thursday,Lily,297,277,182,95
+2025-05-15,Thursday,Lisianthus,332,89,93,4
+2025-05-15,Thursday,Peony,0,80,100,20
+2025-05-15,Thursday,Pink rose,40,24,84,60
+2025-05-15,Thursday,Red rose,0,75,108,33
+2025-05-15,Thursday,Sunflower,53,64,42,22
+2025-05-15,Thursday,Tulip,0,25,0,25
+2025-05-15,Thursday,White rose,81,19,69,50
+2025-05-16,Friday,Baby's breath,445,186,115,71
+2025-05-16,Friday,Carnation,345,233,350,117
+2025-05-16,Friday,Daisy,101,39,14,25
+2025-05-16,Friday,Hydrangea,77,81,23,58
+2025-05-16,Friday,Lily,565,266,330,64
+2025-05-16,Friday,Lisianthus,221,105,101,4
+2025-05-16,Friday,Peony,58,79,21,58
+2025-05-16,Friday,Pink rose,62,46,34,12
+2025-05-16,Friday,Red rose,67,87,45,42
+2025-05-16,Friday,Sunflower,119,63,74,11
+2025-05-16,Friday,Tulip,61,25,30,5
+2025-05-16,Friday,White rose,76,36,0,36
+2025-05-17,Saturday,Baby's breath,1532,190,399,209
+2025-05-17,Saturday,Carnation,616,280,263,17
+2025-05-17,Saturday,Daisy,134,61,0,61
+2025-05-17,Saturday,Hydrangea,0,75,0,75
+2025-05-17,Saturday,Lily,771,306,297,9
+2025-05-17,Saturday,Lisianthus,338,126,138,12
+2025-05-17,Saturday,Peony,55,83,51,32
+2025-05-17,Saturday,Pink rose,80,61,0,61
+2025-05-17,Saturday,Red rose,195,95,88,7
+2025-05-17,Saturday,Sunflower,96,94,95,1
+2025-05-17,Saturday,Tulip,14,57,11,46
+2025-05-17,Saturday,White rose,70,47,0,47
+2025-05-18,Sunday,Baby's breath,462,246,307,61
+2025-05-18,Sunday,Carnation,1026,244,371,127
+2025-05-18,Sunday,Daisy,115,55,20,35
+2025-05-18,Sunday,Hydrangea,46,70,0,70
+2025-05-18,Sunday,Lily,617,281,78,203
+2025-05-18,Sunday,Lisianthus,190,131,219,88
+2025-05-18,Sunday,Peony,110,92,263,171
+2025-05-18,Sunday,Pink rose,119,53,266,213
+2025-05-18,Sunday,Red rose,272,109,0,109
+2025-05-18,Sunday,Sunflower,198,98,127,29
+2025-05-18,Sunday,Tulip,39,56,60,4
+2025-05-18,Sunday,White rose,0,46,90,44
+2025-05-19,Monday,Baby's breath,151,218,53,165
+2025-05-19,Monday,Carnation,288,255,55,200
+2025-05-19,Monday,Daisy,34,49,0,49
+2025-05-19,Monday,Hydrangea,159,55,119,64
+2025-05-19,Monday,Lily,821,202,147,55
+2025-05-19,Monday,Lisianthus,45,145,0,145
+2025-05-19,Monday,Peony,29,136,38,98
+2025-05-19,Monday,Pink rose,38,112,126,14
+2025-05-19,Monday,Red rose,169,77,0,77
+2025-05-19,Monday,Sunflower,190,94,154,60
+2025-05-19,Monday,Tulip,6,57,4,53
+2025-05-19,Monday,White rose,0,66,69,3
+2025-05-20,Tuesday,Baby's breath,335,160,0,160
+2025-05-20,Tuesday,Carnation,588,183,194,11
+2025-05-20,Tuesday,Daisy,99,51,0,51
+2025-05-20,Tuesday,Hydrangea,0,91,0,91
+2025-05-20,Tuesday,Lily,222,214,299,85
+2025-05-20,Tuesday,Lisianthus,245,97,215,118
+2025-05-20,Tuesday,Peony,0,103,55,48
+2025-05-20,Tuesday,Pink rose,13,102,0,102
+2025-05-20,Tuesday,Red rose,103,83,508,425
+2025-05-20,Tuesday,Sunflower,0,111,0,111
+2025-05-20,Tuesday,Tulip,41,53,34,19
+2025-05-20,Tuesday,White rose,0,70,0,70
+2025-05-21,Wednesday,Baby's breath,181,136,0,136
+2025-05-21,Wednesday,Carnation,172,204,280,76
+2025-05-21,Wednesday,Daisy,42,39,0,39
+2025-05-21,Wednesday,Hydrangea,60,56,29,27
+2025-05-21,Wednesday,Lily,171,245,197,48
+2025-05-21,Wednesday,Lisianthus,0,138,59,79
+2025-05-21,Wednesday,Peony,132,89,101,12
+2025-05-21,Wednesday,Pink rose,0,68,81,13
+2025-05-21,Wednesday,Red rose,71,203,247,44
+2025-05-21,Wednesday,Sunflower,60,69,0,69
+2025-05-21,Wednesday,Tulip,9,51,0,51
+2025-05-21,Wednesday,White rose,0,46,0,46
+2025-05-22,Thursday,Baby's breath,41,129,222,93
+2025-05-22,Thursday,Carnation,231,221,323,102
+2025-05-22,Thursday,Daisy,17,35,62,27
+2025-05-22,Thursday,Hydrangea,169,48,103,55
+2025-05-22,Thursday,Lily,182,208,80,128
+2025-05-22,Thursday,Lisianthus,93,103,195,92
+2025-05-22,Thursday,Peony,100,90,35,55
+2025-05-22,Thursday,Pink rose,84,86,83,3
+2025-05-22,Thursday,Red rose,108,155,432,277
+2025-05-22,Thursday,Sunflower,42,63,115,52
+2025-05-22,Thursday,Tulip,0,38,21,17
+2025-05-22,Thursday,White rose,69,38,121,83
+2025-05-23,Friday,Baby's breath,115,174,114,60
+2025-05-23,Friday,Carnation,350,225,100,125
+2025-05-23,Friday,Daisy,14,47,45,2
+2025-05-23,Friday,Hydrangea,23,70,58,12
+2025-05-23,Friday,Lily,330,176,218,42
+2025-05-23,Friday,Lisianthus,101,131,121,10
+2025-05-23,Friday,Peony,21,84,0,84
+2025-05-23,Friday,Pink rose,34,90,248,158
+2025-05-23,Friday,Red rose,45,211,509,298
+2025-05-23,Friday,Sunflower,74,84,15,69
+2025-05-23,Friday,Tulip,30,36,77,41
+2025-05-23,Friday,White rose,0,66,0,66
+2025-05-24,Saturday,Baby's breath,399,171,341,170
+2025-05-24,Saturday,Carnation,263,188,207,19
+2025-05-24,Saturday,Daisy,0,58,102,44
+2025-05-24,Saturday,Hydrangea,0,88,21,67
+2025-05-24,Saturday,Lily,297,219,172,47
+2025-05-24,Saturday,Lisianthus,138,130,0,130
+2025-05-24,Saturday,Peony,51,84,90,6
+2025-05-24,Saturday,Pink rose,0,151,38,113
+2025-05-24,Saturday,Red rose,88,260,100,160
+2025-05-24,Saturday,Sunflower,95,73,297,224
+2025-05-24,Saturday,Tulip,11,59,0,59
+2025-05-24,Saturday,White rose,0,52,13,39
+2025-05-25,Sunday,Baby's breath,307,202,290,88
+2025-05-25,Sunday,Carnation,371,208,305,97
+2025-05-25,Sunday,Daisy,20,67,61,6
+2025-05-25,Sunday,Hydrangea,0,69,130,61
+2025-05-25,Sunday,Lily,78,206,185,21
+2025-05-25,Sunday,Lisianthus,219,92,23,69
+2025-05-25,Sunday,Peony,263,94,41,53
+2025-05-25,Sunday,Pink rose,266,92,0,92
+2025-05-25,Sunday,Red rose,0,161,219,58
+2025-05-25,Sunday,Sunflower,127,136,54,82
+2025-05-25,Sunday,Tulip,60,35,0,35
+2025-05-25,Sunday,White rose,90,47,12,35
+2025-05-26,Monday,Baby's breath,53,175,417,242
+2025-05-26,Monday,Carnation,55,209,136,73
+2025-05-26,Monday,Daisy,0,42,34,8
+2025-05-26,Monday,Hydrangea,119,80,86,6
+2025-05-26,Monday,Lily,147,194,16,178
+2025-05-26,Monday,Lisianthus,0,76,42,34
+2025-05-26,Monday,Peony,38,74,53,21
+2025-05-26,Monday,Pink rose,126,63,10,53
+2025-05-26,Monday,Red rose,0,171,0,171
+2025-05-26,Monday,Sunflower,154,69,27,42
+2025-05-26,Monday,Tulip,4,18,53,35
+2025-05-26,Monday,White rose,69,25,88,63
+2025-05-27,Tuesday,Baby's breath,0,217,113,104
+2025-05-27,Tuesday,Carnation,194,177,164,13
+2025-05-27,Tuesday,Daisy,0,38,0,38
+2025-05-27,Tuesday,Hydrangea,0,74,27,47
+2025-05-27,Tuesday,Lily,299,141,244,103
+2025-05-27,Tuesday,Lisianthus,215,76,195,119
+2025-05-27,Tuesday,Peony,55,72,92,20
+2025-05-27,Tuesday,Pink rose,0,59,208,149
+2025-05-27,Tuesday,Red rose,508,114,49,65
+2025-05-27,Tuesday,Sunflower,0,67,71,4
+2025-05-27,Tuesday,Tulip,34,33,12,21
+2025-05-27,Tuesday,White rose,0,44,0,44
+2025-05-28,Wednesday,Baby's breath,0,153,39,114
+2025-05-28,Wednesday,Carnation,280,173,183,10
+2025-05-28,Wednesday,Daisy,0,27,37,10
+2025-05-28,Wednesday,Hydrangea,29,63,9,54
+2025-05-28,Wednesday,Lily,197,187,163,24
+2025-05-28,Wednesday,Lisianthus,59,107,174,67
+2025-05-28,Wednesday,Peony,101,84,66,18
+2025-05-28,Wednesday,Pink rose,81,100,31,69
+2025-05-28,Wednesday,Red rose,247,108,0,108
+2025-05-28,Wednesday,Sunflower,0,76,110,34
+2025-05-28,Wednesday,Tulip,0,19,30,11
+2025-05-28,Wednesday,White rose,0,23,44,21
+2025-05-29,Thursday,Baby's breath,222,134,147,13
+2025-05-29,Thursday,Carnation,323,176,231,55
+2025-05-29,Thursday,Daisy,62,38,0,38
+2025-05-29,Thursday,Hydrangea,103,66,100,34
+2025-05-29,Thursday,Lily,80,176,149,27
+2025-05-29,Thursday,Lisianthus,195,106,104,2
+2025-05-29,Thursday,Peony,35,82,39,43
+2025-05-29,Thursday,Pink rose,83,62,0,62
+2025-05-29,Thursday,Red rose,432,87,0,87
+2025-05-29,Thursday,Sunflower,115,85,160,75
+2025-05-29,Thursday,Tulip,21,24,67,43
+2025-05-29,Thursday,White rose,121,33,99,66
+2025-05-30,Friday,Baby's breath,114,160,84,76
+2025-05-30,Friday,Carnation,100,193,160,33
+2025-05-30,Friday,Daisy,45,32,0,32
+2025-05-30,Friday,Hydrangea,58,79,0,79
+2025-05-30,Friday,Lily,218,176,119,57
+2025-05-30,Friday,Lisianthus,121,91,90,1
+2025-05-30,Friday,Peony,0,67,51,16
+2025-05-30,Friday,Pink rose,248,49,132,83
+2025-05-30,Friday,Red rose,509,68,283,215
+2025-05-30,Friday,Sunflower,15,102,65,37
+2025-05-30,Friday,Tulip,77,37,101,64
+2025-05-30,Friday,White rose,0,46,0,46
+2025-05-31,Saturday,Baby's breath,341,163,48,115
+2025-05-31,Saturday,Carnation,207,195,188,7
+2025-05-31,Saturday,Daisy,102,48,70,22
+2025-05-31,Saturday,Hydrangea,21,74,147,73
+2025-05-31,Saturday,Lily,172,186,434,248
+2025-05-31,Saturday,Lisianthus,0,108,78,30
+2025-05-31,Saturday,Peony,90,88,73,15
+2025-05-31,Saturday,Pink rose,38,89,129,40
+2025-05-31,Saturday,Red rose,100,147,162,15
+2025-05-31,Saturday,Sunflower,297,96,110,14
+2025-05-31,Saturday,Tulip,0,64,26,38
+2025-05-31,Saturday,White rose,13,43,82,39
