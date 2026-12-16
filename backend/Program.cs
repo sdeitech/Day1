@@ -37,6 +37,9 @@ builder.Services.AddSingleton<Backend.Rag.AccessPolicy>();
 builder.Services.AddHttpClient<TextCompleter>(c => c.Timeout = TimeSpan.FromSeconds(300));
 builder.Services.AddScoped<Backend.Rag.RagAgent>();
 
+// Day 4: trends and prediction (synthetic files are generated once, models cached)
+builder.Services.AddSingleton<Backend.Forecast.ForecastService>();
+
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .SetIsOriginAllowed(origin => new Uri(origin).IsLoopback)
     .AllowAnyHeader().AllowAnyMethod()));

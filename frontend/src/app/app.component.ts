@@ -5,9 +5,10 @@ import { ChatPanelComponent } from './chat-panel.component';
 import { ConsultationComponent } from './consultation.component';
 import { DashboardPanelComponent } from './dashboard-panel.component';
 import { KnowledgeAgentComponent } from './knowledge-agent.component';
+import { TrendsComponent } from './trends.component';
 import { ShipmentComponent } from './shipment.component';
 
-type TabId = 'booking' | 'scribe' | 'ship' | 'rag';
+type TabId = 'booking' | 'scribe' | 'ship' | 'rag' | 'trends';
 
 interface Tab { id: TabId; label: string; }
 interface Day { n: number; date: string; title: string; summary: string; tabs: Tab[]; }
@@ -25,16 +26,21 @@ const DAYS: Day[] = [
     tabs: [{ id: 'scribe', label: '🩺 Consultation Scribe' }, { id: 'ship', label: '🚚 Shipment Desk' }],
   },
   {
-    n: 4, date: '2026-12-15', title: 'Knowledge Intelligence Agent',
+    n: 3, date: '2026-12-15', title: 'Knowledge Intelligence Agent',
     summary: 'RAG + LLM over many documents: citations, access control and "not available" instead of guessing.',
     tabs: [{ id: 'rag', label: '🧠 Knowledge Agent' }],
+  },
+  {
+    n: 4, date: '2026-12-16', title: 'Trends & prediction',
+    summary: 'HSS: flag patients at risk tomorrow. ESS: forecast flower demand. Baselines, models and honest metrics.',
+    tabs: [{ id: 'trends', label: '📈 Trends & Prediction' }],
   },
 ];
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [ChatPanelComponent, DashboardPanelComponent, ConsultationComponent, ShipmentComponent, KnowledgeAgentComponent, DatePipe],
+  imports: [ChatPanelComponent, DashboardPanelComponent, ConsultationComponent, ShipmentComponent, KnowledgeAgentComponent, TrendsComponent, DatePipe],
   template: `
     <aside class="days">
       <div class="brand">✦ Daily work</div>
@@ -68,6 +74,7 @@ const DAYS: Day[] = [
         @case ('scribe') { <app-consultation class="scribe" /> }
         @case ('ship') { <app-shipment class="scribe" /> }
         @case ('rag') { <app-knowledge-agent class="scribe" /> }
+        @case ('trends') { <app-trends class="scribe" /> }
       }
     </div>
   `,
