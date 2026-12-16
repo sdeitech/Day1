@@ -1,0 +1,94 @@
+:root {
+  color-scheme: light;
+  --ink: #173c3d;
+  --muted: #718887;
+  --teal: #167c74;
+  --teal-dark: #11645e;
+  --mint: #eaf7f4;
+  --line: #e4eeeb;
+  --white: #fff;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 9% 12%, rgba(196, 235, 222, .62), transparent 34%),
+    radial-gradient(ellipse at 93% 86%, rgba(206, 232, 241, .5), transparent 30%),
+    #f6faf9;
+}
+
+button, input { font: inherit; }
+button { cursor: pointer; }
+
+.app-shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+.topbar { height: 86px; display: flex; align-items: center; justify-content: space-between; }
+.brand { display: inline-flex; gap: 10px; align-items: center; color: var(--ink); text-decoration: none; font: 800 20px "Segoe UI", Arial, sans-serif; letter-spacing: -.6px; }
+.brand-mark { display: grid; width: 31px; height: 31px; place-items: center; border-radius: 10px; color: white; background: var(--teal); font-size: 24px; line-height: 1; }
+.secure-label { color: #617c78; font-size: 13px; font-weight: 600; }
+.status-dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: #45ac80; vertical-align: 1px; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(280px, .85fr); gap: 22px; align-items: stretch; }
+.chat-card, .side-panel { border: 1px solid rgba(220, 234, 229, .9); border-radius: 20px; background: rgba(255,255,255,.92); box-shadow: 0 16px 50px rgba(27, 74, 67, .07); }
+.chat-card { display: flex; min-height: 650px; flex-direction: column; overflow: hidden; }
+.chat-heading { display: flex; align-items: center; gap: 13px; min-height: 88px; padding: 18px 24px; border-bottom: 1px solid var(--line); }
+.avatar { display: grid; width: 43px; height: 43px; flex: 0 0 43px; place-items: center; border-radius: 15px; color: #176f67; background: #e4f4ef; font: 700 13px "Segoe UI", Arial, sans-serif; }
+.chat-heading h1 { margin: 0 0 4px; font: 700 17px "Segoe UI", Arial, sans-serif; letter-spacing: -.3px; }
+.chat-heading p { margin: 0; color: var(--muted); font-size: 12px; }
+.online-badge { margin-left: auto; padding: 6px 9px; border-radius: 99px; color: #347e64; background: #e9f7ef; font-size: 11px; font-weight: 700; }
+.chat-messages { display: flex; flex: 1; flex-direction: column; gap: 15px; overflow-y: auto; padding: 24px; }
+.message { max-width: min(88%, 480px); padding: 12px 15px; border-radius: 4px 16px 16px; color: #345b59; background: #f0f7f5; font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.message.user { align-self: flex-end; border-radius: 16px 4px 16px 16px; color: white; background: var(--teal); }
+.message.system { align-self: center; padding: 7px 12px; color: #8a9b98; background: transparent; font-size: 11px; text-align: center; }
+.typing { color: #64817b; font-size: 12px; }
+.composer-wrap { padding: 14px 20px 13px; border-top: 1px solid var(--line); }
+.composer { display: flex; gap: 10px; }
+.composer input { width: 100%; min-width: 0; padding: 13px 15px; border: 1px solid #dfeae7; border-radius: 12px; outline: none; color: var(--ink); background: #fbfdfc; font-size: 13px; }
+.composer input:focus { border-color: #83b9ad; box-shadow: 0 0 0 3px rgba(22,124,116,.09); }
+.composer button, .button { border: 0; border-radius: 11px; font-size: 12px; font-weight: 700; transition: background .16s ease, transform .16s ease; }
+.composer button { display: flex; min-width: 88px; align-items: center; justify-content: center; gap: 9px; color: white; background: var(--teal); }
+.composer button:hover, .button-primary:hover { background: var(--teal-dark); }
+.composer button:active, .button:active { transform: translateY(1px); }
+.composer button:disabled, .button:disabled { cursor: wait; opacity: .6; }
+.privacy-note { margin: 9px 0 0; color: #93a29f; font-size: 10px; }
+
+.side-panel { padding: 25px 23px 20px; }
+.panel-icon { display: grid; width: 39px; height: 39px; place-items: center; border-radius: 13px; color: var(--teal); background: #e8f6f1; font-size: 24px; }
+.side-panel h2 { margin: 17px 0 6px; font: 700 16px "Segoe UI", Arial, sans-serif; }
+.panel-intro { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.summary-list { display: grid; gap: 0; margin: 20px 0; }
+.summary-list div { padding: 11px 0; border-bottom: 1px solid #edf2f0; }
+.summary-list dt { margin-bottom: 4px; color: #8a9b98; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+.summary-list dd { margin: 0; color: #244b49; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.booking-actions { display: grid; gap: 8px; margin: 18px 0; }
+.button { min-height: 41px; padding: 10px 12px; }
+.button-primary { color: white; background: var(--teal); }
+.button-secondary { border: 1px solid #dceae6; color: #476d68; background: white; }
+.button-secondary:hover { background: #f2f8f6; }
+.help-card { display: flex; gap: 10px; margin-top: 22px; padding: 12px; border-radius: 12px; color: #6a8580; background: #f1f8f6; }
+.help-card span { display: grid; width: 17px; height: 17px; flex: 0 0 17px; place-items: center; border-radius: 50%; color: white; background: #8cb8aa; font-size: 10px; font-weight: 700; }
+.help-card p { margin: 0; font-size: 10px; line-height: 1.55; }
+footer { padding: 22px 0; color: #93a29f; font-size: 11px; text-align: center; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+@media (max-width: 760px) {
+  .app-shell { width: min(100% - 28px, 560px); }
+  .topbar { height: 68px; }
+  .layout { grid-template-columns: 1fr; gap: 14px; }
+  .chat-card { min-height: 580px; }
+  .side-panel { padding: 20px; }
+  .summary-list { grid-template-columns: 1fr 1fr; column-gap: 16px; }
+}
+
+@media (max-width: 420px) {
+  .secure-label { font-size: 11px; }
+  .chat-heading { padding: 15px; }
+  .chat-messages { padding: 17px; }
+  .composer-wrap { padding: 12px; }
+  .composer button { min-width: 70px; }
+}

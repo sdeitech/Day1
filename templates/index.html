@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eaf7f4">
+  <title>CareConnect | Book an appointment</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="CareConnect home">
+        <span class="brand-mark" aria-hidden="true">+</span>
+        <span>CareConnect</span>
+      </a>
+      <span class="secure-label"><span class="status-dot"></span> Appointment assistant</span>
+    </header>
+
+    <section class="layout" aria-label="Appointment booking">
+      <div class="chat-card">
+        <div class="chat-heading">
+          <div class="avatar" aria-hidden="true">CC</div>
+          <div>
+            <h1>Book an appointment</h1>
+            <p>Your care starts with a conversation.</p>
+          </div>
+          <span class="online-badge">Online</span>
+        </div>
+        <div id="chat-messages" class="chat-messages" aria-live="polite" aria-label="Chat messages"></div>
+        <div class="composer-wrap">
+          <form id="message-form" class="composer">
+            <label class="sr-only" for="message-input">Your message</label>
+            <input id="message-input" name="message" autocomplete="off"
+              placeholder="Type your message…" maxlength="1000" required>
+            <button id="send-button" type="submit" aria-label="Send message">
+              <span>Send</span><span aria-hidden="true">↗</span>
+            </button>
+          </form>
+          <p class="privacy-note">
+            Please share only the information needed to book your visit.
+            {% if gemini_enabled %}Messages are processed by the configured Gemini API.{% endif %}
+          </p>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="panel-icon" aria-hidden="true">♡</div>
+        <h2>Appointment details</h2>
+        <p class="panel-intro">Your details will appear here when we have everything we need.</p>
+        <dl id="appointment-summary" class="summary-list">
+          <div><dt>Patient Name</dt><dd>—</dd></div>
+          <div><dt>Phone Number</dt><dd>—</dd></div>
+          <div><dt>Location</dt><dd>—</dd></div>
+          <div><dt>Medical Specialty</dt><dd>—</dd></div>
+          <div><dt>Appointment Date</dt><dd>—</dd></div>
+          <div><dt>Preferred Time</dt><dd>—</dd></div>
+        </dl>
+        <div id="booking-actions" class="booking-actions" hidden>
+          <button id="confirm-button" class="button button-primary" type="button">Confirm appointment</button>
+          <button id="edit-button" class="button button-secondary" type="button">Edit details</button>
+        </div>
+        <div class="help-card">
+          <span aria-hidden="true">i</span>
+          <p>This assistant helps with scheduling only and cannot provide medical advice.</p>
+        </div>
+      </aside>
+    </section>
+    <footer>CareConnect <span aria-hidden="true">·</span> A simpler way to schedule care</footer>
+  </main>
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</body>
+</html>
