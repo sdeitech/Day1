@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { RagAnswer, RagDoc, RagDomainInfo, RagUser } from './rag.models';
 import { EssResult, HssResult, PatientSeries } from './trends.models';
+import { ActionRow, AskResult, BacktestResult, FlmsUser, PortfolioRow, ProjectDetail, RunResult, SafetyInfo, WeeklySummary } from './flms.models';
 import { Booking, ChatResponse, Domain, ExtractResponse, ShipmentExtractResponse } from './models';
 
 export const API_BASE = 'http://localhost:5080/api';
@@ -58,4 +59,15 @@ export class ApiService {
   getEss(): Observable<EssResult> {
     return this.http.get<EssResult>(`${API_BASE}/forecast/ess`);
   }
+
+  // ---- Day 5: FLMS forecasting agent
+  flmsUsers(): Observable<FlmsUser[]> { return this.http.get<FlmsUser[]>(`${API_BASE}/flms/users`); }
+  flmsProjects(userId: string): Observable<PortfolioRow[]> { return this.http.get<PortfolioRow[]>(`${API_BASE}/flms/projects`, { params: { userId } }); }
+  flmsProject(code: string, userId: string): Observable<ProjectDetail> { return this.http.get<ProjectDetail>(`${API_BASE}/flms/projects/${encodeURIComponent(code)}`, { params: { userId } }); }
+  flmsRun(userId: string): Observable<RunResult> { return this.http.post<RunResult>(`${API_BASE}/flms/run`, null, { params: { userId } }); }
+  flmsDecision(id: number, userId: string, decision: string, editedText?: string): Observable<ActionRow> { return this.http.post<ActionRow>(`${API_BASE}/flms/actions/${id}/decision`, { userId, decision, editedText }); }
+  flmsSummary(userId: string): Observable<WeeklySummary> { return this.http.get<WeeklySummary>(`${API_BASE}/flms/summary`, { params: { userId } }); }
+  flmsAsk(userId: string, question: string, projectCode?: string): Observable<AskResult> { return this.http.post<AskResult>(`${API_BASE}/flms/ask`, { userId, question, projectCode }); }
+  flmsBacktest(userId: string): Observable<BacktestResult> { return this.http.get<BacktestResult>(`${API_BASE}/flms/backtest`, { params: { userId } }); }
+  flmsSafety(userId: string): Observable<SafetyInfo> { return this.http.get<SafetyInfo>(`${API_BASE}/flms/safety`, { params: { userId } }); }
 }

@@ -6,9 +6,10 @@ import { ConsultationComponent } from './consultation.component';
 import { DashboardPanelComponent } from './dashboard-panel.component';
 import { KnowledgeAgentComponent } from './knowledge-agent.component';
 import { TrendsComponent } from './trends.component';
+import { FlmsComponent } from './flms.component';
 import { ShipmentComponent } from './shipment.component';
 
-type TabId = 'booking' | 'scribe' | 'ship' | 'rag' | 'trends';
+type TabId = 'booking' | 'scribe' | 'ship' | 'rag' | 'trends' | 'flms';
 
 interface Tab { id: TabId; label: string; }
 interface Day { n: number; date: string; title: string; summary: string; tabs: Tab[]; }
@@ -35,12 +36,17 @@ const DAYS: Day[] = [
     summary: 'HSS: flag patients at risk tomorrow. ESS: forecast flower demand. Baselines, models and honest metrics.',
     tabs: [{ id: 'trends', label: '📈 Trends & Prediction' }],
   },
+  {
+    n: 5, date: '2026-12-18', title: 'FLMS forecasting agent',
+    summary: 'Project end date and final cost: PM forecast vs AI forecast, risks in days and dollars, one database per client.',
+    tabs: [{ id: 'flms', label: '🏗️ FLMS Forecast' }],
+  },
 ];
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [ChatPanelComponent, DashboardPanelComponent, ConsultationComponent, ShipmentComponent, KnowledgeAgentComponent, TrendsComponent, DatePipe],
+  imports: [ChatPanelComponent, DashboardPanelComponent, ConsultationComponent, ShipmentComponent, KnowledgeAgentComponent, TrendsComponent, FlmsComponent, DatePipe],
   template: `
     <aside class="days">
       <div class="brand">✦ Daily work</div>
@@ -75,6 +81,7 @@ const DAYS: Day[] = [
         @case ('ship') { <app-shipment class="scribe" /> }
         @case ('rag') { <app-knowledge-agent class="scribe" /> }
         @case ('trends') { <app-trends class="scribe" /> }
+        @case ('flms') { <app-flms class="scribe" /> }
       }
     </div>
   `,

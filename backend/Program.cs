@@ -40,6 +40,10 @@ builder.Services.AddScoped<Backend.Rag.RagAgent>();
 // Day 4: trends and prediction (synthetic files are generated once, models cached)
 builder.Services.AddSingleton<Backend.Forecast.ForecastService>();
 
+// Day 5: FLMS forecasting agent (one SQLite database per tenant)
+builder.Services.AddSingleton<Backend.Flms.TenantDbFactory>();
+builder.Services.AddSingleton<Backend.Flms.FlmsService>();
+
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
     .SetIsOriginAllowed(origin => new Uri(origin).IsLoopback)
     .AllowAnyHeader().AllowAnyMethod()));
@@ -49,6 +53,8 @@ var app = builder.Build();
 // Create + seed the SQLite database on startup
 using (var scope = app.Services.CreateScope())
     SeedData.Initialize(scope.ServiceProvider.GetRequiredService<AppDbContext>());
+
+app.Services.GetRequiredService<Backend.Flms.FlmsService>().Initialize();   // create + seed the tenant databases, first nightly run
 
 app.UseSwagger();
 app.UseSwaggerUI();
