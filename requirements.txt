@@ -1,0 +1,4 @@
+ollama>=0.4
+flask>=3.0
+# optional, only for agent_claude.py:
+# anthropic>=1.0
