@@ -27,6 +27,14 @@ assert raises(b.book_appointment, "Dr. Rao", tomorrow, "10:00", "Ravi", "1")
 assert raises(b.get_available_slots, "Dr. Rao", yesterday)
 assert raises(b.get_available_slots, "Dr. Who", tomorrow)
 
+# times: 12-hour input is converted in code, not by the model
+assert [b.parse_time(x) for x in ["5pm", "5 PM", "5:30 p.m.", "17:00", "12am", "12pm", "9"]] == \
+    ["17:00", "17:00", "17:30", "17:00", "00:00", "12:00", "09:00"]
+assert raises(b.parse_time, "13pm") and raises(b.parse_time, "soon")
+assert b.check_time("Dr. Rao", tomorrow, "5pm")["available"] is False
+c = b.check_time("Dr. Rao", tomorrow, "3 pm")
+assert c["available"] is True and c["requested"] == "15:00 (3:00 PM)"
+
 # flower shop: stock decrements, over-ordering fails
 order = b.place_order("Orchid Pot", 2, tomorrow, "Asha", "MG Road")
 assert order["total_inr"] == 2 * 1499 and b.PRODUCTS["Orchid Pot"]["stock"] == 1
