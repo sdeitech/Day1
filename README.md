@@ -8,6 +8,7 @@ This branch has two small healthcare AI agents and one prediction project.
 |---|---|
 | [health-agent](health-agent/) | Chat assistant for daily medicines, missed doses, weekly health report, hospital in budget, emergency help in Chrome, and RAG answers from patient (HSS) and company (ESS) documents |
 | [trend-prediction](trend-prediction/) | HSS: which patients may be at risk tomorrow. ESS: how many flowers will sell tomorrow. Trained on Kaggle data, with patient details encrypted first |
+| [flms-forecast-agent](flms-forecast-agent/) | Nightly agent that forecasts project cost and finish date, compares it with the PM forecast, turns risks into days and money, and writes weekly summaries. One database per client organisation |
 | [medicine-image-agent](medicine-image-agent/) | Reads a photo of a medicine strip or prescription and explains the dose, timing and quantity |
 
 ## What improved from the first agent to the second
@@ -29,7 +30,8 @@ Day1/
 ├── README.md
 ├── health-agent/            # Chat agent 
 ├── medicine-image-agent/    # Photo agent
-└── trend-prediction/        # HSS and ESS prediction models
+├── trend-prediction/        # HSS and ESS prediction models
+└── flms-forecast-agent/     # Project cost and finish date forecasting agent
 ```
 
 Setup steps are in each project's README.
