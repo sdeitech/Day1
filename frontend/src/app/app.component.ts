@@ -4,6 +4,7 @@ import { ChatPanelComponent } from './chat-panel.component';
 import { DashboardPanelComponent } from './dashboard-panel.component';
 import { KnowledgeAgentComponent } from './knowledge-agent.component';
 import { TrendsPredictionComponent } from './trends-prediction.component';
+import { FlmsAgentComponent } from './flms-agent.component';
 
 interface DayTab {
   id: string;
@@ -17,13 +18,14 @@ interface DayTab {
 const DAY_TABS: DayTab[] = [
   { id: 'booking', date: '2026-12-11', title: 'Universal AI Booking Agent', subtitle: 'Chat + live bookings' },
   { id: 'hss', date: '2026-12-15', title: 'Enterprise Knowledge Agent', subtitle: 'RAG search - HSS + ESS' },
-  { id: 'trends', date: '2026-12-16', title: 'Trends and Prediction', subtitle: 'Risk flags + demand forecast' }
+  { id: 'trends', date: '2026-12-16', title: 'Trends and Prediction', subtitle: 'Risk flags + demand forecast' },
+  { id: 'flms', date: '2026-12-18', title: 'FLMS Agentic AI', subtitle: 'Forecasts, risks, actions, chat' }
 ];
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [ChatPanelComponent, DashboardPanelComponent, KnowledgeAgentComponent, TrendsPredictionComponent],
+  imports: [ChatPanelComponent, DashboardPanelComponent, KnowledgeAgentComponent, TrendsPredictionComponent, FlmsAgentComponent],
   template: `
     <header class="top">
       <div class="brand"><span class="logo">AI</span> Daily Assignments</div>
@@ -66,6 +68,7 @@ const DAY_TABS: DayTab[] = [
           }
           @case ('hss') { <app-knowledge-agent /> }
           @case ('trends') { <app-trends-prediction /> }
+          @case ('flms') { <app-flms-agent /> }
         }
       </main>
     </div>

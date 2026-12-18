@@ -36,8 +36,12 @@ builder.Services.AddScoped<KnowledgeSearchService>();
 builder.Services.AddSingleton<Backend.Forecasting.HssForecastService>();
 builder.Services.AddSingleton<Backend.Forecasting.EssForecastService>();
 
+// ---- FLMS agentic AI (project forecasts, risks, corrective actions, weekly summaries, chat): multi-tenant dummy data
+builder.Services.AddSingleton<Backend.Flms.FlmsStore>();
+builder.Services.AddScoped<Backend.Flms.FlmsLlm>();
+
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
-    .WithOrigins("http://localhost:63079", "http://127.0.0.1:4200")
+    .WithOrigins("http://localhost:60042", "http://127.0.0.1:4200")
     .AllowAnyHeader()
     .AllowAnyMethod()));
 

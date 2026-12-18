@@ -167,3 +167,32 @@ Each of the HSS / ESS views has a **Download sample CSV**, **Use my own CSV** an
 * The train/test split, cleaning, gap counts, baseline and model are all recomputed for the uploaded file. Bad files return a plain error message.
 * The uploaded dataset is held in memory (one shared dataset per server, lost on restart) and nothing is written to disk.
 * API: `POST /api/forecast/{hss|ess}/upload` (multipart `file`), `POST .../reset`, `GET .../sample`.
+
+## 18 Dec: FLMS Agentic AI (tab "FLMS Agentic AI")
+
+An agent for project cost and schedule forecasting, built on dummy data. Code: `backend/Flms/`, `frontend/src/app/flms-agent.component.ts`, `flms.service.ts`.
+
+| # | Problem | Where it works |
+|---|---------|----------------|
+| 1-3 | Late overrun warning, no realistic finish date, hand-made Excel forecasts | Nightly run forecasts final cost and finish date for every project in milliseconds (`FlmsAgent.Run`) |
+| 4 | Forecasts depend on each PM | One method for every project (CPI/SPI blend of whole-project and last 4 weeks); assumptions are written out per project |
+| 5 | Risks not linked to cost/dates | Probability x impact = expected days and dollars; risk-adjusted forecast |
+| 6 | PM fixes alone | Suggested corrective actions; only the project's PM can accept, edit or reject; audited |
+| 7 | Leadership chases status | Weekly red/amber summary per BU head (simulated outbox, no real email) |
+| 8 | "Why is Project X late?" | Chat answers only from stored forecast and project data, with facts and sources; unknown or not-visible projects return "not found" |
+| 9 | AI mixed with approved numbers | Separate stores and columns; a checksum of approved data before and after each run proves it is unchanged |
+| 10 | Multi-tenant safety | Two tenants with separate in-memory stores (stand-in for one database each); the tenant and role come from the login, never from the request |
+
+**Demo users** (`X-User-Id`): Northwind Engineering: 1 Priya Nair (PM), 2 Tom Reed (PM), 3 Elena Park (BU head, Infrastructure), 4 David Chen (BU head, Digital), 5 Rachel Quinn (Admin). Contoso Health IT: 6 Sara Lopez (PM), 7 Mark Hill (BU head), 8 Nina Ortiz (Admin). PMs see own projects, BU heads their BU, admins the whole tenant.
+
+**Endpoints** (`/api/flms`): `GET users`, `me`, `projects`, `projects/{id}`, `actions`, `summaries`, `audit`; `POST agent/run` (admin), `actions/{id}/decide`, `summaries/send` (BU head/admin), `chat`.
+
+**Try:** log in as Priya and ask "Why is Harbour Bridge Retrofit late?"; accept an action; log in as Tom and see that the project is not visible; log in as Elena and send the weekly summary; log in as Rachel and run the agent.
+
+Stand-ins: data is generated relative to today at startup; "nightly" is a run at startup plus an admin button; chat is rule-based, not an LLM.
+
+### FLMS chat with a real LLM
+Chat is rule-based by default. To use a real model, set in `appsettings.json` (or env vars `Llm__UseMock=false`, `LLM_API_KEY`): `Llm:UseMock=false`, `Llm:ApiKey=<key>`, `Llm:Model` (default `claude-sonnet-5-5`). Project lookup and access control still run in code first; the model only sees the already-authorised answer and facts and phrases the reply. Every number in its reply must appear in that data, otherwise the rule-based answer is returned. "Not found" answers never reach the model. Each chat answer shows "Answered by: Rules" or "LLM <model>".
+
+### FLMS milestones (added 18 Dec)
+Each project has 6 milestones (Requirements sign-off, Design approval, Build complete, Integration complete, Testing and UAT sign-off, Go-live), one at the end of each task, with an owner, a billing share of the budget and deliverables. The plan is approved data (included in the checksum). The agent forecasts each milestone date separately: completed ones use the week progress actually crossed the line, open ones use the project's blended weekly rate. Endpoints: `GET /api/flms/milestones` (list, limited to your visible projects) and `GET /api/flms/milestones/{id}` (detail: approved vs AI, deliverables done/open, linked task, what is holding it up, risks, billing, previous/next milestone, actions); a milestone outside your access returns 404. UI: "Milestones" section, and a milestones table on every project.
