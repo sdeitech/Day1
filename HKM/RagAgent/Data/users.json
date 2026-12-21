@@ -1,0 +1,64 @@
+[
+  {
+    "userId": "dr.mehta",
+    "name": "Dr. Anil Mehta",
+    "role": "Physician",
+    "allowedPatients": [
+      "P001",
+      "P002",
+      "P003"
+    ],
+    "allowedProjects": []
+  },
+  {
+    "userId": "dr.rao",
+    "name": "Dr. Kavita Rao",
+    "role": "Physician",
+    "allowedPatients": [
+      "P004",
+      "P005",
+      "P006"
+    ],
+    "allowedProjects": []
+  },
+  {
+    "userId": "nurse.kaur",
+    "name": "Nurse Harpreet Kaur",
+    "role": "Nurse Practitioner",
+    "allowedPatients": [
+      "P001",
+      "P004"
+    ],
+    "allowedProjects": []
+  },
+  {
+    "userId": "emp.arjun",
+    "name": "Arjun Patel",
+    "role": "Engineer",
+    "allowedPatients": [],
+    "allowedProjects": [
+      "PRJ-ATLAS",
+      "PRJ-NOVA"
+    ]
+  },
+  {
+    "userId": "emp.sara",
+    "name": "Sara Thomas",
+    "role": "Billing Analyst",
+    "allowedPatients": [],
+    "allowedProjects": [
+      "PRJ-ORION"
+    ]
+  },
+  {
+    "userId": "mgr.priya",
+    "name": "Priya Nair",
+    "role": "Program Manager",
+    "allowedPatients": [],
+    "allowedProjects": [
+      "PRJ-ATLAS",
+      "PRJ-NOVA",
+      "PRJ-ORION"
+    ]
+  }
+]

@@ -1,0 +1,14 @@
+@if (!string.IsNullOrEmpty(Message))
+{
+    <div class="alert alert-danger d-flex gap-2 align-items-start">
+        <i class="bi bi-exclamation-triangle"></i>
+        <div>
+            <div>@Message</div>
+            <div class="small text-muted mt-1">Is the API running at the address in <code>Api:BaseUrl</code> (default http://localhost:5080)?</div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string? Message { get; set; }
+}

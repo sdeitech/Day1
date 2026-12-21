@@ -1,0 +1,986 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Clinical & Freight Extraction API",
+    "description": "Speech/text → typed, validated, traceable JSON. Extractor agent ⇄ Validator (playbook rules) ⇄ Reviewer agent, built on Microsoft Agent Framework with Claude. Leave 'text' empty to use the built-in sample.",
+    "version": "v1"
+  },
+  "paths": {
+    "/api/extract/clinical": {
+      "post": {
+        "tags": [
+          "1. Extraction"
+        ],
+        "summary": "Doctor–patient consultation text → structured clinical note",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtractRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicalNoteExtractionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicalNoteExtractionResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/extract/quote": {
+      "post": {
+        "tags": [
+          "1. Extraction"
+        ],
+        "summary": "Customer email text → structured freight quote request",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtractRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuoteRequestExtractionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuoteRequestExtractionResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/extract/clinical/audio": {
+      "post": {
+        "tags": [
+          "1. Extraction"
+        ],
+        "summary": "Consultation audio (.wav/.mp3/.m4a) → Whisper → structured clinical note",
+        "parameters": [
+          {
+            "name": "referenceDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "file"
+                ],
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              },
+              "encoding": {
+                "file": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicalNoteExtractionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicalNoteExtractionResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/extract/quote/audio": {
+      "post": {
+        "tags": [
+          "1. Extraction"
+        ],
+        "summary": "Voice message (.wav/.mp3/.m4a) → Whisper → structured freight quote request",
+        "parameters": [
+          {
+            "name": "referenceDate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "file"
+                ],
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              },
+              "encoding": {
+                "file": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuoteRequestExtractionResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuoteRequestExtractionResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/playbook": {
+      "get": {
+        "tags": [
+          "2. Playbook"
+        ],
+        "summary": "Full playbook: instructions, loop settings and rules",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/playbook/{mode}": {
+      "get": {
+        "tags": [
+          "2. Playbook"
+        ],
+        "summary": "Playbook for one task",
+        "parameters": [
+          {
+            "name": "mode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^(clinical|quote)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/playbook/{mode}/rules": {
+      "put": {
+        "tags": [
+          "2. Playbook"
+        ],
+        "summary": "Replace the rules for one task (saved to playbook.json)",
+        "parameters": [
+          {
+            "name": "mode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^(clinical|quote)$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Rule"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/playbook/reload": {
+      "post": {
+        "tags": [
+          "2. Playbook"
+        ],
+        "summary": "Reload playbook.json after editing it by hand",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/samples/{mode}": {
+      "get": {
+        "tags": [
+          "3. Samples"
+        ],
+        "summary": "Built-in sample input (copy, edit and send to /api/extract)",
+        "parameters": [
+          {
+            "name": "mode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^(clinical|quote)$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AttemptLog": {
+        "type": "object",
+        "properties": {
+          "attempt": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "stage": {
+            "type": "string",
+            "nullable": true
+          },
+          "result": {
+            "type": "string",
+            "nullable": true
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "BoolField": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "One of: extracted (explicitly said), inferred (derived/converted from what was said), missing (not mentioned).",
+            "nullable": true
+          },
+          "sourceText": {
+            "type": "string",
+            "description": "Exact words copied verbatim from the transcript that this value comes from. null when status is missing.",
+            "nullable": true
+          },
+          "start": {
+            "type": "integer",
+            "description": "Always null. Computed by the system.",
+            "format": "int32",
+            "nullable": true
+          },
+          "end": {
+            "type": "integer",
+            "description": "Always null. Computed by the system.",
+            "format": "int32",
+            "nullable": true
+          },
+          "value": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ClinicalNote": {
+        "type": "object",
+        "properties": {
+          "patientName": {
+            "$ref": "#/components/schemas/StrField"
+          },
+          "patientId": {
+            "$ref": "#/components/schemas/StrField"
+          },
+          "age": {
+            "$ref": "#/components/schemas/IntField"
+          },
+          "gender": {
+            "$ref": "#/components/schemas/StrField"
+          },
+          "chiefComplaint": {
+            "$ref": "#/components/schemas/StrField"
+          },
+          "duration": {
+            "$ref": "#/components/schemas/StrField"
+          },
+          "vitals": {
+            "$ref": "#/components/schemas/Vitals"
+          },
+          "history": {
+            "$ref": "#/components/schemas/StrField"
+          },
+          "familyHistory": {
+            "$ref": "#/components/schemas/StrField"
+          },
+          "medications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MedicationItem"
+            },
+            "description": "One item per prescribed medicine. Empty list if none.",
+            "nullable": true
+          },
+          "investigations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StrField"
+            },
+            "description": "One item per test/investigation ordered. Empty list if none.",
+            "nullable": true
+          },
+          "diagnosis": {
+            "$ref": "#/components/schemas/StrField"
+          },
+          "followUpDate": {
+            "$ref": "#/components/schemas/DateField"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ClinicalNoteExtractionResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "accepted | escalated",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "referenceDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ClinicalNote"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldRow"
+            },
+            "description": "Flat view of every field: path, status, value, span (start-end) and source text.",
+            "nullable": true
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttemptLog"
+            },
+            "description": "Every attempt of the delegation loop (extractor / validator / reviewer).",
+            "nullable": true
+          },
+          "transcript": {
+            "type": "string",
+            "nullable": true
+          },
+          "savedFile": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Response returned by every extraction endpoint."
+      },
+      "DateField": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "One of: extracted (explicitly said), inferred (derived/converted from what was said), missing (not mentioned).",
+            "nullable": true
+          },
+          "sourceText": {
+            "type": "string",
+            "description": "Exact words copied verbatim from the transcript that this value comes from. null when status is missing.",
+            "nullable": true
+          },
+          "start": {
+            "type": "integer",
+            "description": "Always null. Computed by the system.",
+            "format": "int32",
+            "nullable": true
+          },
+          "end": {
+            "type": "integer",
+            "description": "Always null. Computed by the system.",
+            "format": "int32",
+            "nullable": true
+          },
+          "value": {
+            "type": "string",
+            "description": "Date in yyyy-MM-dd format. Relative dates (e.g. 'next week') must be converted using the reference date and marked inferred.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ExtractRequest": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Transcript or email text. Leave empty to use the built-in sample.",
+            "nullable": true
+          },
+          "referenceDate": {
+            "type": "string",
+            "description": "yyyy-MM-dd. Used to resolve \"next week\", \"early next month\" etc. Leave empty for today.",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-12-14"
+          }
+        },
+        "additionalProperties": false
+      },
+      "FieldRow": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "nullable": true
+          },
+          "value": {
+            "nullable": true
+          },
+          "start": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "end": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "sourceText": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "IntField": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "One of: extracted (explicitly said), inferred (derived/converted from what was said), missing (not mentioned).",
+            "nullable": true
+          },
+          "sourceText": {
+            "type": "string",
+            "description": "Exact words copied verbatim from the transcript that this value comes from. null when status is missing.",
+            "nullable": true
+          },
+          "start": {
+            "type": "integer",
+            "description": "Always null. Computed by the system.",
+            "format": "int32",
+            "nullable": true
+          },
+          "end": {
+            "type": "integer",
+            "description": "Always null. Computed by the system.",
+            "format": "int32",
+            "nullable": true
+          },
+          "value": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MedicationItem": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "One of: extracted (explicitly said), inferred (derived/converted from what was said), missing (not mentioned).",
+            "nullable": true
+          },
+          "sourceText": {
+            "type": "string",
+            "description": "Exact words copied verbatim from the transcript that this value comes from. null when status is missing.",
+            "nullable": true
+          },
+          "start": {
+            "type": "integer",
+            "description": "Always null. Computed by the system.",
+            "format": "int32",
+            "nullable": true
+          },
+          "end": {
+            "type": "integer",
+            "description": "Always null. Computed by the system.",
+            "format": "int32",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Drug name, e.g. Aspirin",
+            "nullable": true
+          },
+          "dosage": {
+            "type": "string",
+            "description": "Dose with unit, e.g. 75 mg",
+            "nullable": true
+          },
+          "frequency": {
+            "type": "string",
+            "description": "How often, e.g. once daily",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "NumField": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "One of: extracted (explicitly said), inferred (derived/converted from what was said), missing (not mentioned).",
+            "nullable": true
+          },
+          "sourceText": {
+            "type": "string",
+            "description": "Exact words copied verbatim from the transcript that this value comes from. null when status is missing.",
+            "nullable": true
+          },
+          "start": {
+            "type": "integer",
+            "description": "Always null. Computed by the system.",
+            "format": "int32",
+            "nullable": true
+          },
+          "end": {
+            "type": "integer",
+            "description": "Always null. Computed by the system.",
+            "format": "int32",
+            "nullable": true
+          },
+          "value": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": { }
+      },
+      "QuoteRequest": {
+        "type": "object",
+        "properties": {
+          "customerName": {
+            "$ref": "#/components/schemas/StrField"
+          },
+          "company": {
+            "$ref": "#/components/schemas/StrField"
+          },
+          "contactPhone": {
+            "$ref": "#/components/schemas/StrField"
+          },
+          "contactEmail": {
+            "$ref": "#/components/schemas/StrField"
+          },
+          "originCity": {
+            "$ref": "#/components/schemas/StrField"
+          },
+          "originPinCode": {
+            "$ref": "#/components/schemas/StrField"
+          },
+          "destinationCity": {
+            "$ref": "#/components/schemas/StrField"
+          },
+          "destinationPinCode": {
+            "$ref": "#/components/schemas/StrField"
+          },
+          "commodity": {
+            "$ref": "#/components/schemas/StrField"
+          },
+          "packageType": {
+            "$ref": "#/components/schemas/StrField"
+          },
+          "packageCount": {
+            "$ref": "#/components/schemas/IntField"
+          },
+          "weightKg": {
+            "$ref": "#/components/schemas/NumField"
+          },
+          "dimensions": {
+            "$ref": "#/components/schemas/StrField"
+          },
+          "isHazardous": {
+            "$ref": "#/components/schemas/BoolField"
+          },
+          "pickupDate": {
+            "$ref": "#/components/schemas/DateField"
+          },
+          "vehicleType": {
+            "$ref": "#/components/schemas/StrField"
+          },
+          "insuranceRequired": {
+            "$ref": "#/components/schemas/BoolField"
+          }
+        },
+        "additionalProperties": false
+      },
+      "QuoteRequestExtractionResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "accepted | escalated",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "referenceDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "data": {
+            "$ref": "#/components/schemas/QuoteRequest"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldRow"
+            },
+            "description": "Flat view of every field: path, status, value, span (start-end) and source text.",
+            "nullable": true
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttemptLog"
+            },
+            "description": "Every attempt of the delegation loop (extractor / validator / reviewer).",
+            "nullable": true
+          },
+          "transcript": {
+            "type": "string",
+            "nullable": true
+          },
+          "savedFile": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Response returned by every extraction endpoint."
+      },
+      "Rule": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "severity": {
+            "type": "string",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "min": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "max": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "pattern": {
+            "type": "string",
+            "nullable": true
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "otherField": {
+            "type": "string",
+            "nullable": true
+          },
+          "notPast": {
+            "type": "boolean"
+          },
+          "maxDaysAhead": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "StrField": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "One of: extracted (explicitly said), inferred (derived/converted from what was said), missing (not mentioned).",
+            "nullable": true
+          },
+          "sourceText": {
+            "type": "string",
+            "description": "Exact words copied verbatim from the transcript that this value comes from. null when status is missing.",
+            "nullable": true
+          },
+          "start": {
+            "type": "integer",
+            "description": "Always null. Computed by the system.",
+            "format": "int32",
+            "nullable": true
+          },
+          "end": {
+            "type": "integer",
+            "description": "Always null. Computed by the system.",
+            "format": "int32",
+            "nullable": true
+          },
+          "value": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Vitals": {
+        "type": "object",
+        "properties": {
+          "bpSystolic": {
+            "$ref": "#/components/schemas/IntField"
+          },
+          "bpDiastolic": {
+            "$ref": "#/components/schemas/IntField"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

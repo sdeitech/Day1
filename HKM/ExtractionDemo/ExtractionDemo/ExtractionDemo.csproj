@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+<TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Floating versions: restores the latest builds. Pin exact versions once it builds on your machine. -->
+    <PackageReference Include="Microsoft.Agents.AI" Version="*-*" />
+    <PackageReference Include="OllamaSharp" Version="*" />          <!-- Ollama (IChatClient) -->
+    <PackageReference Include="Anthropic" Version="*" />            <!-- official Claude C# SDK (IChatClient) -->
+    <PackageReference Include="Azure.AI.OpenAI" Version="2.*-*" />  <!-- only for Whisper (audio) -->
+    <PackageReference Include="Azure.Identity" Version="1.*" />
+    <!-- Force one System.Text.Json version for all packages (avoids MissingMethodException on net8.0).
+         On net10.0 this line can be removed. -->
+<PackageReference Include="System.Text.Json" Version="11.*" />
+    <!-- Only the OpenAPI generator. Swagger UI is served from CDN (see Program.cs) to avoid the
+         Swashbuckle.SwaggerUI / System.Text.Json 9+ MissingMethodException on net8.0 -->
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerGen" Version="9.*" />
+    <PackageReference Include="Swashbuckle.AspNetCore.Swagger" Version="9.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="Samples\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <Content Update="output\**" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+</Project>

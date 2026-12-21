@@ -1,0 +1,15 @@
+Doctor: Good morning, please have a seat. What's your name?
+Patient: Ramesh Kumar.
+Doctor: How old are you, Ramesh ji?
+Patient: I am 58 years old.
+Doctor: What brings you here today?
+Patient: Doctor, I have chest heaviness and breathlessness while climbing stairs. It has been happening for the last 2 weeks.
+Doctor: Any previous illness?
+Patient: I have diabetes for 10 years, I take metformin.
+Doctor: Anyone in the family with heart problems?
+Patient: My father had a heart attack at 60.
+Doctor: Let me check your BP. It is 150 over 95, that is high.
+Doctor: Looks like stable angina with hypertension. I am starting you on aspirin 75 milligram once daily and amlodipine 5 mg once a day at night.
+Doctor: Get an ECG, a lipid profile and HbA1c done.
+Doctor: Come and see me again next week with the reports.
+Patient: Okay doctor, thank you.

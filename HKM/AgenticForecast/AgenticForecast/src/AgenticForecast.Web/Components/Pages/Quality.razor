@@ -1,0 +1,93 @@
+@page "/quality"
+@inject ForecastApiClient Api
+
+<PageTitle>Data quality · Agentic Forecast</PageTitle>
+
+<div class="page-head">
+    <div>
+        <h1>Data quality</h1>
+        <p class="lead-sm">Every gap found in both files: what was wrong, how many rows, and what was done about it.</p>
+    </div>
+</div>
+
+<ErrorBox Message="@_error" />
+
+@if (_loading)
+{
+    <Loading Text="Checking both files..." />
+}
+else
+{
+    <div class="row g-3">
+        <div class="col-xl-6">
+            @if (_hss is not null)
+            {
+                <div class="card h-100">
+                    <div class="card-header"><i class="bi bi-heart-pulse text-danger"></i> @_hss.File</div>
+                    <div class="card-body">
+                        <div class="stat-row mb-3">
+                            <StatCard Label="Raw rows" Value="@_hss.RawRows.ToString("N0")" />
+                            <StatCard Label="Patients" Value="@_hss.Patients.ToString()" />
+                            <StatCard Label="Risk days" Value="@_hss.RiskDays.ToString()" Note="@($"of {_hss.PatientDays:N0} patient-days")" />
+                        </div>
+                        <p class="small text-muted">@_hss.DateRange.From to @_hss.DateRange.To</p>
+                        <GapTable Gaps="_hss.Gaps" />
+                        @if (_hss.DeviceChanges.Count > 0)
+                        {
+                            <h6 class="mt-3">Device replacements</h6>
+                            <table class="table table-sm">
+                                <thead><tr><th>Patient</th><th>Date</th><th>From</th><th>To</th></tr></thead>
+                                <tbody>
+                                    @foreach (var d in _hss.DeviceChanges)
+                                    {
+                                        <tr><td>@d.PatientId</td><td>@d.Date</td><td>@d.From</td><td>@d.To</td></tr>
+                                    }
+                                </tbody>
+                            </table>
+                            <p class="small text-muted mb-0">A jump on these dates may come from the device, not the patient. Compare readings before and after.</p>
+                        }
+                        <p class="small text-muted mt-3 mb-0">@_hss.RiskRule</p>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="col-xl-6">
+            @if (_ess is not null)
+            {
+                <div class="card h-100">
+                    <div class="card-header"><i class="bi bi-flower1 text-success"></i> @_ess.File</div>
+                    <div class="card-body">
+                        <div class="stat-row mb-3">
+                            <StatCard Label="Raw rows" Value="@_ess.RawRows.ToString("N0")" />
+                            <StatCard Label="Flowers" Value="@_ess.Flowers.Count.ToString()" Note="@string.Join(", ", _ess.Flowers)" />
+                        </div>
+                        <p class="small text-muted">@_ess.DateRange.From to @_ess.DateRange.To</p>
+                        <GapTable Gaps="_ess.Gaps" />
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private bool _loading = true;
+    private string? _error;
+    private HssQuality? _hss;
+    private EssQuality? _ess;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var hss = Api.GetHssQualityAsync();
+            var ess = Api.GetEssQualityAsync();
+            await Task.WhenAll(hss, ess);
+            _hss = hss.Result;
+            _ess = ess.Result;
+        }
+        catch (Exception ex) { _error = ex.Message; }
+        finally { _loading = false; }
+    }
+}

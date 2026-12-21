@@ -1,0 +1,147 @@
+@* Simple responsive SVG line chart. No JS, no packages. *@
+
+@if (Series.Count == 0 || Labels.Count == 0)
+{
+    <div class="text-muted small">No data to chart.</div>
+}
+else
+{
+    <div class="line-chart">
+        @if (!string.IsNullOrEmpty(Title))
+        {
+            <div class="chart-title">@Title</div>
+        }
+        <svg viewBox="0 0 @W @H" preserveAspectRatio="none" role="img" aria-label="@Title">
+            @* horizontal grid + y labels *@
+            @foreach (var t in YTicks())
+            {
+                var y = Y(t);
+                <g>
+                    <line x1="@Pad.L" x2="@(W - Pad.R)" y1="@F(y)" y2="@F(y)" class="grid" />
+                    <text x="@(Pad.L - 6)" y="@F(y + 4)" text-anchor="end" class="axis">@t.ToString("0.#")</text>
+                </g>
+            }
+
+            @* threshold lines *@
+            @foreach (var th in Thresholds)
+            {
+                var y = Y(th.Value);
+                <g>
+                    <line x1="@Pad.L" x2="@(W - Pad.R)" y1="@F(y)" y2="@F(y)" class="threshold" stroke="@th.Color" />
+                    <text x="@(W - Pad.R - 4)" y="@F(y - 4)" text-anchor="end" class="axis" fill="@th.Color">@th.Label</text>
+                </g>
+            }
+
+            @* highlighted points (e.g. stockout days) *@
+            @foreach (var i in Highlights)
+            {
+                if (i >= 0 && i < Labels.Count)
+                {
+                    <rect x="@F(X(i) - BandWidth / 2)" y="@Pad.T" width="@F(Math.Max(2, BandWidth))" height="@(H - Pad.T - Pad.B)" class="highlight" />
+                }
+            }
+
+            @* series *@
+            @foreach (var s in Series)
+            {
+                <path d="@PathFor(s.Values)" fill="none" stroke="@s.Color" stroke-width="2" vector-effect="non-scaling-stroke" />
+                if (Labels.Count <= 40)
+                {
+                    for (var i = 0; i < s.Values.Count; i++)
+                    {
+                        if (s.Values[i] is { } v)
+                        {
+                            <circle cx="@F(X(i))" cy="@F(Y(v))" r="2.6" fill="@s.Color"><title>@Labels[i]: @v.ToString("0.#") @s.Name</title></circle>
+                        }
+                    }
+                }
+            }
+
+            @* x labels *@
+            @foreach (var i in XTickIndexes())
+            {
+                <g><text x="@F(X(i))" y="@(H - 6)" text-anchor="middle" class="axis">@ShortLabel(Labels[i])</text></g>
+            }
+        </svg>
+        <div class="chart-legend">
+            @foreach (var s in Series)
+            {
+                <span><i style="background:@s.Color"></i>@s.Name</span>
+            }
+            @if (!string.IsNullOrEmpty(HighlightLabel) && Highlights.Count > 0)
+            {
+                <span><i class="legend-highlight"></i>@HighlightLabel</span>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    public sealed record ChartSeries(string Name, IReadOnlyList<double?> Values, string Color);
+    public sealed record ChartThreshold(double Value, string Label, string Color);
+
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public IReadOnlyList<string> Labels { get; set; } = [];
+    [Parameter] public IReadOnlyList<ChartSeries> Series { get; set; } = [];
+    [Parameter] public IReadOnlyList<ChartThreshold> Thresholds { get; set; } = [];
+    [Parameter] public IReadOnlyList<int> Highlights { get; set; } = [];
+    [Parameter] public string? HighlightLabel { get; set; }
+    [Parameter] public int H { get; set; } = 220;
+
+    private const int W = 720;
+    private static readonly (int L, int R, int T, int B) Pad = (44, 12, 12, 26);
+
+    private double _min, _max;
+    private double BandWidth => Labels.Count <= 1 ? 4 : (W - Pad.L - Pad.R) / (double)(Labels.Count - 1);
+
+    protected override void OnParametersSet()
+    {
+        var all = Series.SelectMany(s => s.Values).Where(v => v.HasValue).Select(v => v!.Value)
+            .Concat(Thresholds.Select(t => t.Value)).ToList();
+        if (all.Count == 0) { _min = 0; _max = 1; return; }
+        _min = all.Min();
+        _max = all.Max();
+        var pad = Math.Max(1, (_max - _min) * 0.08);
+        _min -= pad;
+        _max += pad;
+    }
+
+    private double X(int i) => Labels.Count <= 1
+        ? Pad.L + (W - Pad.L - Pad.R) / 2.0
+        : Pad.L + i * (W - Pad.L - Pad.R) / (double)(Labels.Count - 1);
+
+    private double Y(double v) => Pad.T + (1 - (v - _min) / (_max - _min)) * (H - Pad.T - Pad.B);
+
+    private string PathFor(IReadOnlyList<double?> values)
+    {
+        var sb = new System.Text.StringBuilder();
+        var pen = false;
+        for (var i = 0; i < values.Count; i++)
+        {
+            if (values[i] is not { } v) { pen = false; continue; } // gaps stay gaps
+            sb.Append(pen ? " L" : " M").Append(F(X(i))).Append(',').Append(F(Y(v)));
+            pen = true;
+        }
+        return sb.ToString().Trim();
+    }
+
+    private IEnumerable<double> YTicks()
+    {
+        var range = _max - _min;
+        var raw = range / 4;
+        var mag = Math.Pow(10, Math.Floor(Math.Log10(raw)));
+        var step = new[] { 1, 2, 2.5, 5, 10 }.Select(m => m * mag).First(s => s >= raw);
+        for (var t = Math.Ceiling(_min / step) * step; t <= _max; t += step) yield return Math.Round(t, 6);
+    }
+
+    private IEnumerable<int> XTickIndexes()
+    {
+        var n = Labels.Count;
+        var every = Math.Max(1, (int)Math.Ceiling(n / 8.0));
+        for (var i = 0; i < n; i += every) yield return i;
+    }
+
+    private static string ShortLabel(string s) => s.Length == 10 && s[4] == '-' ? s[5..] : s; // yyyy-MM-dd -> MM-dd
+
+    private static string F(double v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+}

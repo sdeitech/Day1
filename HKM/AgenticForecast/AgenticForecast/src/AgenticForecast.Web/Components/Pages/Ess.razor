@@ -1,0 +1,258 @@
+@page "/ess"
+@inject ForecastApiClient Api
+
+<PageTitle>ESS flower demand · Agentic Forecast</PageTitle>
+
+<div class="page-head">
+    <div>
+        <h1>ESS · flower demand</h1>
+        <p class="lead-sm">Each evening, how many of each flower will sell tomorrow, so the manager can order the right amount.</p>
+    </div>
+    <div class="d-flex align-items-end gap-3">
+        <div>
+            <label class="form-label small mb-1">Evening of</label>
+            <input type="date" class="form-control form-control-sm" min="@_min" max="@_max"
+                   @bind="_date" @bind:after="LoadForecastAsync" />
+        </div>
+        <div class="form-check mb-1">
+            <input class="form-check-input" type="checkbox" id="promo" @bind="_promotion" @bind:after="LoadForecastAsync" />
+            <label class="form-check-label small" for="promo">Promotion tomorrow</label>
+        </div>
+    </div>
+</div>
+
+<ErrorBox Message="@_error" />
+
+@* ======================================================== forecast *@
+<div class="card mb-3">
+    <div class="card-header d-flex justify-content-between">
+        <span><i class="bi bi-calendar-event"></i> Forecast @(_forecast is null ? "" : "for " + _forecast.ForecastFor)</span>
+        <span class="small text-muted">Compare with current stock to decide the order</span>
+    </div>
+    <div class="card-body">
+        @if (_forecastLoading)
+        {
+            <Loading Text="Forecasting..." />
+        }
+        else if (_forecast is not null)
+        {
+            <div class="flower-grid">
+                @foreach (var f in _forecast.Forecasts)
+                {
+                    <div class="flower-card @(f.Flower == _flower ? "selected" : "")" @onclick="() => SelectFlowerAsync(f.Flower)">
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-semibold">@f.Flower</span>
+                            @if (f.EventTomorrow)
+                            {
+                                <span class="badge text-bg-info">event</span>
+                            }
+                        </div>
+                        @if (f.Error is not null)
+                        {
+                            <div class="small text-danger mt-2">@f.Error</div>
+                        }
+                        else
+                        {
+                            <div class="flower-units">@f.ExpectedUnits.ToString("0")</div>
+                            <div class="small text-muted">units expected</div>
+                            <div class="small mt-2">
+                                Same day last week: <strong>@f.BaselineSameDayLastWeek.ToString("0")</strong><br />
+                                Yesterday: <strong>@f.SalesYesterday.ToString("0")</strong>
+                            </div>
+                            @if (!string.IsNullOrEmpty(f.Note))
+                            {
+                                <div class="small text-warning-emphasis mt-2"><i class="bi bi-exclamation-triangle"></i> @f.Note</div>
+                            }
+                        }
+                    </div>
+                }
+            </div>
+            <p class="small text-muted mt-3 mb-0">@_forecast.HowToUse</p>
+        }
+    </div>
+</div>
+
+@* ======================================================== history *@
+<div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-graph-up"></i> @_flower sales history</span>
+        <div class="btn-group btn-group-sm">
+            @foreach (var d in new[] { 30, 90, 365, 700 })
+            {
+                <button class="btn @(_days == d ? "btn-secondary" : "btn-outline-secondary")" @onclick="() => SetDaysAsync(d)">@DaysLabel(d)</button>
+            }
+        </div>
+    </div>
+    <div class="card-body">
+        @if (_history is null)
+        {
+            <Loading Text="Loading history..." />
+        }
+        else if (!string.IsNullOrEmpty(_history.Error))
+        {
+            <div class="text-muted">@_history.Error</div>
+        }
+        else
+        {
+            <LineChart Labels="HistoryLabels" Series="HistorySeries" Highlights="StockoutIndexes" HighlightLabel="Stockout day (demand may be higher)" H="240" />
+            <p class="small text-muted mt-2 mb-0">
+                @_history.Points.Count(p => p.Stockout) stockout days in this window. On those days sales show what was available, not what customers wanted.
+                Missing days stay blank; they are not filled with zero.
+            </p>
+        }
+    </div>
+</div>
+
+@* ======================================================== evaluation *@
+<div class="card">
+    <div class="card-header"><i class="bi bi-clipboard-data"></i> Model vs baseline ("same day last week")</div>
+    <div class="card-body">
+        @if (_eval is null)
+        {
+            <Loading Text="Training and testing on the time split..." />
+        }
+        else
+        {
+            <p class="small text-muted">Train: @_eval.Split.Train · Test: @_eval.Split.Test</p>
+            <div class="stat-row mb-3">
+                <StatCard Label="Baseline MAE" Value="@($"{_eval.Overall.Baseline.Mae:0.0} units")" Note="@($"WAPE {_eval.Overall.Baseline.Wape:P1}")" />
+                <StatCard Label="Model MAE" Value="@($"{_eval.Overall.Model.Mae:0.0} units")" Note="@($"WAPE {_eval.Overall.Model.Wape:P1}")" Tone="@(_eval.Overall.Model.Mae <= _eval.Overall.Baseline.Mae ? "good" : "bad")" />
+                <StatCard Label="Error cut" Value="@($"{_eval.Overall.MaeReduction:P0}")" Note="(baseline − model) ÷ baseline" />
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Flower</th>
+                            <th class="text-end">Test days</th>
+                            <th class="text-end">Stockout days</th>
+                            <th class="text-end">Baseline MAE</th>
+                            <th class="text-end">Model MAE</th>
+                            <th class="text-end">Baseline WAPE</th>
+                            <th class="text-end">Model WAPE</th>
+                            <th>Verdict</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var f in _eval.PerFlower)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@f.Flower</td>
+                                @if (f.Error is not null || f.Baseline is null || f.Model is null)
+                                {
+                                    <td colspan="7" class="text-muted">@(f.Error ?? "No result")</td>
+                                }
+                                else
+                                {
+                                    <td class="text-end">@f.TestDays</td>
+                                    <td class="text-end">@f.StockoutDaysInTest</td>
+                                    <td class="text-end">@f.Baseline.Mae.ToString("0.0")</td>
+                                    <td class="text-end">@f.Model.Mae.ToString("0.0")</td>
+                                    <td class="text-end">@f.Baseline.Wape.ToString("P1")</td>
+                                    <td class="text-end">@f.Model.Wape.ToString("P1")</td>
+                                    <td>
+                                        @if (f.Model.Mae < f.Baseline.Mae)
+                                        {
+                                            <span class="badge text-bg-success">@($"{f.MaeReduction:P0} less error")</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge text-bg-danger">not better yet</span>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="small text-muted mb-0">@_eval.ReadingGuide</p>
+        }
+    </div>
+</div>
+
+@code {
+    private string? _error;
+    private string? _min, _max;
+
+    private DateOnly? _date;
+    private bool _promotion;
+    private bool _forecastLoading = true;
+    private EssForecast? _forecast;
+
+    private string _flower = "Rose";
+    private int _days = 90;
+    private SalesHistory? _history;
+
+    private EssEvaluation? _eval;
+
+    private List<string> HistoryLabels = [];
+    private IReadOnlyList<LineChart.ChartSeries> HistorySeries = [];
+    private List<int> StockoutIndexes = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var quality = await Api.GetEssQualityAsync();
+            _min = quality.DateRange.From;
+            _max = quality.DateRange.To;
+            if (DateOnly.TryParse(_max, out var last)) _date = last;
+            if (quality.Flowers.Count > 0 && !quality.Flowers.Contains(_flower)) _flower = quality.Flowers[0];
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+            _forecastLoading = false;
+            return;
+        }
+
+        await Task.WhenAll(LoadForecastAsync(), LoadHistoryAsync(), LoadEvalAsync());
+    }
+
+    private async Task LoadForecastAsync()
+    {
+        _forecastLoading = true;
+        try { _forecast = await Api.GetEssForecastAsync(_date, _promotion); }
+        catch (Exception ex) { _error = ex.Message; _forecast = null; }
+        finally { _forecastLoading = false; }
+    }
+
+    private async Task LoadHistoryAsync()
+    {
+        _history = null;
+        try
+        {
+            _history = await Api.GetSalesHistoryAsync(_flower, _date, _days);
+            HistoryLabels = _history.Points.Select(p => p.Date).ToList();
+            HistorySeries = new[]
+            {
+                new LineChart.ChartSeries("Units sold", _history.Points.Select(p => (double?)p.UnitsSold).ToList(), "#198754")
+            };
+            StockoutIndexes = _history.Points.Select((p, i) => (p, i)).Where(x => x.p.Stockout).Select(x => x.i).ToList();
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task LoadEvalAsync()
+    {
+        try { _eval = await Api.GetEssEvaluationAsync(); }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task SelectFlowerAsync(string flower)
+    {
+        if (flower == _flower) return;
+        _flower = flower;
+        await LoadHistoryAsync();
+    }
+
+    private async Task SetDaysAsync(int days)
+    {
+        _days = days;
+        await LoadHistoryAsync();
+    }
+
+    private static string DaysLabel(int d) => d switch { 30 => "30 days", 90 => "90 days", 365 => "1 year", _ => "All" };
+}

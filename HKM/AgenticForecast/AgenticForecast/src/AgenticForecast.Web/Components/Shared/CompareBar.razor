@@ -1,0 +1,28 @@
+@* Baseline vs model on a 0-1 scale, as two thin bars. *@
+
+<div class="compare">
+    <div class="compare-label">
+        <span>@Label</span>
+        <span class="@(Better ? "text-success" : "text-danger") fw-semibold">
+            @Pct(Model) <span class="text-muted fw-normal">vs @Pct(Baseline)</span>
+        </span>
+    </div>
+    <div class="compare-bars">
+        <div class="bar-line"><span class="bar-name">Baseline</span><div class="bar"><div class="fill baseline" style="width:@Width(Baseline)"></div></div></div>
+        <div class="bar-line"><span class="bar-name">Model</span><div class="bar"><div class="fill model" style="width:@Width(Model)"></div></div></div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public double Baseline { get; set; }
+    [Parameter] public double Model { get; set; }
+    [Parameter] public bool LowerIsBetter { get; set; }
+
+    private bool Better => LowerIsBetter ? Model <= Baseline : Model >= Baseline;
+
+    private static string Pct(double v) => (v * 100).ToString("0.0") + "%";
+
+    private static string Width(double v) =>
+        Math.Clamp(v * 100, 0, 100).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%";
+}

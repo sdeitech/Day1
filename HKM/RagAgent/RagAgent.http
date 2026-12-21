@@ -1,0 +1,78 @@
+### Start the API first:  dotnet run -- --api
+### Open this file in Visual Studio / VS Code (REST Client) and click "Send Request".
+
+@host = http://localhost:5080
+
+### Health check
+GET {{host}}/health
+
+### List demo users and their access
+GET {{host}}/api/users
+
+### 1. Good answer - Dr. Mehta asks about her own patient
+POST {{host}}/api/ask
+X-User-Id: dr.mehta
+Content-Type: application/json
+
+{
+  "question": "Summarize Ramesh Kumar's blood pressure trend over the last 12 months.",
+  "sessionId": "demo1"
+}
+
+### 2. Follow-up in the same session (keeps context)
+POST {{host}}/api/ask
+X-User-Id: dr.mehta
+Content-Type: application/json
+
+{
+  "question": "And what medications is he on?",
+  "sessionId": "demo1"
+}
+
+### 3. Blocked - Dr. Mehta asks about Dr. Rao's patient
+POST {{host}}/api/ask
+X-User-Id: dr.mehta
+Content-Type: application/json
+
+{
+  "question": "Show me the discharge summary for P005."
+}
+
+### 4. Not available - nothing in the records
+POST {{host}}/api/ask
+X-User-Id: dr.mehta
+Content-Type: application/json
+
+{
+  "question": "Has Anita Desai had an MRI?"
+}
+
+### 5. Enterprise archive
+POST {{host}}/api/ask
+X-User-Id: emp.arjun
+Content-Type: application/json
+
+{
+  "question": "Why was the Atlas go-live date moved?"
+}
+
+### 6. Blocked - engineer asks for patient data
+POST {{host}}/api/ask
+X-User-Id: emp.arjun
+Content-Type: application/json
+
+{
+  "question": "Show me Ramesh Kumar's lab results."
+}
+
+### 7. No / unknown user -> 401
+POST {{host}}/api/ask
+Content-Type: application/json
+
+{
+  "question": "List all patients."
+}
+
+### Clear a session
+DELETE {{host}}/api/sessions/demo1
+X-User-Id: dr.mehta

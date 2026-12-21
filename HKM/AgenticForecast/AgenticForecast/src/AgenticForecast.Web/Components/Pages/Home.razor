@@ -1,0 +1,110 @@
+@page "/"
+@inject ForecastApiClient Api
+
+<PageTitle>Overview · Agentic Forecast</PageTitle>
+
+<div class="page-head">
+    <div>
+        <h1>Overview</h1>
+        <p class="lead-sm">Tonight's picture for both use cases. Numbers come straight from the models; the agents explain them.</p>
+    </div>
+    <a class="btn btn-primary" href="agent"><i class="bi bi-robot"></i> Ask the agents</a>
+</div>
+
+<ErrorBox Message="@_error" />
+
+@if (_loading)
+{
+    <Loading Text="Loading models and data..." />
+}
+else if (_error is null)
+{
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-heart-pulse text-danger"></i> HSS · remote patient monitoring</span>
+                    <a href="hss" class="small">Open</a>
+                </div>
+                <div class="card-body">
+                    @if (_flags is not null)
+                    {
+                        <p class="text-muted small mb-3">Evening of @_flags.Evening, predicting @_flags.PredictingFor</p>
+                        <div class="stat-row">
+                            <StatCard Label="Flagged for review" Value="@_flags.FlaggedCount.ToString()" Tone="@(_flags.FlaggedCount > 0 ? "warn" : "good")" Note="@($"of {_flags.PatientsScored} scored")" />
+                            <StatCard Label="Watch list" Value="@_flags.WatchList.Count.ToString()" />
+                            <StatCard Label="No usable data" Value="@_flags.NoUsableData.Count.ToString()" Tone="@(_flags.NoUsableData.Count > 0 ? "bad" : null)" Note="Not assumed well" />
+                        </div>
+                    }
+                    @if (_hssEval is not null)
+                    {
+                        <h6 class="mt-3">Model vs baseline (test period)</h6>
+                        <CompareBar Label="Recall (risk days caught)" Baseline="@_hssEval.Baseline.Metrics.Recall" Model="@_hssEval.Model.Metrics.Recall" />
+                        <CompareBar Label="Precision (flags that were right)" Baseline="@_hssEval.Baseline.Metrics.Precision" Model="@_hssEval.Model.Metrics.Precision" />
+                        <p class="small text-muted mt-2 mb-0">A flag is a request for clinician review, never a diagnosis.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-flower1 text-success"></i> ESS · flower demand</span>
+                    <a href="ess" class="small">Open</a>
+                </div>
+                <div class="card-body">
+                    @if (_forecast is not null)
+                    {
+                        <p class="text-muted small mb-3">Forecast for @_forecast.ForecastFor</p>
+                        <div class="stat-row">
+                            @foreach (var f in _forecast.Forecasts.Where(f => f.Error is null))
+                            {
+                                <StatCard Label="@f.Flower" Value="@f.ExpectedUnits.ToString("0")" Note="@($"last week {f.BaselineSameDayLastWeek:0}")" Tone="@(f.StockoutsLast14Days >= 2 ? "warn" : null)" />
+                            }
+                        </div>
+                    }
+                    @if (_essEval is not null)
+                    {
+                        <h6 class="mt-3">Model vs baseline (all flowers, test period)</h6>
+                        <CompareBar Label="WAPE (lower is better)" Baseline="@_essEval.Overall.Baseline.Wape" Model="@_essEval.Overall.Model.Wape" LowerIsBetter="true" />
+                        <p class="small text-muted mt-2 mb-0">
+                            MAE: @_essEval.Overall.Baseline.Mae.ToString("0.0") → @_essEval.Overall.Model.Mae.ToString("0.0") units/day
+                            (@((_essEval.Overall.MaeReduction * 100).ToString("0"))% less error).
+                        </p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private bool _loading = true;
+    private string? _error;
+    private HssFlags? _flags;
+    private HssEvaluation? _hssEval;
+    private EssForecast? _forecast;
+    private EssEvaluation? _essEval;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var flags = Api.GetHssFlagsAsync(null);
+            var hssEval = Api.GetHssEvaluationAsync();
+            var forecast = Api.GetEssForecastAsync(null);
+            var essEval = Api.GetEssEvaluationAsync();
+            await Task.WhenAll(flags, hssEval, forecast, essEval);
+            (_flags, _hssEval, _forecast, _essEval) = (flags.Result, hssEval.Result, forecast.Result, essEval.Result);
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

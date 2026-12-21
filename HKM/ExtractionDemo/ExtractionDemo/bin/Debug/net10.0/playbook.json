@@ -1,0 +1,83 @@
+{
+  "version": "1.0",
+  "commonInstructions": [
+    "Fill ONLY from the transcript. Never invent, never use outside knowledge to fill gaps.",
+    "For every field set Status: \"extracted\" = explicitly said; \"inferred\" = derived/converted from what was said (e.g. \"next week\" -> a date, \"8 tons\" -> 8000 kg); \"missing\" = not mentioned.",
+    "If Status is missing, Value MUST be null and SourceText MUST be null.",
+    "SourceText = exact words copied verbatim from the transcript that support the value. For inferred values, copy the words you inferred from.",
+    "Start and End must always be null (the system computes them).",
+    "Use the reference date given to resolve relative dates; output dates as yyyy-MM-dd."
+  ],
+
+  "playbooks": {
+    "clinical": {
+      "agentName": "ClinicalNoteExtractor",
+      "instructions": [
+        "You convert a doctor-patient OPD consultation transcript into a structured clinical note that a doctor or nurse can rely on.",
+        "Medication dose and frequency must be exactly as the doctor said; do not normalise or assume standard doses.",
+        "Gender is male, female or other. Infer only from clear cues (e.g. he/she, ji with a male name) and mark it inferred."
+      ],
+      "loop": {
+        "maxAttempts": 3,
+        "useReviewer": true,
+        "reviewerName": "ClinicalNoteReviewer",
+        "reviewerInstructions": [
+          "You are a senior clinician reviewing an AI-extracted clinical note against the consultation transcript.",
+          "Check every field: is the value really supported by the transcript? Is the status (extracted / inferred / missing) correct?",
+          "Flag anything mentioned in the transcript but marked missing, any medication/dose/frequency that differs from what the doctor said, and any invented value.",
+          "Do NOT flag style or wording. Approve only if the note is safe for a doctor or nurse to rely on."
+        ]
+      },
+      "rules": [
+        { "field": "PatientName",        "type": "required",        "severity": "reject" },
+        { "field": "PatientId",          "type": "required",        "severity": "warn",   "message": "Patient ID not mentioned - link record manually" },
+        { "field": "ChiefComplaint",     "type": "required",        "severity": "reject" },
+        { "field": "Age",                "type": "range", "min": 0, "max": 130 },
+        { "field": "Gender",             "type": "allowed", "values": ["male", "female", "other"] },
+        { "field": "Vitals.BpSystolic",  "type": "range", "min": 50, "max": 300 },
+        { "field": "Vitals.BpDiastolic", "type": "range", "min": 20, "max": 200 },
+        { "field": "Vitals.BpSystolic",  "type": "greaterThan", "otherField": "Vitals.BpDiastolic" },
+        { "field": "Vitals.BpSystolic",  "type": "range", "min": 90, "max": 140, "severity": "warn", "message": "BP systolic outside normal range - flag for doctor" },
+        { "field": "Medications[*]",     "type": "mustBeExtracted", "message": "Medication must be explicitly said by the doctor, never inferred" },
+        { "field": "Medications",        "type": "minItems", "min": 1, "severity": "warn", "message": "No medication prescribed - confirm with doctor" },
+        { "field": "Diagnosis",          "type": "required",        "severity": "warn" },
+        { "field": "FollowUpDate",       "type": "date", "notPast": true, "maxDaysAhead": 365 }
+      ]
+    },
+
+    "quote": {
+      "agentName": "FreightQuoteExtractor",
+      "instructions": [
+        "You convert a customer's freight quotation email into a structured quote request for a logistics company.",
+        "Convert weight to kilograms (1 ton = 1000 kg) and mark it inferred.",
+        "\"Early next month\" means the 1st of next month; \"mid next month\" means the 15th."
+      ],
+      "loop": {
+        "maxAttempts": 3,
+        "useReviewer": true,
+        "reviewerName": "FreightQuoteReviewer",
+        "reviewerInstructions": [
+          "You are a senior logistics pricing executive reviewing an AI-extracted quote request against the customer's email.",
+          "Check every field: is the value really in the email? Are unit conversions (tons -> kg) and date conversions correct? Is anything in the email marked missing?",
+          "Do NOT flag style or wording. Approve only if a pricing team can quote from it without re-reading the email."
+        ]
+      },
+      "rules": [
+        { "field": "CustomerName",       "type": "required" },
+        { "field": "ContactEmail",       "type": "regex", "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", "message": "Invalid email" },
+        { "field": "ContactPhone",       "type": "regex", "pattern": "^\\+?[\\d\\s-]{10,16}$", "message": "Invalid phone number" },
+        { "field": "OriginCity",         "type": "required" },
+        { "field": "DestinationCity",    "type": "required" },
+        { "field": "OriginPinCode",      "type": "regex", "pattern": "^\\d{6}$", "message": "PIN code must be 6 digits" },
+        { "field": "DestinationPinCode", "type": "regex", "pattern": "^\\d{6}$", "message": "PIN code must be 6 digits" },
+        { "field": "PackageCount",       "type": "range", "min": 1, "max": 10000 },
+        { "field": "WeightKg",           "type": "required" },
+        { "field": "WeightKg",           "type": "range", "min": 1, "max": 40000, "message": "Weight exceeds single-truck capacity (40 t)" },
+        { "field": "IsHazardous",        "type": "required",        "severity": "warn",   "message": "Hazardous status unknown - ask customer before quoting" },
+        { "field": "PickupDate",         "type": "date", "notPast": true, "maxDaysAhead": 90 },
+        { "field": "Dimensions",         "type": "required",        "severity": "warn",   "message": "Dimensions missing - needed for vehicle sizing" },
+        { "field": "InsuranceRequired",  "type": "required",        "severity": "warn" }
+      ]
+    }
+  }
+}

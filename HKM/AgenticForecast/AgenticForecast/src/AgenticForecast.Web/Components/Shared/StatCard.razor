@@ -1,0 +1,16 @@
+<div class="stat-card @(Tone is null ? "" : "tone-" + Tone)">
+    <div class="stat-label">@Label</div>
+    <div class="stat-value">@Value</div>
+    @if (!string.IsNullOrEmpty(Note))
+    {
+        <div class="stat-note">@Note</div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public string Value { get; set; } = "";
+    [Parameter] public string? Note { get; set; }
+    /// <summary>good | warn | bad | null</summary>
+    [Parameter] public string? Tone { get; set; }
+}

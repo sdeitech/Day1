@@ -1,0 +1,30 @@
+@inherits LayoutComponentBase
+
+<div class="app-shell">
+    <aside class="app-sidebar">
+        <div class="brand">
+            <i class="bi bi-diagram-3"></i>
+            <div>
+                <div class="brand-title">Agentic Forecast</div>
+                <div class="brand-sub">HSS &amp; ESS</div>
+            </div>
+        </div>
+        <nav class="nav flex-column">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All"><i class="bi bi-speedometer2"></i> Overview</NavLink>
+            <NavLink class="nav-link" href="agent"><i class="bi bi-robot"></i> Ask the agents</NavLink>
+            <NavLink class="nav-link" href="hss"><i class="bi bi-heart-pulse"></i> HSS patient risk</NavLink>
+            <NavLink class="nav-link" href="ess"><i class="bi bi-flower1"></i> ESS flower demand</NavLink>
+            <NavLink class="nav-link" href="quality"><i class="bi bi-clipboard-check"></i> Data quality</NavLink>
+        </nav>
+        <div class="sidebar-foot">Synthetic data only. No real patients or sales.</div>
+    </aside>
+
+    <main class="app-main">
+        @Body
+    </main>
+</div>
+
+<div id="blazor-error-ui" class="alert alert-danger m-0">
+    Something went wrong. <a href="" class="reload">Reload</a>
+    <a class="dismiss">✕</a>
+</div>

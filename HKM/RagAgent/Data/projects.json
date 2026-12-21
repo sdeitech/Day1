@@ -1,0 +1,122 @@
+[
+  {
+    "id": "DOC-PRJ-ATLAS-01",
+    "projectId": "PRJ-ATLAS",
+    "projectName": "Atlas Cloud Migration",
+    "type": "Project Charter",
+    "date": "2026-01-12",
+    "author": "Priya Nair",
+    "title": "Atlas kickoff and scope",
+    "content": "Goal: move the on-premise reporting platform to Azure by Q4 2026. Budget approved: 1.2 million. Scope: 14 reports, 3 data pipelines, single sign-on. Out of scope: the legacy HR module."
+  },
+  {
+    "id": "DOC-PRJ-ATLAS-02",
+    "projectId": "PRJ-ATLAS",
+    "projectName": "Atlas Cloud Migration",
+    "type": "Decision Log",
+    "date": "2026-03-05",
+    "author": "Arjun Patel",
+    "title": "Decision: database platform",
+    "content": "Decision: use Azure SQL Database instead of PostgreSQL. Reason: team skills and existing licences. Approved by the architecture board on 2026-03-05."
+  },
+  {
+    "id": "DOC-PRJ-ATLAS-03",
+    "projectId": "PRJ-ATLAS",
+    "projectName": "Atlas Cloud Migration",
+    "type": "Change Request",
+    "date": "2026-06-18",
+    "author": "Arjun Patel",
+    "title": "CR-07: add audit logging",
+    "content": "Change: add audit logging for all report exports, requested by compliance. Impact: +3 weeks, +40,000 budget. Status: approved."
+  },
+  {
+    "id": "DOC-PRJ-ATLAS-04",
+    "projectId": "PRJ-ATLAS",
+    "projectName": "Atlas Cloud Migration",
+    "type": "Status Update",
+    "date": "2026-11-28",
+    "author": "Arjun Patel",
+    "title": "November status",
+    "content": "12 of 14 reports migrated. Pipelines live in production. Go-live moved from 2026-12-01 to 2027-01-15 because of CR-07. Risk: vendor API rate limits on the finance pipeline."
+  },
+  {
+    "id": "DOC-PRJ-NOVA-01",
+    "projectId": "PRJ-NOVA",
+    "projectName": "Nova Patient Portal",
+    "type": "Project Charter",
+    "date": "2026-02-02",
+    "author": "Priya Nair",
+    "title": "Nova kickoff",
+    "content": "Goal: launch a patient portal for appointment booking and lab result viewing. Target launch: September 2026. Tech: React and .NET."
+  },
+  {
+    "id": "DOC-PRJ-NOVA-02",
+    "projectId": "PRJ-NOVA",
+    "projectName": "Nova Patient Portal",
+    "type": "Decision Log",
+    "date": "2026-04-14",
+    "author": "Arjun Patel",
+    "title": "Decision: authentication provider",
+    "content": "Decision: use Microsoft Entra External ID for patient sign-in. Rejected: custom login (security risk)."
+  },
+  {
+    "id": "DOC-PRJ-NOVA-03",
+    "projectId": "PRJ-NOVA",
+    "projectName": "Nova Patient Portal",
+    "type": "Meeting Notes",
+    "date": "2026-08-21",
+    "author": "Arjun Patel",
+    "title": "Launch readiness review",
+    "content": "Penetration test found 2 medium issues, both fixed. Accessibility audit passed. Launch approved for 2026-09-15."
+  },
+  {
+    "id": "DOC-PRJ-NOVA-04",
+    "projectId": "PRJ-NOVA",
+    "projectName": "Nova Patient Portal",
+    "type": "Status Update",
+    "date": "2026-10-30",
+    "author": "Arjun Patel",
+    "title": "Post-launch status",
+    "content": "Portal launched 2026-09-15. 8,400 patients registered. Top request: online prescription refills (planned for Q1 2027)."
+  },
+  {
+    "id": "DOC-PRJ-ORION-01",
+    "projectId": "PRJ-ORION",
+    "projectName": "Orion Billing Revamp",
+    "type": "Project Charter",
+    "date": "2026-03-20",
+    "author": "Priya Nair",
+    "title": "Orion kickoff",
+    "content": "Goal: replace manual claim submission with an automated billing workflow. Target: reduce claim denials by 30%."
+  },
+  {
+    "id": "DOC-PRJ-ORION-02",
+    "projectId": "PRJ-ORION",
+    "projectName": "Orion Billing Revamp",
+    "type": "Decision Log",
+    "date": "2026-05-09",
+    "author": "Sara Thomas",
+    "title": "Decision: clearinghouse vendor",
+    "content": "Decision: selected ClaimLink as the clearinghouse vendor after comparing 3 vendors on cost and API quality."
+  },
+  {
+    "id": "DOC-PRJ-ORION-03",
+    "projectId": "PRJ-ORION",
+    "projectName": "Orion Billing Revamp",
+    "type": "Change Request",
+    "date": "2026-08-02",
+    "author": "Sara Thomas",
+    "title": "CR-03: denial reason dashboard",
+    "content": "Change: add a dashboard of denial reasons by payer. Impact: +2 weeks. Status: approved."
+  },
+  {
+    "id": "DOC-PRJ-ORION-04",
+    "projectId": "PRJ-ORION",
+    "projectName": "Orion Billing Revamp",
+    "type": "Status Update",
+    "date": "2026-12-01",
+    "author": "Sara Thomas",
+    "title": "December status",
+    "content": "Automated submission live for 2 of 5 payers. Claim denial rate down from 18% to 13%. Remaining payers by March 2027."
+  }
+]

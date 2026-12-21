@@ -1,0 +1,62 @@
+@host = http://localhost:5080
+
+### List agents and their tools
+GET {{host}}/api/agent/agents
+
+### Full agentic run: HSS evening review list
+POST {{host}}/api/agent/run
+Content-Type: application/json
+
+{
+  "goal": "It's the evening of 2026-11-19. Which patients should a clinician review first tomorrow, and why? Also tell me how much we can trust the model compared with the baseline."
+}
+
+### Full agentic run: ESS order planning
+POST {{host}}/api/agent/run
+Content-Type: application/json
+
+{
+  "goal": "Forecast tomorrow's demand for every flower from the evening of 2026-11-29, and tell me if the model is better than 'same day last week'. Mention any stockout issues."
+}
+
+### Full agentic run: both use cases + data gaps
+POST {{host}}/api/agent/run
+Content-Type: application/json
+
+{
+  "goal": "Give me a one-page status: data gaps in both files, HSS model vs baseline, ESS model vs baseline, and what is still unresolved.",
+  "maxIterations": 10
+}
+
+### Explain one patient's trend (agentic)
+POST {{host}}/api/agent/run
+Content-Type: application/json
+
+{
+  "goal": "Explain what happened to patient P003 between 2026-10-01 and 2026-10-11. Would the baseline have warned us?"
+}
+
+### ---------- Direct endpoints (no LLM, no key needed) ----------
+
+GET {{host}}/api/hss/quality
+
+###
+GET {{host}}/api/hss/evaluate
+
+###
+GET {{host}}/api/hss/flags?date=2026-11-19
+
+###
+GET {{host}}/api/hss/patients/P003/features?date=2026-10-10
+
+###
+GET {{host}}/api/ess/quality
+
+###
+GET {{host}}/api/ess/evaluate
+
+###
+GET {{host}}/api/ess/forecast?date=2026-11-29
+
+###
+GET {{host}}/api/ess/flowers/Rose/features?date=2026-10-24

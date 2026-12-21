@@ -1,0 +1,19 @@
+<table class="table table-sm align-middle mb-0">
+    <thead>
+        <tr><th>Gap</th><th class="text-end">Count</th><th>Handling</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var g in Gaps)
+        {
+            <tr class="@(g.Count > 0 ? "" : "text-muted")">
+                <td>@g.Name</td>
+                <td class="text-end fw-semibold">@g.Count.ToString("N0")</td>
+                <td class="small">@g.Handling</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    [Parameter, EditorRequired] public List<Gap> Gaps { get; set; } = [];
+}

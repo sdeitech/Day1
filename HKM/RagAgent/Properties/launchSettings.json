@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "RagAgent API (Swagger)": {
+      "commandName": "Project",
+      "commandLineArgs": "--api",
+      "launchBrowser": true,
+      "launchUrl": "swagger",
+      "applicationUrl": "http://localhost:5080",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    },
+    "RagAgent Console": {
+      "commandName": "Project",
+      "launchBrowser": false
+    },
+    "RagAgent Self-test": {
+      "commandName": "Project",
+      "commandLineArgs": "--selftest",
+      "launchBrowser": false
+    }
+  }
+}

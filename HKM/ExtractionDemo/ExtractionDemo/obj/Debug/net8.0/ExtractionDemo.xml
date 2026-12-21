@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>ExtractionDemo</name>
+    </assembly>
+    <members>
+        <member name="T:ExtractionDemo.DateOnlyJsonConverter">
+            <summary>
+            Reads/writes DateOnly as "yyyy-MM-dd".
+            Needed on .NET 8 because the newer System.Text.Json pulled in by Agent Framework
+            does not convert DateOnly from a JSON string by default.
+            Also used automatically for DateOnly? (nullable).
+            </summary>
+        </member>
+        <member name="T:ExtractionDemo.ExtractionResponse`1">
+            <summary>Response returned by every extraction endpoint.</summary>
+        </member>
+        <member name="P:ExtractionDemo.ExtractionResponse`1.Status">
+            <summary>accepted | escalated</summary>
+        </member>
+        <member name="P:ExtractionDemo.ExtractionResponse`1.Fields">
+            <summary>Flat view of every field: path, status, value, span (start-end) and source text.</summary>
+        </member>
+        <member name="P:ExtractionDemo.ExtractionResponse`1.History">
+            <summary>Every attempt of the delegation loop (extractor / validator / reviewer).</summary>
+        </member>
+        <member name="T:ExtractionDemo.ExtractionService">
+            <summary>Runs the Extractor ⇄ Validator ⇄ Reviewer loop using Microsoft Agent Framework + Claude.</summary>
+        </member>
+        <member name="T:ExtractionDemo.Validator">
+            <summary>
+            The "contract" check. Anything that fails here is REJECTED (fail closed) — never auto-fixed.
+            </summary>
+        </member>
+        <member name="M:ExtractionDemo.Validator.FindSpan(System.String,System.String)">
+            Finds the quote in the transcript: exact (case-insensitive) first, then whitespace-tolerant.
+        </member>
+        <member name="P:ExtractRequest.Text">
+            <summary>Transcript or email text. Leave empty to use the built-in sample.</summary>
+        </member>
+        <member name="P:ExtractRequest.ReferenceDate">
+            <summary>yyyy-MM-dd. Used to resolve "next week", "early next month" etc. Leave empty for today.</summary>
+            <example>2026-12-14</example>
+        </member>
+    </members>
+</doc>

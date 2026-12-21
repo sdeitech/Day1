@@ -1,0 +1,404 @@
+@page "/hss"
+@inject ForecastApiClient Api
+
+<PageTitle>HSS patient risk · Agentic Forecast</PageTitle>
+
+<div class="page-head">
+    <div>
+        <h1>HSS · patient risk</h1>
+        <p class="lead-sm">Each evening, which patients may cross a risk threshold tomorrow, so a clinician can review them first.</p>
+    </div>
+    <div class="d-flex align-items-end gap-2">
+        <div>
+            <label class="form-label small mb-1">Evening of</label>
+            <input type="date" class="form-control form-control-sm" min="@_min" max="@_max"
+                   @bind="_date" @bind:after="LoadFlagsAsync" />
+        </div>
+    </div>
+</div>
+
+<div class="alert alert-warning py-2 small"><i class="bi bi-shield-exclamation"></i>
+    Each flag is a request for clinician review. It is not a diagnosis and must not trigger treatment by itself.
+    The limits used (SpO2 below 92, systolic 160 or more) are a training rule only.</div>
+
+<ErrorBox Message="@_error" />
+
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><button class="nav-link @(_tab == "flags" ? "active" : "")" @onclick="@(() => _tab = "flags")">Tonight's review list</button></li>
+    <li class="nav-item"><button class="nav-link @(_tab == "patient" ? "active" : "")" @onclick="OpenPatientTabAsync">Patient trend</button></li>
+    <li class="nav-item"><button class="nav-link @(_tab == "model" ? "active" : "")" @onclick="OpenModelTabAsync">Model vs baseline</button></li>
+</ul>
+
+@* ======================================================== flags *@
+@if (_tab == "flags")
+{
+    if (_flagsLoading)
+    {
+        <Loading Text="Scoring patients..." />
+    }
+    else if (_flags is not null)
+    {
+        <div class="stat-row mb-3">
+            <StatCard Label="Predicting for" Value="@_flags.PredictingFor" />
+            <StatCard Label="Flagged for review" Value="@_flags.FlaggedCount.ToString()" Tone="@(_flags.FlaggedCount > 0 ? "warn" : "good")" Note="@($"of {_flags.PatientsScored} patients scored")" />
+            <StatCard Label="Watch list" Value="@_flags.WatchList.Count.ToString()" Note="probability 30-50%" />
+            <StatCard Label="No usable data" Value="@_flags.NoUsableData.Count.ToString()" Tone="@(_flags.NoUsableData.Count > 0 ? "bad" : null)" Note="Silence is not 'well'" />
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">Flagged patients</div>
+            @if (_flags.Flagged.Count == 0)
+            {
+                <div class="card-body text-muted">No patient crossed the flag threshold for this evening.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Patient</th>
+                                <th style="width:170px">Probability</th>
+                                <th>SpO2 (today / normal)</th>
+                                <th>Systolic</th>
+                                <th>Heart rate</th>
+                                <th>Why</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in _flags.Flagged)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">
+                                        @p.PatientId
+                                        @if (p.RiskToday == 1)
+                                        {
+                                            <span class="badge text-bg-danger ms-1">crossed today</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="prob">
+                                            <div class="prob-bar"><div style="width:@Pct(p.Probability)"></div></div>
+                                            <span>@((p.Probability * 100).ToString("0"))%</span>
+                                        </div>
+                                    </td>
+                                    <td>@Vital(p.SpO2, lowerIsWorse: true)</td>
+                                    <td>@Vital(p.Systolic, lowerIsWorse: false)</td>
+                                    <td>@Vital(p.HeartRate, lowerIsWorse: false)</td>
+                                    <td class="small">@p.Reason</td>
+                                    <td><button class="btn btn-sm btn-outline-primary" @onclick="() => OpenPatientAsync(p.PatientId)">Trend</button></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header">Watch list</div>
+                    <div class="card-body">
+                        @if (_flags.WatchList.Count == 0)
+                        {
+                            <span class="text-muted">None.</span>
+                        }
+                        @foreach (var w in _flags.WatchList)
+                        {
+                            <button class="btn btn-sm btn-light me-1 mb-1" @onclick="() => OpenPatientAsync(w.PatientId)">
+                                @w.PatientId <span class="text-muted">@((w.Probability * 100).ToString("0"))%</span>
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100 border-danger-subtle">
+                    <div class="card-header">No usable data tonight</div>
+                    <div class="card-body">
+                        @if (_flags.NoUsableData.Count == 0)
+                        {
+                            <span class="text-muted">Every patient had usable readings.</span>
+                        }
+                        else
+                        {
+                            <div class="mb-2">
+                                @foreach (var id in _flags.NoUsableData)
+                                {
+                                    <span class="badge text-bg-secondary me-1">@id</span>
+                                }
+                            </div>
+                            <div class="small text-muted">@_flags.NoUsableDataNote</div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@* ======================================================== patient *@
+@if (_tab == "patient")
+{
+    <div class="d-flex flex-wrap gap-2 align-items-end mb-3">
+        <div>
+            <label class="form-label small mb-1">Patient</label>
+            <select class="form-select form-select-sm" @bind="_patientId" @bind:after="LoadPatientAsync">
+                @foreach (var id in _patients)
+                {
+                    <option value="@id">@id</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label class="form-label small mb-1">Evening of</label>
+            <input type="date" class="form-control form-control-sm" min="@_min" max="@_max" @bind="_patientDate" @bind:after="LoadPatientAsync" />
+        </div>
+    </div>
+
+    if (_patientLoading)
+    {
+        <Loading Text="Loading patient..." />
+    }
+    else if (_patient is not null)
+    {
+        if (!string.IsNullOrEmpty(_patient.Error))
+        {
+            <div class="alert alert-secondary">@_patient.Error</div>
+        }
+        else
+        {
+            <div class="card mb-3">
+                <div class="card-header">@_patient.PatientId on @_patient.Date: today vs their own 7-day normal</div>
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead><tr><th>Signal</th><th>Today</th><th>Average of previous 7 days</th><th>Change</th></tr></thead>
+                        <tbody>
+                            @foreach (var f in _patient.Features)
+                            {
+                                <tr>
+                                    <td>@f.Feature</td>
+                                    <td>@N(f.Today)</td>
+                                    <td>@N(f.AvgPrevious7Days)</td>
+                                    <td class="@ChangeClass(f)">@Signed(f.Change)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer small">
+                    Crossed the limit today: <strong>@(_patient.RiskToday == 1 ? "yes" : "no")</strong>
+                    @if (_patient.RiskNextDayActual is { } next)
+                    {
+                        <span class="ms-3">What actually happened next day: <strong>@(next == 1 ? "crossed the limit" : "no risk")</strong></span>
+                    }
+                </div>
+            </div>
+        }
+
+        if (_patient.Last14Days.Count > 0)
+        {
+            var labels = _patient.Last14Days.Select(d => d.Date).ToList();
+            var riskIdx = _patient.Last14Days.Select((d, i) => (d, i)).Where(x => x.d.RiskToday == 1).Select(x => x.i).ToList();
+            var days = _patient.Last14Days;
+            <div class="row g-3">
+                <div class="col-lg-4">
+                    <div class="card"><div class="card-body">
+                        <LineChart Title="SpO2 (%)" Labels="labels" Highlights="riskIdx" HighlightLabel="Risk day"
+                                   Series="SpO2Series(days)" Thresholds="SpO2Limit" />
+                    </div></div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card"><div class="card-body">
+                        <LineChart Title="Systolic BP (mmHg)" Labels="labels" Highlights="riskIdx" HighlightLabel="Risk day"
+                                   Series="SystolicSeries(days)" Thresholds="SystolicLimit" />
+                    </div></div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card"><div class="card-body">
+                        <LineChart Title="Heart rate (bpm)" Labels="labels" Highlights="riskIdx" HighlightLabel="Risk day"
+                                   Series="HeartRateSeries(days)" />
+                    </div></div>
+                </div>
+            </div>
+            <p class="small text-muted mt-2">The direction often warns earlier than any single reading. Days with no readings stay blank; they are not assumed normal.</p>
+        }
+    }
+}
+
+@* ======================================================== model *@
+@if (_tab == "model")
+{
+    if (_eval is null)
+    {
+        <Loading Text="Training and testing on the time split..." />
+    }
+    else if (!string.IsNullOrEmpty(_eval.Error))
+    {
+        <div class="alert alert-secondary">@_eval.Error</div>
+    }
+    else
+    {
+        <p class="small text-muted">Train: @_eval.Split.Train · Test: @_eval.Split.Test · @_eval.Split.Rule</p>
+        <div class="row g-3 mb-3">
+            <div class="col-lg-6">
+                <ConfusionMatrix Title="@($"Baseline: {_eval.Baseline.Method}")" M="_eval.Baseline.Metrics" />
+            </div>
+            <div class="col-lg-6">
+                <ConfusionMatrix Title="@($"Model: {_eval.Model.Method}")" M="_eval.Model.Metrics" />
+            </div>
+        </div>
+        <div class="card mb-3">
+            <div class="card-body">
+                <CompareBar Label="Recall: of all real risk days, how many did we catch?" Baseline="_eval.Baseline.Metrics.Recall" Model="_eval.Model.Metrics.Recall" />
+                <CompareBar Label="Precision: of all flags, how many were right?" Baseline="_eval.Baseline.Metrics.Precision" Model="_eval.Model.Metrics.Precision" />
+                <CompareBar Label="Accuracy (misleading here)" Baseline="_eval.Baseline.Metrics.Accuracy" Model="_eval.Model.Metrics.Accuracy" />
+                <p class="small text-muted mt-2 mb-0">
+                    Only @_eval.RiskDaysInTest test days were risk days. A system that always says "no risk" would still score
+                    @((_eval.AlwaysNoRiskAccuracy * 100).ToString("0"))% accuracy and catch nobody.
+                    Clinicians should decide the safe balance between missed risk days and false alarms.
+                </p>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">What the model leans on</div>
+            <div class="card-body">
+                @foreach (var w in _eval.Weights)
+                {
+                    <div class="weight-row">
+                        <span class="weight-name">@w.Feature</span>
+                        <div class="weight-bar"><div class="@(w.Weight >= 0 ? "pos" : "neg")" style="width:@WeightWidth(w.Weight)"></div></div>
+                        <span class="weight-val">@w.Weight.ToString("+0.00;-0.00")</span>
+                    </div>
+                }
+                <p class="small text-muted mt-2 mb-0">Weights are on scaled features. Positive raises the risk probability, negative lowers it.</p>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    private string _tab = "flags";
+    private string? _error;
+    private string? _min, _max;
+
+    private DateOnly? _date;
+    private bool _flagsLoading = true;
+    private HssFlags? _flags;
+
+    private List<string> _patients = [];
+    private string _patientId = "P003";
+    private DateOnly? _patientDate = new DateOnly(2026, 10, 10);
+    private bool _patientLoading;
+    private PatientFeatures? _patient;
+
+    private HssEvaluation? _eval;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var quality = await Api.GetHssQualityAsync();
+            _min = quality.DateRange.From;
+            _max = quality.DateRange.To;
+            if (DateOnly.TryParse(_max, out var last)) _date = last;
+            _patients = await Api.GetPatientIdsAsync();
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+            _flagsLoading = false;
+            return;
+        }
+        await LoadFlagsAsync();
+    }
+
+    private async Task LoadFlagsAsync()
+    {
+        _flagsLoading = true;
+        _error = null;
+        try { _flags = await Api.GetHssFlagsAsync(_date); }
+        catch (Exception ex) { _error = ex.Message; _flags = null; }
+        finally { _flagsLoading = false; }
+    }
+
+    private async Task OpenPatientAsync(string id)
+    {
+        _patientId = id;
+        _patientDate = _date;
+        _tab = "patient";
+        await LoadPatientAsync();
+    }
+
+    private async Task LoadPatientAsync()
+    {
+        _patientLoading = true;
+        _error = null;
+        try { _patient = await Api.GetPatientFeaturesAsync(_patientId, _patientDate); }
+        catch (Exception ex) { _error = ex.Message; _patient = null; }
+        finally { _patientLoading = false; }
+    }
+
+    private async Task OpenModelTabAsync()
+    {
+        _tab = "model";
+        if (_eval is not null) return;
+        try { _eval = await Api.GetHssEvaluationAsync(); }
+        catch (Exception ex) { _error = ex.Message; _tab = "flags"; }
+    }
+
+    private async Task OpenPatientTabAsync()
+    {
+        _tab = "patient";
+        if (_patient is null) await LoadPatientAsync();
+    }
+
+    // ---- chart inputs
+    private static readonly IReadOnlyList<LineChart.ChartThreshold> SpO2Limit = new[] { new LineChart.ChartThreshold(92, "limit 92", "#dc3545") };
+    private static readonly IReadOnlyList<LineChart.ChartThreshold> SystolicLimit = new[] { new LineChart.ChartThreshold(160, "limit 160", "#dc3545") };
+
+    private static IReadOnlyList<LineChart.ChartSeries> SpO2Series(List<PatientDay> d) => new[]
+    {
+        new LineChart.ChartSeries("Daily average", d.Select(x => x.SpO2).ToList(), "#0d6efd"),
+        new LineChart.ChartSeries("Lowest reading", d.Select(x => x.MinSpO2).ToList(), "#6ea8fe")
+    };
+
+    private static IReadOnlyList<LineChart.ChartSeries> SystolicSeries(List<PatientDay> d) => new[]
+    {
+        new LineChart.ChartSeries("Daily average", d.Select(x => x.Systolic).ToList(), "#d63384"),
+        new LineChart.ChartSeries("Highest reading", d.Select(x => x.MaxSystolic).ToList(), "#e685b5")
+    };
+
+    private static IReadOnlyList<LineChart.ChartSeries> HeartRateSeries(List<PatientDay> d) => new[]
+    {
+        new LineChart.ChartSeries("Daily average", d.Select(x => x.HeartRate).ToList(), "#fd7e14")
+    };
+
+    private static RenderFragment Vital(VitalChange v, bool lowerIsWorse) => __builder =>
+    {
+        var worse = v.Change is { } c && (lowerIsWorse ? c < 0 : c > 0) && Math.Abs(c) >= (lowerIsWorse ? 1 : 8);
+        <span>@N(v.Today) <span class="text-muted">/ @N(v.Normal)</span>
+            <span class="@(worse ? "text-danger fw-semibold" : "text-muted") small ms-1">@Signed(v.Change)</span></span>
+    };
+
+    private static string ChangeClass(PatientFeatureLine f)
+    {
+        if (f.Change is not { } c) return "";
+        var spo2 = f.Feature.StartsWith("SpO2");
+        var bad = spo2 ? c <= -1 : c >= 8;
+        return bad ? "text-danger fw-semibold" : "";
+    }
+
+    private static string N(double? v) => v?.ToString("0.0") ?? "–";
+    private static string Signed(double? v) => v is null ? "" : v.Value.ToString("+0.0;-0.0;0.0");
+    private static string Pct(double p) => (p * 100).ToString("0", System.Globalization.CultureInfo.InvariantCulture) + "%";
+
+    private string WeightWidth(double w)
+    {
+        var max = _eval?.Weights.Max(x => Math.Abs(x.Weight)) ?? 1;
+        if (max == 0) max = 1;
+        return (Math.Abs(w) / max * 100).ToString("0", System.Globalization.CultureInfo.InvariantCulture) + "%";
+    }
+}

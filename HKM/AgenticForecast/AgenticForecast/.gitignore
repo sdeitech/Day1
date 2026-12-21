@@ -1,0 +1,6 @@
+bin/
+obj/
+.vs/
+*.user
+# Keeps the API key out of source control
+src/AgenticForecast.Api/appsettings.Development.json

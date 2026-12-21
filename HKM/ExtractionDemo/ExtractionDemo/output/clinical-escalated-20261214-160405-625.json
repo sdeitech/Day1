@@ -1,0 +1,229 @@
+{
+  "status": "escalated",
+  "reason": "No progress — same errors repeated — escalated to human review",
+  "referenceDate": "2026-12-12",
+  "data": {
+    "patientName": {
+      "value": "Anil Deshmukh",
+      "status": "extracted",
+      "sourceText": "Anil Deshmukh",
+      "start": 338,
+      "end": 351
+    },
+    "patientId": {
+      "value": null,
+      "status": "missing",
+      "sourceText": null,
+      "start": null,
+      "end": null
+    },
+    "age": {
+      "value": null,
+      "status": "missing",
+      "sourceText": null,
+      "start": null,
+      "end": null
+    },
+    "gender": {
+      "value": "male",
+      "status": "inferred",
+      "sourceText": "Anil",
+      "start": 338,
+      "end": 342
+    },
+    "chiefComplaint": {
+      "value": null,
+      "status": "missing",
+      "sourceText": null,
+      "start": null,
+      "end": null
+    },
+    "duration": {
+      "value": null,
+      "status": "missing",
+      "sourceText": null,
+      "start": null,
+      "end": null
+    },
+    "vitals": {
+      "bpSystolic": {
+        "value": null,
+        "status": "missing",
+        "sourceText": null,
+        "start": null,
+        "end": null
+      },
+      "bpDiastolic": {
+        "value": null,
+        "status": "missing",
+        "sourceText": null,
+        "start": null,
+        "end": null
+      }
+    },
+    "history": {
+      "value": null,
+      "status": "missing",
+      "sourceText": null,
+      "start": null,
+      "end": null
+    },
+    "familyHistory": {
+      "value": null,
+      "status": "missing",
+      "sourceText": null,
+      "start": null,
+      "end": null
+    },
+    "medications": [],
+    "investigations": [],
+    "diagnosis": {
+      "value": null,
+      "status": "missing",
+      "sourceText": null,
+      "start": null,
+      "end": null
+    },
+    "followUpDate": {
+      "value": null,
+      "status": "missing",
+      "sourceText": null,
+      "start": null,
+      "end": null
+    }
+  },
+  "fields": [
+    {
+      "path": "PatientName",
+      "status": "extracted",
+      "value": "Anil Deshmukh",
+      "start": 338,
+      "end": 351,
+      "sourceText": "Anil Deshmukh"
+    },
+    {
+      "path": "PatientId",
+      "status": "missing",
+      "value": null,
+      "start": null,
+      "end": null,
+      "sourceText": null
+    },
+    {
+      "path": "Age",
+      "status": "missing",
+      "value": null,
+      "start": null,
+      "end": null,
+      "sourceText": null
+    },
+    {
+      "path": "Gender",
+      "status": "inferred",
+      "value": "male",
+      "start": 338,
+      "end": 342,
+      "sourceText": "Anil"
+    },
+    {
+      "path": "ChiefComplaint",
+      "status": "missing",
+      "value": null,
+      "start": null,
+      "end": null,
+      "sourceText": null
+    },
+    {
+      "path": "Duration",
+      "status": "missing",
+      "value": null,
+      "start": null,
+      "end": null,
+      "sourceText": null
+    },
+    {
+      "path": "Vitals.BpSystolic",
+      "status": "missing",
+      "value": null,
+      "start": null,
+      "end": null,
+      "sourceText": null
+    },
+    {
+      "path": "Vitals.BpDiastolic",
+      "status": "missing",
+      "value": null,
+      "start": null,
+      "end": null,
+      "sourceText": null
+    },
+    {
+      "path": "History",
+      "status": "missing",
+      "value": null,
+      "start": null,
+      "end": null,
+      "sourceText": null
+    },
+    {
+      "path": "FamilyHistory",
+      "status": "missing",
+      "value": null,
+      "start": null,
+      "end": null,
+      "sourceText": null
+    },
+    {
+      "path": "Diagnosis",
+      "status": "missing",
+      "value": null,
+      "start": null,
+      "end": null,
+      "sourceText": null
+    },
+    {
+      "path": "FollowUpDate",
+      "status": "missing",
+      "value": null,
+      "start": null,
+      "end": null,
+      "sourceText": null
+    }
+  ],
+  "warnings": [
+    "PatientId: is missing — Patient ID not mentioned - link record manually",
+    "Medications: has 0 item(s), needs at least 1 — No medication prescribed - confirm with doctor",
+    "Diagnosis: is missing"
+  ],
+  "errors": [
+    "ChiefComplaint: is missing"
+  ],
+  "history": [
+    {
+      "attempt": 1,
+      "stage": "validator",
+      "result": "rejected",
+      "issues": [
+        "ChiefComplaint: is missing"
+      ]
+    },
+    {
+      "attempt": 2,
+      "stage": "validator",
+      "result": "rejected",
+      "issues": [
+        "ChiefComplaint: is missing"
+      ]
+    },
+    {
+      "attempt": 2,
+      "stage": "orchestrator",
+      "result": "escalated to human",
+      "issues": [
+        "No progress — same errors repeated"
+      ]
+    }
+  ],
+  "transcript": "Subject: Quote required - auto parts Pune to Chennai\n\nHi Team,\n\nI need a quote for 12 pallets of auto parts from Pune (PIN 411019) to Chennai (PIN 600058), approximately 8 tons.\nPickup would be early next month. Material is non hazardous.\nWe will need a 32 ft closed container truck for this load.\n\nPlease share your best rate.\n\nRegards,\nAnil Deshmukh\nProcurement, Sahyadri Auto Components Pvt Ltd\nPhone: +91 98220 45678\nEmail: anil.deshmukh@sahyadriauto.in",
+  "savedFile": null
+}

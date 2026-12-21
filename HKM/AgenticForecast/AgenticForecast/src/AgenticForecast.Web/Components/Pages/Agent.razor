@@ -1,0 +1,290 @@
+@page "/agent"
+@implements IDisposable
+@inject ForecastApiClient Api
+
+<PageTitle>Ask the agents · Agentic Forecast</PageTitle>
+
+<div class="page-head">
+    <div>
+        <h1>Ask the agents</h1>
+        <p class="lead-sm">The orchestrator splits your goal into tasks and hands each one to a specialist. You can watch every step as it happens.</p>
+    </div>
+    <button class="btn btn-outline-secondary btn-sm" @onclick="ToggleTeam">
+        <i class="bi bi-people"></i> @(_showTeam ? "Hide" : "Show") the team
+    </button>
+</div>
+
+@if (_showTeam)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            @if (_agents is null)
+            {
+                <Loading Text="Loading agents..." />
+            }
+            else
+            {
+                <div class="row g-3">
+                    @foreach (var a in _agents)
+                    {
+                        <div class="col-md-6">
+                            <div class="team-card">
+                                <div class="fw-semibold"><span class="agent-dot" style="background:@AgentColor(a.Name)"></span>@a.Name</div>
+                                <div class="small text-muted mb-1">@a.Description</div>
+                                @if (a.Tools.Count > 0)
+                                {
+                                    <div class="small">Tools: @string.Join(", ", a.Tools.Select(t => t.Name))</div>
+                                }
+                                else
+                                {
+                                    <div class="small">No tools; reviews drafts only.</div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<div class="card mb-3">
+    <div class="card-body">
+        <textarea class="form-control goal-box" rows="3" placeholder="What do you want to know?"
+                  @bind="_goal" @bind:event="oninput" disabled="@_running"></textarea>
+
+        <div class="d-flex flex-wrap gap-2 mt-2">
+            @foreach (var example in Examples)
+            {
+                <button class="btn btn-light btn-sm example-chip" disabled="@_running" @onclick="() => _goal = example">@example</button>
+            }
+        </div>
+
+        <div class="d-flex align-items-center gap-2 mt-3">
+            @if (_running)
+            {
+                <button class="btn btn-outline-danger" @onclick="Stop"><i class="bi bi-stop-circle"></i> Stop</button>
+                <div class="spinner-border spinner-border-sm text-primary"></div>
+                <span class="text-muted small">@_status</span>
+            }
+            else
+            {
+                <button class="btn btn-primary" disabled="@string.IsNullOrWhiteSpace(_goal)" @onclick="RunAsync"><i class="bi bi-send"></i> Run</button>
+                <label class="small text-muted ms-2">Max orchestrator turns</label>
+                <input type="number" class="form-control form-control-sm" style="width:80px" min="1" max="20" @bind="_maxIterations" />
+            }
+        </div>
+    </div>
+</div>
+
+<ErrorBox Message="@_error" />
+
+@if (_current is not null)
+{
+    <div class="row g-3">
+        <div class="col-xl-7">
+            <div class="card h-100">
+                <div class="card-header"><i class="bi bi-chat-square-text"></i> Answer</div>
+                <div class="card-body answer">
+                    @if (_current.Result is null)
+                    {
+                        <div class="text-muted">The agents are working. The answer appears here when they finish.</div>
+                    }
+                    else
+                    {
+                        <div class="answer-text">@Markdown.ToHtml(_current.Result.Answer)</div>
+                        <div class="run-stats">
+                            <span><i class="bi bi-clock"></i> @((_current.Result.ElapsedMs / 1000.0).ToString("0.0")) s</span>
+                            <span><i class="bi bi-arrow-repeat"></i> @_current.Result.OrchestratorIterations orchestrator turns</span>
+                            <span><i class="bi bi-diagram-3"></i> @_current.Result.Delegations delegations</span>
+                            <span><i class="bi bi-cpu"></i> @(_current.Result.PromptTokens + _current.Result.CompletionTokens) tokens</span>
+                            @if (_current.Result.HitLimit)
+                            {
+                                <span class="text-warning"><i class="bi bi-exclamation-circle"></i> Hit the turn limit</span>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-5">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between">
+                    <span><i class="bi bi-list-ol"></i> Live trace</span>
+                    <span class="small text-muted">@_current.Steps.Count steps</span>
+                </div>
+                <div class="card-body trace">
+                    @foreach (var step in _current.Steps)
+                    {
+                        <div class="@($"trace-step depth-{step.Depth} kind-{step.Kind}")">
+                            <div class="trace-head" @onclick="() => Toggle(step.Sequence)">
+                                <i class="bi @KindIcon(step.Kind)"></i>
+                                <span class="agent-dot" style="background:@AgentColor(step.Agent)"></span>
+                                <span class="trace-agent">@step.Agent</span>
+                                <span class="trace-summary">@step.Summary</span>
+                                <span class="trace-time">@((step.ElapsedMs / 1000.0).ToString("0.0"))s</span>
+                            </div>
+                            @if (!string.IsNullOrEmpty(step.Detail) && _expanded.Contains(step.Sequence))
+                            {
+                                <pre class="trace-detail">@step.Detail</pre>
+                            }
+                        </div>
+                    }
+                    @if (_running)
+                    {
+                        <div class="trace-step text-muted small"><span class="spinner-grow spinner-grow-sm"></span> waiting for the next step...</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (_history.Count > 0)
+{
+    <h5 class="mt-4">Earlier runs</h5>
+    <div class="list-group">
+        @foreach (var run in _history)
+        {
+            <button class="list-group-item list-group-item-action" @onclick="() => _current = run">
+                <div class="d-flex justify-content-between">
+                    <span class="text-truncate me-3">@run.Goal</span>
+                    <span class="small text-muted">@run.StartedAt.ToString("HH:mm:ss")</span>
+                </div>
+            </button>
+        }
+    </div>
+}
+
+@code {
+    private static readonly string[] Examples =
+    [
+        "It's the evening of 2026-11-19. Which patients should a clinician review first tomorrow, and how far can we trust the model?",
+        "Forecast tomorrow's demand for every flower from the evening of 2026-11-29. Is the model better than 'same day last week'?",
+        "Explain what happened to patient P003 between 2026-10-01 and 2026-10-11. Would the baseline have warned us?",
+        "Give me a short status: data gaps in both files, both models vs their baselines, and what is still unresolved."
+    ];
+
+    private sealed class RunView
+    {
+        public string Goal { get; init; } = "";
+        public DateTime StartedAt { get; init; } = DateTime.Now;
+        public List<TraceStep> Steps { get; } = [];
+        public AgentRunResponse? Result { get; set; }
+    }
+
+    private string _goal = "";
+    private int _maxIterations = 8;
+    private bool _running;
+    private string _status = "";
+    private string? _error;
+    private bool _showTeam;
+    private List<AgentInfo>? _agents;
+    private RunView? _current;
+    private readonly List<RunView> _history = [];
+    private readonly HashSet<int> _expanded = [];
+    private CancellationTokenSource? _cts;
+
+    private async Task ToggleTeam()
+    {
+        _showTeam = !_showTeam;
+        if (_showTeam && _agents is null)
+        {
+            try { _agents = await Api.GetAgentsAsync(); }
+            catch (Exception ex) { _error = ex.Message; _showTeam = false; }
+        }
+    }
+
+    private async Task RunAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_goal) || _running) return;
+
+        _error = null;
+        _running = true;
+        _status = "Planning...";
+        _expanded.Clear();
+        _current = new RunView { Goal = _goal.Trim() };
+        _history.Insert(0, _current);
+        _cts = new CancellationTokenSource();
+        var run = _current;
+
+        try
+        {
+            await foreach (var evt in Api.RunAgentStreamAsync(new AgentRunRequest(run.Goal, _maxIterations), _cts.Token))
+            {
+                switch (evt.Type)
+                {
+                    case "step" when evt.Step is not null:
+                        run.Steps.Add(evt.Step);
+                        _status = StatusFor(evt.Step);
+                        break;
+                    case "result" when evt.Result is not null:
+                        run.Result = evt.Result;
+                        break;
+                    case "error":
+                        _error = evt.Message ?? "The run failed.";
+                        break;
+                }
+                StateHasChanged();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            _error = "Stopped.";
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _running = false;
+            _cts?.Dispose();
+            _cts = null;
+        }
+    }
+
+    private void Stop() => _cts?.Cancel();
+
+    private void Toggle(int seq)
+    {
+        if (!_expanded.Remove(seq)) _expanded.Add(seq);
+    }
+
+    private static string StatusFor(TraceStep s) => s.Kind switch
+    {
+        "delegation" => $"Orchestrator {s.Summary}",
+        "tool_call" => $"{s.Agent} is running a tool...",
+        "final" when s.Depth > 0 => $"{s.Agent} finished; orchestrator is reading it...",
+        _ => $"{s.Agent} is thinking..."
+    };
+
+    private static string KindIcon(string kind) => kind switch
+    {
+        "goal" => "bi-flag",
+        "llm_turn" => "bi-lightbulb",
+        "tool_call" => "bi-wrench",
+        "delegation" => "bi-box-arrow-right",
+        "delegation_result" => "bi-box-arrow-in-left",
+        "final" => "bi-check2-circle",
+        "limit" => "bi-exclamation-triangle",
+        _ => "bi-dot"
+    };
+
+    private static string AgentColor(string agent) => agent switch
+    {
+        "orchestrator" => "#6f42c1",
+        "data_quality_agent" => "#0d6efd",
+        "hss_risk_agent" => "#dc3545",
+        "ess_forecast_agent" => "#198754",
+        "review_agent" => "#fd7e14",
+        _ => "#6c757d"
+    };
+
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
+}
