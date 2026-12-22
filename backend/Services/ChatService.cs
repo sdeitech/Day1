@@ -15,6 +15,7 @@ public class ChatService(
     MockLlmProvider mock,
     AnthropicProvider anthropic,
     OpenAiProvider openai,
+    TextCompleter completer,
     IOptions<LlmOptions> options,
     ILogger<ChatService> log)
 {
@@ -36,7 +37,8 @@ public class ChatService(
             log.LogWarning("Llm:UseMockLlm is false but no API key is configured - falling back to the mock LLM.");
             useMock = true;
         }
-        ILlmProvider provider = useMock ? mock
+        var fast = o.FastMode && !useMock;
+        ILlmProvider provider = useMock || fast ? mock
             : o.UsesOpenAiProtocol ? openai : anthropic;
 
         var run = new LlmRun
@@ -49,11 +51,31 @@ public class ChatService(
         };
 
         string reply;
+        var engine = fast ? "rules (instant)" : provider.Name;
         try { reply = await provider.RunAsync(run, ct); }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             log.LogError(ex, "LLM call failed");
             reply = $"Sorry, I couldn't reach the AI service ({ex.Message}). Check Llm settings in appsettings.json, or set Llm:UseMockLlm to true.";
+        }
+        if (fast && !mock.Understood)
+        {
+            // the rules did not understand this message: one short, tool-less LLM answer, then the rules' next question.
+            // Bookings are still only created by the deterministic flow.
+            try
+            {
+                using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                limit.CancelAfter(TimeSpan.FromSeconds(60));
+                var catalog = string.Join("; ", db.CatalogItems.Where(i => i.DomainId == domain.Id).AsEnumerable().Select(i => $"{i.Name} ${i.Price}"));
+                var system = "You answer customer questions using ONLY the FACTS below. If the FACTS do not directly answer the question, reply exactly: " +
+                             "\"I don't have that information.\" Never guess or assume anything about insurance, payments, policies, opening hours, prices or availability. " +
+                             "Never say a booking was made. Answer in at most two short sentences.\n" +
+                             "Example - Question: Is there parking? Answer: I don't have that information.\n\n" +
+                             $"FACTS: {domain.Name}. {domain.SystemInstructions} {(catalog.Length > 0 ? "Catalog: " + catalog + "." : "")}";
+                var answer = await completer.CompleteAsync(system, "Question: " + req.Message, 90, limit.Token);
+                if (!string.IsNullOrWhiteSpace(answer)) { reply = answer + "\n\n" + mock.NextQuestion; engine = "rules + " + o.Provider.ToLowerInvariant(); }
+            }
+            catch (Exception ex) when (!ct.IsCancellationRequested) { log.LogWarning(ex, "Fast-mode LLM answer failed; keeping the rule-based reply"); }
         }
         if (string.IsNullOrWhiteSpace(reply)) reply = "Sorry, I didn't catch that. Could you rephrase?";
 
@@ -64,7 +86,7 @@ public class ChatService(
         var missing = required.Where(r => !state.Fields.ContainsKey(r.Key)).Select(r => r.Key).ToList();
         return new ChatResponse(reply,
             ctx.ChangedBooking is null ? null : BookingDto.From(ctx.ChangedBooking),
-            new Dictionary<string, string>(state.Fields), missing, ctx.Traces, provider.Name);
+            new Dictionary<string, string>(state.Fields), missing, ctx.Traces, engine);
     }
 
     static string BuildSystemPrompt(BusinessDomain d)

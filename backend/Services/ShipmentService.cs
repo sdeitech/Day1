@@ -51,18 +51,29 @@ public class ShipmentService(
             mode = "mock";
             if (!o.UseMockLlm) warning = "No API key configured - used the offline rule-based extractor.";
         }
+        else if (o.FastMode && Fill(transcript, inferred, evidence, out var rules))
+        {
+            data = rules;                                   // everything required was found: no need to wait for the LLM
+            mode = "rules (instant)";
+        }
         else
         {
             IStructuredExtractor ex = o.UsesOpenAiProtocol ? openai : anthropic;
             mode = o.Provider.ToLowerInvariant();
             try
             {
-                var json = await ex.ExtractAsync(SystemPrompt() + Example, "Conversation transcript:\n\n" + transcript,
-                    "record_shipment", "Record the structured shipment booking details extracted from the conversation.", Schema, ct);
+                var json = await ex.ExtractAsync(o.FastMode ? FastExtraction.Prompt(SystemPrompt() + Example) : SystemPrompt() + Example, "Conversation transcript:\n\n" + transcript,
+                    "record_shipment", "Record the structured shipment booking details extracted from the conversation.", o.FastMode ? FastExtraction.Schema(Schema) : Schema, ct);
                 data = JsonSerializer.Deserialize<ShipmentData>(json, LenientJson.Options) ?? new();
                 if (System.Text.Json.Nodes.JsonNode.Parse(json)?["inferred_fields"] is System.Text.Json.Nodes.JsonArray arr)
                     inferred.AddRange(arr.Select(x => x?.ToString() ?? "").Where(x => x.Length > 0));
                 EvidenceParser.Read(json, evidence);
+                if (o.FastMode)
+                {
+                    // the rule results (with their evidence) stay; the LLM only fills the gaps
+                    data = FastExtraction.Merge(ShipmentMockExtractor.Extract(transcript), data);
+                    mode = "rules + " + mode;
+                }
             }
             catch (Exception e) when (e is not OperationCanceledException)
             {
@@ -73,8 +84,16 @@ public class ShipmentService(
                 warning = $"AI extraction failed ({e.Message}); used the offline extractor instead.";
             }
         }
-        if (mode != "mock") AugmentInferred(data, transcript, inferred);
+        if (mode != "mock" && mode != "rules (instant)") AugmentInferred(data, transcript, inferred);
         return new ShipmentExtractResponse(data, MissingRequired(data), mode, warning, inferred.Distinct().ToList(), evidence);
+    }
+
+    /// <summary>Runs the rules; true when they found every required field. Evidence and inferred flags are kept either way.</summary>
+    static bool Fill(string transcript, List<string> inferred, Dictionary<string, List<string>> evidence, out ShipmentData data)
+    {
+        data = ShipmentMockExtractor.Extract(transcript, inferred, evidence);
+        var complete = MissingRequired(data).Count == 0;
+        return complete;
     }
 
     const string Example = """

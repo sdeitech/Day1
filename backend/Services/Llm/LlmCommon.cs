@@ -23,6 +23,8 @@ public class LlmOptions
     /// <summary>Optional smaller/faster model used only for the extraction tabs (defaults to Model).</summary>
     public string ExtractionModel { get; set; } = "";
     public string ModelForExtraction => string.IsNullOrWhiteSpace(ExtractionModel) ? Model : ExtractionModel;
+    /// <summary>Rules first, LLM only for what the rules cannot handle (much faster on a CPU-only local model).</summary>
+    public bool FastMode { get; set; }
     public int MaxToolIterations { get; set; } = 8;
 }
 

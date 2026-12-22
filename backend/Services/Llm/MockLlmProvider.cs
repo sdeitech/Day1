@@ -17,6 +17,11 @@ public class MockLlmProvider(AppDbContext db) : ILlmProvider
 {
     public string Name => "mock";
 
+    /// <summary>False when the last message was something the rules could not interpret (e.g. a free-form question).</summary>
+    public bool Understood { get; private set; } = true;
+    /// <summary>The follow-up question the rules want to ask next.</summary>
+    public string NextQuestion { get; private set; } = "";
+
     static readonly HashSet<string> FreeText = new(StringComparer.OrdinalIgnoreCase)
         { "PatientName", "CustomerName", "SymptomsOrReason", "DeliveryAddress", "CardMessage" };
 
@@ -119,7 +124,10 @@ public class MockLlmProvider(AppDbContext db) : ILlmProvider
             parts.Add("Thanks, I've noted that down: " + string.Join(", ", extracted.Select(e => $"{Label(e.Key)} — {e.Value}")) + ".");
         }
 
-        parts.Add(await NextQuestionAsync(missing, skipSlots: parts.Any(p => p.StartsWith("Sorry"))));
+        Understood = extracted.Count > 0 || asksAvailability ||
+            (!msg.EndsWith('?') && Regex.IsMatch(lower, @"^\s*(hi|hello|hey|good (morning|afternoon|evening)|thanks?|thank you|yes|no)\b|\b(book|appointment|order)\b"));
+        NextQuestion = await NextQuestionAsync(missing, skipSlots: parts.Any(p => p.StartsWith("Sorry")));
+        parts.Add(NextQuestion);
         return string.Join("\n\n", parts);
     }
 
@@ -302,7 +310,7 @@ public class MockLlmProvider(AppDbContext db) : ILlmProvider
         if (asked.Count != 1) return;
         var key = asked[0];
         var clean = msg.Trim().Trim('"', '“', '”').Trim();
-        if (clean.Length == 0) return;
+        if (clean.Length == 0 || clean.EndsWith('?')) return;   // a question is not an answer
 
         if (key is "PatientName" or "CustomerName")
         {
