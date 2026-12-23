@@ -196,3 +196,24 @@ Chat is rule-based by default. To use a real model, set in `appsettings.json` (o
 
 ### FLMS milestones (added 18 Dec)
 Each project has 6 milestones (Requirements sign-off, Design approval, Build complete, Integration complete, Testing and UAT sign-off, Go-live), one at the end of each task, with an owner, a billing share of the budget and deliverables. The plan is approved data (included in the checksum). The agent forecasts each milestone date separately: completed ones use the week progress actually crossed the line, open ones use the project's blended weekly rate. Endpoints: `GET /api/flms/milestones` (list, limited to your visible projects) and `GET /api/flms/milestones/{id}` (detail: approved vs AI, deliverables done/open, linked task, what is holding it up, risks, billing, previous/next milestone, actions); a milestone outside your access returns 404. UI: "Milestones" section, and a milestones table on every project.
+
+## 23 Dec: Document Extraction (tab "Document Extraction")
+
+HSS: pharmacy prescription OCR. ESS: contract extraction. Code: `backend/Extraction/`, `frontend/src/app/extraction-agent.component.ts`, `extraction.service.ts`. All data is dummy and held in memory.
+
+Flow: input -> adapter (digital, scanned, photo, handwritten) -> provider (bounded retry) -> schema checks -> transaction gate -> downstream (dispensing queue / contract register) or review queue.
+
+| Requirement | Where |
+|---|---|
+| Provider-neutral wrapper | `IExtractionProvider` (mock-alpha, mock-beta, Anthropic) used by `ExtractionPipeline` |
+| Adapters per input form | `Adapters.cs` |
+| Mandatory and optional schema | `Schemas.cs` |
+| Bounded retry | 1-5 attempts (default 3), timeout per attempt; a rejected key is not retried |
+| Safe fallback / review queue | Failed or held documents stay in the queue with attempts and reason; a reviewer corrects and approves (same checks again) or rejects |
+| Transaction gate | Only documents with no errors or flags are posted downstream |
+| Ambiguous dates | `030426` or `05/06/2027` are flagged, never guessed; inferred values and OCR corrections are flagged |
+| Model and config record | Provider, model, model version, prompt, schema, adapter, config version, timestamp on every run |
+
+Endpoints (`/api/extraction`): `GET meta|runs|downstream?domain=hss|ess`, `POST process`, `POST review/{id}`, `GET|PUT settings`, `POST reset`.
+
+Stand-ins: photos, scans and handwriting are supplied as their OCR text (no image OCR engine); the mock providers are rule-based parsers that also simulate timeouts, broken JSON and a rejected key. For a real model set `Llm:UseMock=false` and a key, then choose provider `anthropic` in Settings. There is no login: the reviewer types a name.

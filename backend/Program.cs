@@ -40,8 +40,19 @@ builder.Services.AddSingleton<Backend.Forecasting.EssForecastService>();
 builder.Services.AddSingleton<Backend.Flms.FlmsStore>();
 builder.Services.AddScoped<Backend.Flms.FlmsLlm>();
 
+// ---- Document extraction (HSS pharmacy OCR, ESS contracts): provider-neutral wrapper, bounded retry, review queue
+builder.Services.AddSingleton<Backend.Extraction.IDocumentAdapter, Backend.Extraction.DigitalAdapter>();
+builder.Services.AddSingleton<Backend.Extraction.IDocumentAdapter, Backend.Extraction.ScannedAdapter>();
+builder.Services.AddSingleton<Backend.Extraction.IDocumentAdapter, Backend.Extraction.PhotoAdapter>();
+builder.Services.AddSingleton<Backend.Extraction.IDocumentAdapter, Backend.Extraction.HandwrittenAdapter>();
+builder.Services.AddSingleton<Backend.Extraction.IExtractionProvider>(new Backend.Extraction.MockProvider("mock-alpha", "mock-extract-alpha", "2026-12"));
+builder.Services.AddSingleton<Backend.Extraction.IExtractionProvider>(new Backend.Extraction.MockProvider("mock-beta", "mock-extract-beta", "2026-11"));
+builder.Services.AddSingleton<Backend.Extraction.IExtractionProvider, Backend.Extraction.AnthropicProvider>();
+builder.Services.AddSingleton<Backend.Extraction.ExtractionPipeline>();
+builder.Services.AddSingleton<Backend.Extraction.ExtractionStore>();
+
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
-    .WithOrigins("http://localhost:60042", "http://127.0.0.1:4200")
+    .WithOrigins("http://localhost:4200", "http://127.0.0.1:4200")
     .AllowAnyHeader()
     .AllowAnyMethod()));
 
