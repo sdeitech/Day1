@@ -51,8 +51,11 @@ builder.Services.AddSingleton<Backend.Extraction.IExtractionProvider, Backend.Ex
 builder.Services.AddSingleton<Backend.Extraction.ExtractionPipeline>();
 builder.Services.AddSingleton<Backend.Extraction.ExtractionStore>();
 
+// ---- Recommendation agents (supplier comparison, pharmacy benefit analytics): evidence, computed figures, checked claims
+builder.Services.AddSingleton<Backend.Advisor.AdvisorLlm>();
+
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
-    .WithOrigins("http://localhost:4200", "http://127.0.0.1:4200")
+    .WithOrigins("http://localhost:4200", "http://localhost:64589", "http://127.0.0.1:4200")
     .AllowAnyHeader()
     .AllowAnyMethod()));
 

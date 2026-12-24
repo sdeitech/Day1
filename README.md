@@ -217,3 +217,20 @@ Flow: input -> adapter (digital, scanned, photo, handwritten) -> provider (bound
 Endpoints (`/api/extraction`): `GET meta|runs|downstream?domain=hss|ess`, `POST process`, `POST review/{id}`, `GET|PUT settings`, `POST reset`.
 
 Stand-ins: photos, scans and handwriting are supplied as their OCR text (no image OCR engine); the mock providers are rule-based parsers that also simulate timeouts, broken JSON and a rejected key. For a real model set `Llm:UseMock=false` and a key, then choose provider `anthropic` in Settings. There is no login: the reviewer types a name.
+
+## 24 Dec: Recommendation Agent (tab "Recommendation Agent")
+
+Code: `backend/Advisor/`, `frontend/src/app/advisor-agent.component.ts`, `advisor.service.ts`. All data is dummy.
+
+- **ESS supplier comparison:** 100 laptops, 24 quotations. The agent applies mandatory rules (specification, quote validity, delivery, price limit, past defect rate), computes total cost over the support period, scores past experience, support and delivery, selects one vendor and gives a reason for every other. Weights and limits are editable.
+- **HSS pharmacy benefit analytics:** why cost rose between Jan-Sep 2025 and Jan-Sep 2026, split into price and number of fills, with a diabetes focus and (care manager only) a member view.
+
+| Trainer check | How |
+|---|---|
+| Evidence resolves | Every claim carries evidence ids; click one to open it (`GET /api/advisor/evidence/{id}`) |
+| Numbers reproduced by code | Each figure is defined by a formula over evidence; all are recomputed from a fresh copy and compared |
+| Unsupported claims rejected | The claim checker refuses missing, unresolved or unauthorised citations, numbers not in the evidence, and wording not found in it; try it with "Test a claim yourself" |
+
+The checker cannot judge meaning. The agent is rule-based (a fixed plan of steps). With `Llm:UseMock=false` and a key, a model also writes a short summary, and each sentence goes through the same checker. The role selector is a demo stand-in for login.
+
+Endpoints (`/api/advisor`): `GET meta`, `evidence/{id}`; `POST suppliers`, `pharmacy`, `check-claim`.

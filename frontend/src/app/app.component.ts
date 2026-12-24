@@ -6,6 +6,7 @@ import { KnowledgeAgentComponent } from './knowledge-agent.component';
 import { TrendsPredictionComponent } from './trends-prediction.component';
 import { FlmsAgentComponent } from './flms-agent.component';
 import { ExtractionAgentComponent } from './extraction-agent.component';
+import { AdvisorAgentComponent } from './advisor-agent.component';
 
 interface DayTab {
   id: string;
@@ -21,13 +22,14 @@ const DAY_TABS: DayTab[] = [
   { id: 'hss', date: '2026-12-15', title: 'Enterprise Knowledge Agent', subtitle: 'RAG search - HSS + ESS' },
   { id: 'trends', date: '2026-12-16', title: 'Trends and Prediction', subtitle: 'Risk flags + demand forecast' },
   { id: 'flms', date: '2026-12-18', title: 'FLMS Agentic AI', subtitle: 'Forecasts, risks, actions, chat' },
-  { id: 'extraction', date: '2026-12-23', title: 'Document Extraction', subtitle: 'Pharmacy OCR + contracts' }
+  { id: 'extraction', date: '2026-12-23', title: 'Document Extraction', subtitle: 'Pharmacy OCR + contracts' },
+  { id: 'advisor', date: '2026-12-24', title: 'Recommendation Agent', subtitle: 'Supplier choice + pharmacy cost' }
 ];
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [ChatPanelComponent, DashboardPanelComponent, KnowledgeAgentComponent, TrendsPredictionComponent, FlmsAgentComponent, ExtractionAgentComponent],
+  imports: [ChatPanelComponent, DashboardPanelComponent, KnowledgeAgentComponent, TrendsPredictionComponent, FlmsAgentComponent, ExtractionAgentComponent, AdvisorAgentComponent],
   template: `
     <header class="top">
       <div class="brand"><span class="logo">AI</span> Daily Assignments</div>
@@ -72,6 +74,7 @@ const DAY_TABS: DayTab[] = [
           @case ('trends') { <app-trends-prediction /> }
           @case ('flms') { <app-flms-agent /> }
           @case ('extraction') { <app-extraction-agent /> }
+          @case ('advisor') { <app-advisor-agent /> }
         }
       </main>
     </div>
