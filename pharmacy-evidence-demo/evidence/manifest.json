@@ -1,0 +1,37 @@
+{
+  "EV-01": {
+    "file": "claims_summary.csv",
+    "title": "Annual claims summary",
+    "owner": "Plan claims warehouse",
+    "authorised": true,
+    "sha256": "8a82ba7ffeff0dad7c6f9de6768a65741854521b1575a3fd511379bc212366d6"
+  },
+  "EV-02": {
+    "file": "supplier_quotes.csv",
+    "title": "Supplier price quotes",
+    "owner": "Procurement RFP",
+    "authorised": true,
+    "sha256": "22eb23f961b71b774b8ac45ce08bb0253b5b04a460a66ad222cab907954bb060"
+  },
+  "EV-03": {
+    "file": "service_audit.csv",
+    "title": "Network and accuracy audit",
+    "owner": "Independent audit",
+    "authorised": true,
+    "sha256": "ba5d4eb3861c8c1fb6c4be4f79ee6009c36e990d7097901e770a15ad71841fa6"
+  },
+  "EV-04": {
+    "file": "selection_policy.json",
+    "title": "Supplier selection policy",
+    "owner": "Benefits committee",
+    "authorised": true,
+    "sha256": "d0f6f985edf4958ba1537e0389e83c787d64edba1387f4ad79fb4bb67b0f280e"
+  },
+  "EV-05": {
+    "file": "atlas_brochure.txt",
+    "title": "Atlas marketing brochure",
+    "owner": "Supplier marketing",
+    "authorised": false,
+    "sha256": "1b8a78a60f96dd7724d20d06769e7bc8eafe32bc34c21eaa7ac0e64587e215a4"
+  }
+}

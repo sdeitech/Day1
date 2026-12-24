@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Explainable supplier recommendation</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f4f6f5;color:#17211d}main{max-width:1080px;margin:auto;padding:24px}
+h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 10px}section{background:#fff;border:1px solid #d8dfdb;border-radius:8px;padding:18px;margin:16px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:8px;border-bottom:1px solid #e6ebe8}th:first-child,td:first-child{text-align:left}
+button{font:inherit;padding:7px 12px;border:1px solid #0b6b50;border-radius:6px;background:#fff;color:#0b6b50;cursor:pointer}td button{border:0;padding:2px 4px;text-decoration:underline dotted}
+.pick{font-size:28px;font-weight:700;color:#0b6b50}.muted{color:#56645d}.ok{color:#0b6b50;font-weight:600}.bad{color:#b3261e;font-weight:600}
+.row{padding:9px 0;border-bottom:1px solid #e6ebe8}.fig{background:#dff1ea;padding:1px 6px;border-radius:4px;font-weight:600}input{font:inherit;padding:8px;width:min(620px,95%);box-sizing:border-box;margin:0 6px 8px 0}
+pre{white-space:pre-wrap;background:#f4f6f5;padding:12px;overflow-wrap:anywhere}
+</style><main><h1>Why was this supplier recommended?</h1><p class="muted">Pharmacy benefit supplier comparison. Synthetic data, fictional suppliers.</p>
+<div id="main"></div>
+<section><h2>Test a claim yourself</h2><input id="claim" aria-label="Claim" value="Atlas PBM has the lowest net cost [EV-01] [EV-02]"><button id="go">Check claim</button><div id="verdict" aria-live="polite"></div>
+<p class="muted">Formats: “Supplier has the lowest/highest metric [EV-..]” or “Supplier metric is value [EV-..]”. Anything else is rejected.</p></section>
+<section><h2>Evidence register</h2><div id="ev"></div><pre id="source" hidden></pre></section></main>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');let R,tampered=false;
+const verdict=c=>`<span class="${c.accepted?'ok':'bad'}">${c.accepted?'✓ Accepted':'✕ Rejected'}</span> · ${esc(c.reason)}`;
+async function load(){R=await(await fetch('/api/report'+(tampered?'?tamper=EV-02':''))).json();
+$('ev').innerHTML=R.evidence.map((e,i)=>`<div class="row"><b>${e.id}</b> ${esc(e.title)} <span class="muted">(${esc(e.owner)})</span> <span class="${e.status=='verified'?'ok':'bad'}">${e.status}</span> <button data-e="${i}">View source</button></div>`).join('')+`<p><button id="tamper">${tampered?'Restore evidence':'Simulate tampering with EV-02'}</button></p>`;
+$('tamper').onclick=()=>{tampered=!tampered;load()};
+document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const e=R.evidence[b.dataset.e];$('source').hidden=false;$('source').textContent=`${e.file}\nSHA-256 expected ${e.sha256}\nSHA-256 actual   ${e.actual_sha256}\n\n${e.text}`});
+if(R.error||!R.recommendation){$('main').innerHTML=`<section><div class="pick bad">No recommendation</div><p>${esc(R.error||'No supplier meets the policy')}</p></section>`;return}
+const sup=[...new Set(R.figures.map(f=>f.supplier))],met=[...new Set(R.figures.map(f=>f.metric))],get=(s,m)=>R.figures.findIndex(f=>f.supplier==s&&f.metric==m);
+const good=R.claims.filter(c=>c.accepted),bad=R.claims.filter(c=>!c.accepted);
+$('main').innerHTML=`<section><div class="muted">Recommended supplier</div><div class="pick">${esc(R.recommendation)}</div><p>Rule [EV-04]: ${esc(R.policy.rule)}.</p>${sup.filter(s=>R.failures[s].length).map(s=>`<p><b>${esc(s)} excluded:</b> ${esc(R.failures[s].join('; '))} [EV-03] [EV-04]</p>`).join('')}</section>
+<section><h2>Computed figures (code only)</h2><table><tr><th>Metric</th>${sup.map(s=>`<th>${esc(s)}</th>`).join('')}</tr>${met.map(m=>`<tr><td>${esc(R.figures[get(sup[0],m)].label)}</td>${sup.map(s=>`<td><button data-f="${get(s,m)}">${esc(R.figures[get(s,m)].display)}</button></td>`).join('')}</tr>`).join('')}</table><p id="prov" class="muted" aria-live="polite">Click any number to see its formula and sources.</p></section>
+<section><h2>Narrative (accepted claims only)</h2>${good.map(c=>`<div class="row">${esc(c.template).replace('{{figure}}',`<span class="fig">${esc(c.figure.display)}</span>`)} <span class="muted">${c.citations.join(', ')}</span></div>`).join('')}<p class="muted">Highlighted numbers are inserted from the computed figures.</p></section>
+<section><h2>Rejected from the draft (${bad.length})</h2><p class="muted">The draft is a scripted stand-in for an AI writer, with bad claims planted.</p>${bad.map(c=>`<div class="row">${esc(c.claim)}<br>${verdict(c)}</div>`).join('')}</section>`;
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const f=R.figures[b.dataset.f];$('prov').innerHTML=`<b>${esc(f.id)} = ${esc(f.display)}</b><br>Formula: ${esc(f.formula)}<br>Sources: ${f.evidence.map(i=>i+' '+esc(R.evidence.find(e=>e.id==i).file)).join(', ')}`})}
+$('go').onclick=async()=>{$('verdict').innerHTML=verdict(await(await fetch('/api/check?claim='+encodeURIComponent($('claim').value))).json())};
+$('claim').onkeydown=e=>{if(e.key=='Enter')$('go').click()};load();
+</script></html>

@@ -1,0 +1,4 @@
+supplier,generic_discount,brand_discount,specialty_discount,dispensing_fee,admin_fee,brand_rebate,specialty_rebate
+Northwind Rx,0.84,0.19,0.17,0.90,1.50,210,1400
+Cedar Health,0.86,0.20,0.185,0.75,1.25,235,1600
+Atlas PBM,0.88,0.22,0.20,0.60,1.00,240,1700
