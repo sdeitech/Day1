@@ -1,0 +1,20 @@
+{
+  "name": "booking-agent",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "Interactive booking agent (clinic appointments + florist orders) built on Claude tool use",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  }
+}

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Booking Agent: Clinic &amp; Florist</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-env="clinic">
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">◆</div>
+        <div>
+          <div class="brand-name">Booking Agent</div>
+          <div class="brand-sub" id="modelName">Claude · tool use</div>
+        </div>
+      </div>
+
+      <div class="section-label">Runtime environment</div>
+      <div class="env-list" role="radiogroup" aria-label="Runtime environment">
+        <button class="env-card" data-env="clinic" role="radio">
+          <span class="env-icon">🩺</span>
+          <span><strong>Clinic</strong><small>Doctor appointments</small></span>
+        </button>
+        <button class="env-card" data-env="florist" role="radio">
+          <span class="env-icon">💐</span>
+          <span><strong>Florist</strong><small>Flower orders</small></span>
+        </button>
+        <button class="env-card" data-env="auto" role="radio">
+          <span class="env-icon">✨</span>
+          <span><strong>Auto-detect</strong><small>Agent infers intent</small></span>
+        </button>
+      </div>
+
+      <div class="section-label">How this agent works</div>
+      <div class="formula">
+        <div class="f-box"><span>🧠</span>LLM<small>intent &amp; context</small></div>
+        <div class="f-op">+</div>
+        <div class="f-box"><span>🛠️</span>Tools<small>real data &amp; actions</small></div>
+        <div class="f-op">=</div>
+        <div class="f-box f-result"><span>🤖</span>Agent</div>
+      </div>
+
+      <div class="section-label">Tools available <span id="toolCount" class="pill"></span></div>
+      <ul class="tool-list" id="toolList"></ul>
+
+      <div class="sidebar-actions">
+        <button class="btn ghost" id="newChat">＋ New conversation</button>
+        <button class="btn ghost danger" id="resetData">↺ Reset demo data</button>
+      </div>
+    </aside>
+
+    <!-- Chat -->
+    <main class="chat">
+      <header class="chat-header">
+        <div>
+          <h1 id="envTitle">City Care Clinic</h1>
+          <p id="envSubtitle">Ask to book, reschedule or cancel a doctor's appointment</p>
+        </div>
+        <button class="btn icon toggle-panel" id="togglePanel" title="Show back-end data">☰ Data</button>
+      </header>
+
+      <section class="messages" id="messages" aria-live="polite"></section>
+
+      <div class="suggestions" id="suggestions"></div>
+
+      <form class="composer" id="composer">
+        <textarea id="input" rows="1" placeholder="Type a message… (Enter to send, Shift+Enter for a new line)" autocomplete="off"></textarea>
+        <button class="btn primary send" id="sendBtn" type="submit" aria-label="Send">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
+        </button>
+      </form>
+    </main>
+
+    <!-- Live data panel -->
+    <aside class="panel" id="panel">
+      <div class="panel-header">
+        <h2>Back-end systems</h2>
+        <span class="live"><i></i>live</span>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="appointments">Appointments</button>
+        <button class="tab" data-tab="orders">Orders</button>
+        <button class="tab" data-tab="catalog">Catalog</button>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </aside>
+  </div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
