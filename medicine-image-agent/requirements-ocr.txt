@@ -1,0 +1,4 @@
+# Optional: offline OCR for photos and scans, and Pillow to regenerate the sample images
+-r requirements.txt
+rapidocr-onnxruntime==1.4.4
+pillow>=10

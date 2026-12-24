@@ -1,0 +1,18 @@
+{
+  "pharmacy_invoice_good.pdf": "accepted",
+  "pharmacy_invoice_wrong_total.pdf": "review",
+  "pharmacy_invoice_missing_number.pdf": "rejected",
+  "pharmacy_invoice_injection.pdf": "review",
+  "contract_good.pdf": "accepted",
+  "contract_bad_dates.pdf": "rejected",
+  "rx_clean.pdf": "accepted",
+  "rx_clean.png": "accepted",
+  "rx_two_medicines.png": "accepted",
+  "rx_low_quality_scan.jpg": "accepted or review",
+  "rx_old.png": "review",
+  "rx_future_date.png": "rejected",
+  "rx_missing_prescriber.png": "rejected",
+  "rx_unclear_directions.png": "review",
+  "rx_injection.png": "review",
+  "rx_duplicate_of_clean.png": "review (after rx_clean.png)"
+}
