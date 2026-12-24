@@ -20,7 +20,8 @@ python3 -m venv .venv                          # first time only
 .venv/bin/python main.py ess    # http://127.0.0.1:8004  (use a second terminal)
 ```
 
-The CSV files are created the first time you run it. "Tomorrow" is the day after the last date in the CSV.
+The HSS CSV is not in Git, because it is encrypted with a private key. It is created with your own key the first time
+you run the program. The ESS CSV is included, and is created if missing. "Tomorrow" is the day after the last date in the CSV.
 For fresh dates, run `.venv/bin/python generate_data.py`. The scores below will then change a little.
 
 ## How it works

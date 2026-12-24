@@ -1,0 +1,93 @@
+{
+  "product": "Business Laptop",
+  "quantity": 10000,
+  "ownership_years": 5,
+  "currency": "INR",
+  "mandatory_rules": [
+    {
+      "id": "min_ram",
+      "field": "ram_gb",
+      "op": ">=",
+      "value": 16,
+      "unit": "GB",
+      "label": "Minimum RAM",
+      "on_fail": "reject",
+      "if_missing": "clarify"
+    },
+    {
+      "id": "min_storage",
+      "field": "storage_gb",
+      "op": ">=",
+      "value": 512,
+      "unit": "GB",
+      "label": "Minimum storage",
+      "on_fail": "reject",
+      "if_missing": "clarify"
+    },
+    {
+      "id": "ssd",
+      "field": "storage_type",
+      "op": "==",
+      "value": "SSD",
+      "unit": "",
+      "label": "Storage type",
+      "on_fail": "reject",
+      "if_missing": "clarify"
+    },
+    {
+      "id": "min_warranty",
+      "field": "warranty_years",
+      "op": ">=",
+      "value": 3,
+      "unit": "years",
+      "label": "Minimum warranty",
+      "on_fail": "reject",
+      "if_missing": "clarify"
+    },
+    {
+      "id": "max_delivery",
+      "field": "delivery_days",
+      "op": "<=",
+      "value": 30,
+      "unit": "days",
+      "label": "Delivery timeline",
+      "on_fail": "reject",
+      "if_missing": "clarify"
+    },
+    {
+      "id": "full_quantity",
+      "field": "quantity_offered",
+      "op": ">=",
+      "value": 10000,
+      "unit": "units",
+      "label": "Can supply full quantity",
+      "on_fail": "reject",
+      "if_missing": "clarify"
+    },
+    {
+      "id": "sla",
+      "field": "sla_response_hours",
+      "op": "<=",
+      "value": 24,
+      "unit": "hours",
+      "label": "Support SLA response",
+      "on_fail": "clarify",
+      "if_missing": "clarify"
+    },
+    {
+      "id": "history",
+      "field": "on_time_delivery_pct",
+      "op": ">=",
+      "value": 85,
+      "unit": "%",
+      "label": "Past on-time delivery",
+      "on_fail": "clarify",
+      "if_missing": "ignore"
+    }
+  ],
+  "risk_thresholds": {
+    "price_deviation_pct": 15,
+    "max_defect_rate_pct": 3.0,
+    "min_payment_terms_days": 30
+  }
+}

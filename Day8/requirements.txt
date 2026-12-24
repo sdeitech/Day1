@@ -1,0 +1,8 @@
+openai-agents
+openai
+pandas
+numpy
+scikit-learn
+openpyxl
+pypdf
+python-dotenv

@@ -1,0 +1,8 @@
+{
+  "note": "Planning assumptions for savings estimates. Change them here; no code changes needed.",
+  "generic_review_conversion_pct": 30,
+  "specialty_network_steerage_pct": 50,
+  "retail_network_steerage_pct": 40,
+  "rebate_target": "previous_year_rate",
+  "min_group_size": 11
+}

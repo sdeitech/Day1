@@ -1,0 +1,13 @@
+drug_name,drug_category,brand_generic,specialty,generic_alternative_available
+Metformin,Diabetes,Generic,False,True
+GLP-1 agonist,Diabetes,Brand,False,False
+Insulin glargine,Diabetes,Brand,False,False
+Atorvastatin,Cardiovascular,Generic,False,True
+Statin (brand),Cardiovascular,Brand,False,True
+Inhaled corticosteroid,Respiratory,Brand,False,False
+Sertraline,Mental health,Generic,False,True
+SSRI (brand),Mental health,Brand,False,True
+Immunology biologic,Specialty - Immunology,Brand,True,False
+Oral oncology agent,Specialty - Oncology,Brand,True,False
+Amoxicillin,Anti-infective,Generic,False,True
+Ibuprofen Rx,Pain,Generic,False,True

@@ -1,0 +1,12 @@
+vendor,past_orders,on_time_delivery_pct,defect_rate_pct
+Vendor A,6,93,1.8
+Vendor B,4,85,2.6
+Vendor C,9,96,1.1
+Vendor D,3,88,2.9
+Vendor E,5,90,2.2
+Vendor F,2,80,4.5
+Vendor G,4,91,2.0
+Vendor H,7,72,2.4
+Vendor I,3,89,2.1
+Vendor J,5,92,1.9
+Vendor K,3,90,2.3
