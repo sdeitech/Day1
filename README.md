@@ -19,7 +19,7 @@ AI Training, Day 1. A small chatbot that runs in the terminal and talks to Googl
 2. Install the dependencies:
 
    ```bash
-   pip install google-genai python-dotenv
+   pip install google-genai python-dotenv streamlit
    ```
 
 3. Create a `.env` file in the project root with your API key:
@@ -31,6 +31,16 @@ AI Training, Day 1. A small chatbot that runs in the terminal and talks to Googl
    `.env` is listed in `.gitignore`. Never commit it.
 
 ## Usage
+
+### Web UI
+
+```bash
+streamlit run app.py
+```
+
+This opens the chatbot at http://localhost:8501. Click **New chat** in the sidebar to clear the conversation.
+
+### Terminal
 
 ```bash
 python day1_llm.py
@@ -61,12 +71,13 @@ Bye! 👋
 - `client.chats.create(model="gemini-3.5-flash-lite")` starts a chat session that keeps the conversation history.
 - Each message is sent with `chat.send_message()`, and the reply text is printed.
 
-To use a different model, change the `model` argument in [day1_llm.py](day1_llm.py).
+To use a different model, change the `model` argument in [day1_llm.py](day1_llm.py), or `MODEL` in [app.py](app.py) for the web UI.
 
 ## Project structure
 
 ```text
 .
+├── app.py        # Web UI (Streamlit)
 ├── day1_llm.py   # Terminal chatbot
 ├── .env          # API key (not committed)
 ├── .gitignore
