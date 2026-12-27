@@ -25,7 +25,7 @@ if "chat" not in st.session_state:
     st.session_state.client = genai.Client(api_key=api_key)
     new_chat()
 print(st.session_state.chat, "lkkk")
-st.title("🤖 Gemini Chatbot")
+st.title("🤖 Neo bot")
 st.sidebar.button("New chat", on_click=new_chat, use_container_width=True)
 
 for message in st.session_state.messages:
