@@ -1,0 +1,63 @@
+<section class="chat">
+  @if (!configured) {
+    <div class="banner banner--error" role="alert">
+      No <strong>{{ agent.providerName }}</strong> API key found. Add it to
+      <code>src/environments/environment.ts</code> and restart <code>ng serve</code>.
+    </div>
+  }
+
+  <div class="messages" #scroller aria-live="polite">
+    @for (item of items(); track item.id) {
+      @switch (item.kind) {
+        @case ('user') {
+          <div class="msg msg--user"><p>{{ item.text }}</p></div>
+        }
+        @case ('assistant') {
+          <div class="msg msg--assistant"><p>{{ item.text }}</p></div>
+        }
+        @case ('tool') {
+          <div class="tool-chip" [class.tool-chip--failed]="item.failed">
+            {{ item.failed ? '⚠' : '✓' }} used <code>{{ item.text }}</code>
+          </div>
+        }
+        @case ('notice') {
+          <div [class]="'notice notice--' + item.level" role="status">{{ item.text }}</div>
+        }
+      }
+    } @empty {
+      <div class="empty">
+        <h2>Hello! 👋</h2>
+        <p>I can check live weather anywhere in India and manage your appointments.</p>
+        <div class="suggestions">
+          @for (s of suggestions; track s) {
+            <button type="button" class="suggestion" (click)="send(s)" [disabled]="!configured">{{ s }}</button>
+          }
+        </div>
+      </div>
+    }
+
+    @if (agent.isLoading()) {
+      <div class="msg msg--assistant msg--loading">
+        @if (agent.activeToolStatus(); as status) {
+          <span class="tool-badge"><span class="spinner"></span>{{ status }}</span>
+        } @else {
+          <span class="typing"><i></i><i></i><i></i></span>
+        }
+      </div>
+    }
+  </div>
+
+  <form class="composer" (submit)="$event.preventDefault(); send()">
+    <textarea
+      rows="1"
+      placeholder="Ask about weather, or book an appointment…"
+      aria-label="Message"
+      [value]="draft()"
+      [attr.maxlength]="maxLength"
+      (input)="onInput($event)"
+      (keydown)="onKeydown($event)"
+    ></textarea>
+    <button type="submit" class="btn btn--primary" [disabled]="agent.isLoading() || !draft().trim()">Send</button>
+  </form>
+  <div class="composer-hint">Enter to send · Shift+Enter for a new line · {{ draft().length }}/{{ maxLength }}</div>
+</section>
